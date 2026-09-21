@@ -35,7 +35,7 @@ export function SegmentedControlDemo({ meta }: { meta: ComponentMeta }) {
         codeTemplate={(props) => `import { SegmentedControl } from '@navanta-ai/design-system'
 
 <SegmentedControl
-  aria-label="View"${props.size && props.size !== 'md' ? `\n  size="${props.size}"` : ''}${props.radius && props.radius !== 'full' ? `\n  radius="${props.radius}"` : ''}${props.fullWidth ? `\n  fullWidth` : ''}
+  aria-label="View"${props.size && props.size !== 'md' ? `\n  size="${props.size}"` : ''}${props.radius && props.radius !== 'lg' ? `\n  radius="${props.radius}"` : ''}${props.fullWidth ? `\n  fullWidth` : ''}
   options={[
     { value: 'list', label: 'List' },
     { value: 'board', label: 'Board' },

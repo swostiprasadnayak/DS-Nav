@@ -19,7 +19,8 @@ export interface SegmentedControlProps
   defaultValue?: string
   onValueChange?: (value: string) => void
   size?: 'sm' | 'md' | 'lg'
-  /** Corner rounding of the track + segments. `full` = pill (default). */
+  /** Corner rounding of the track + segments. `lg` (softened rounded-rect) is the
+      default; pass `full` for the pill look. */
   radius?: 'full' | 'lg' | 'md' | 'sm' | 'none'
   /** Disables the whole control. */
   disabled?: boolean
@@ -54,7 +55,7 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
       defaultValue,
       onValueChange,
       size = 'md',
-      radius = 'full',
+      radius = 'lg',
       disabled = false,
       fullWidth = false,
       className,
@@ -68,6 +69,45 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
     )
     const value = controlledValue !== undefined ? controlledValue : internalValue
     const btnRefs = React.useRef<(HTMLButtonElement | null)[]>([])
+    const trackRef = React.useRef<HTMLDivElement | null>(null)
+    const activeIndex = options.findIndex((o) => o.value === value)
+
+    // Sliding active-pill indicator: one absolutely-positioned element that animates
+    // its position/size to the active segment (instead of the pill jumping between
+    // buttons). Measured from the live DOM so it stays correct for any label width,
+    // size, or fullWidth layout.
+    const [indicator, setIndicator] = React.useState<{
+      left: number
+      top: number
+      width: number
+      height: number
+    } | null>(null)
+
+    const measure = React.useCallback(() => {
+      const btn = btnRefs.current[activeIndex]
+      if (!btn) return
+      setIndicator({
+        left: btn.offsetLeft,
+        top: btn.offsetTop,
+        width: btn.offsetWidth,
+        height: btn.offsetHeight,
+      })
+    }, [activeIndex])
+
+    // Position before paint (no flash; first paint lands in place, so mounting the
+    // indicator doesn't animate — only later value changes do).
+    React.useLayoutEffect(() => {
+      measure()
+    }, [measure, size, radius, fullWidth])
+
+    // Re-measure when the track resizes (container width, font load, label changes).
+    React.useEffect(() => {
+      const track = trackRef.current
+      if (!track || typeof ResizeObserver === 'undefined') return
+      const ro = new ResizeObserver(() => measure())
+      ro.observe(track)
+      return () => ro.disconnect()
+    }, [measure])
 
     const select = (next: string) => {
       if (controlledValue === undefined) setInternalValue(next)
@@ -118,12 +158,16 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
     // rest of the DS chrome.
     return (
       <div
-        ref={ref}
+        ref={(node) => {
+          trackRef.current = node
+          if (typeof ref === 'function') ref(node)
+          else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node
+        }}
         role="radiogroup"
         aria-label={ariaLabel}
         aria-disabled={disabled || undefined}
         className={cn(
-          'inline-flex items-center bg-muted',
+          'relative inline-flex items-center bg-muted',
           rad.wrap,
           sz.wrap,
           fullWidth && 'flex w-full',
@@ -132,6 +176,24 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
         )}
         {...props}
       >
+        {/* Sliding active pill — sits behind the labels (z-0) and eases to the active
+            segment. Honors prefers-reduced-motion (jumps, no slide). */}
+        {indicator && (
+          <span
+            aria-hidden="true"
+            className={cn(
+              'pointer-events-none absolute z-0 border border-border bg-background shadow-sm',
+              'transition-[left,top,width,height] duration-200 ease-out motion-reduce:transition-none',
+              rad.seg
+            )}
+            style={{
+              left: indicator.left,
+              top: indicator.top,
+              width: indicator.width,
+              height: indicator.height,
+            }}
+          />
+        )}
         {options.map((option, index) => {
           const isActive = option.value === value
           const isDisabled = disabled || option.disabled
@@ -150,14 +212,13 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
               onClick={() => !isDisabled && select(option.value)}
               onKeyDown={(event) => onKeyDown(event, index)}
               className={cn(
-                'inline-flex items-center justify-center font-medium whitespace-nowrap outline-none transition-colors',
+                // z-[1] keeps the label above the sliding pill.
+                'relative z-[1] inline-flex items-center justify-center font-medium whitespace-nowrap outline-none transition-colors',
                 'focus-visible:ring-ring/50 focus-visible:ring-[2px]',
                 rad.seg,
                 sz.seg,
                 fullWidth && 'flex-1',
-                isActive
-                  ? 'border border-border bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground',
+                isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
                 isDisabled && 'pointer-events-none opacity-50'
               )}
             >

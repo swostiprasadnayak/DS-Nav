@@ -8,6 +8,29 @@ user guidance / suggestions that drove each one. Newest session at the top.
 
 ---
 
+## 2026-09-21 — v0.4.33
+
+### 1. SegmentedControl — sliding active pill + softer default radius
+**Suggestion:** "there should be animation like the smooth transition when transitioning from
+one tab to another. and keep the border radius to be less. lets have that be part of our
+design system."
+
+- The active pill was rendered directly on each button (`transition-colors` only), so it
+  *jumped* between segments. Replaced with a single absolutely-positioned indicator that
+  **slides** to the active segment: measured from the live DOM (`offsetLeft/Top/Width/Height`
+  in a `useLayoutEffect`, re-measured via `ResizeObserver` for container/font/label changes)
+  and animated with `transition-[left,top,width,height] duration-200 ease-out`. Honors
+  `prefers-reduced-motion` (`motion-reduce:transition-none` → jumps, no slide). Positioned
+  before paint so mounting doesn't animate — only selection changes do. Labels sit `z-[1]`
+  above the pill; buttons no longer carry their own border/bg/shadow.
+- **Default radius softened `full` → `lg`** (track 12px / segment 8px) — a rounded-rect
+  instead of a full pill. Pass `radius="full"` for the old pill. Backward-compatible prop,
+  default-only change.
+- Verified: indicator slid `left 4px → 115px` on selecting Calendar; track radius 12px;
+  white pill; transition property `left, top, width, height`.
+- Files: `src/components/SegmentedControl.tsx`; docs: `segmented-control-demo.tsx`,
+  `component-registry.ts` (radius default + knob → `lg`; description notes the slide).
+
 ## 2026-08-18 — v0.4.32
 
 ### 1. `TableShell` — the Customize trigger loses its border again

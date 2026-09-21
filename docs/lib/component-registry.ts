@@ -409,7 +409,7 @@ export default function Example() {
   {
     slug: 'segmented-control',
     name: 'Segmented Control',
-    description: 'A row of mutually-exclusive options in a pill track — pick one of a small set. The active segment lifts onto a white surface. Available in three sizes. Use for switching views/modes inline; for a longer list prefer Select, for form values prefer Radio.',
+    description: 'A row of mutually-exclusive options in a rounded track — pick one of a small set. The active segment lifts onto a white surface, and the pill SLIDES smoothly between segments on change (honors prefers-reduced-motion). Softened rounded-rect by default (radius="full" for a pill). Available in three sizes. Use for switching views/modes inline; for a longer list prefer Select, for form values prefer Radio.',
     category: 'Forms',
     importName: 'SegmentedControl',
     usageExample: `import { SegmentedControl } from '@navanta-ai/design-system'
@@ -437,14 +437,14 @@ export default function Example() {
       { name: 'defaultValue', type: 'string', description: 'Initial value when uncontrolled (defaults to the first option).' },
       { name: 'onValueChange', type: '(value: string) => void', description: 'Called when the selection changes.' },
       { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Control size.' },
-      { name: 'radius', type: "'full' | 'lg' | 'md' | 'sm' | 'none'", default: "'full'", description: 'Corner rounding of the track + segments (full = pill).' },
+      { name: 'radius', type: "'full' | 'lg' | 'md' | 'sm' | 'none'", default: "'lg'", description: 'Corner rounding of the track + segments. lg = softened rounded-rect (default); full = pill.' },
       { name: 'fullWidth', type: 'boolean', default: 'false', description: 'Stretch segments to equal widths across the container.' },
       { name: 'disabled', type: 'boolean', default: 'false', description: 'Disables the whole control.' },
       { name: 'aria-label', type: 'string', description: 'Accessible name for the group (recommended).' },
     ],
     knobs: [
       { name: 'size', type: 'select', options: ['sm', 'md', 'lg'], default: 'md' },
-      { name: 'radius', type: 'select', options: ['full', 'lg', 'md', 'sm', 'none'], default: 'full' },
+      { name: 'radius', type: 'select', options: ['full', 'lg', 'md', 'sm', 'none'], default: 'lg' },
       { name: 'fullWidth', type: 'boolean', default: false },
       { name: 'disabled', type: 'boolean', default: false },
     ],
