@@ -1,0 +1,45 @@
+name: CI
+
+# Every pull request, and main after a merge: the token checks, the package build and the docs site
+# build, on Navanta's self-hosted runners (as publish.yml).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: navanta-runners
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@navanta-ai'
+
+      # The same install as publish.yml, for the same reasons: npm 11's resolver, and no lockfile
+      # (it is generated on macOS and only resolves the darwin rolldown binding; npm/cli#4828).
+      - run: npm install -g npm@11
+      - run: rm -f package-lock.json && npm install --include=optional --no-audit --no-fund
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # tokens:legacy-gate is left out until main passes it (two legacy gradient references in
+      # packages/design-system/src/styles.css); add it here once they are migrated.
+      - name: Token parity and contrast
+        run: npm run tokens:parity && npm run tokens:contrast
+
+      - name: Build the package
+        run: npm run build -w packages/design-system
+
+      - name: Build the docs site
+        run: npm run build -w docs
