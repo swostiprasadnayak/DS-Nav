@@ -43,6 +43,37 @@ const SECTIONS: SideNavSection[] = [
   },
 ]
 
+const SECTIONS_WITH_WORDS: SideNavSection[] = [
+  {
+    items: [
+      { key: 'dashboard', label: 'Dashboard', icon: SquaresFour, railWord: 'Home' },
+      { key: 'orders', label: 'Order Tracking', icon: Package, railWord: 'Orders', badge: 7 },
+      { key: 'inventory', label: 'Price & Inventory', icon: Tag, railWord: 'Inventory' },
+    ],
+  },
+  {
+    items: [
+      { key: 'claims', label: 'Claims & RMA', icon: ClipboardText, railWord: 'Claims' },
+      { key: 'cases', label: 'Case Management', icon: ChatsCircle, railWord: 'Cases', badge: 0 },
+    ],
+  },
+]
+
+const RAIL_WORDS_CODE = `import { SideNav } from '@navanta-ai/design-system'
+
+const sections = [
+  {
+    items: [
+      { key: 'dashboard', label: 'Dashboard', icon: SquaresFour, railWord: 'Home' },
+      // A count on the icon (shown above 0); colour it with --side-nav-badge-background / -foreground.
+      { key: 'orders', label: 'Order Tracking', icon: Package, railWord: 'Orders', badge: 7 },
+    ],
+  },
+]
+
+// One word under each rail icon; the rail widens to 72px.
+<SideNav sections={sections} activeKey={activeKey} onNavigate={(item) => setActiveKey(item.key)} railLabels="words" />`
+
 const USER = { name: 'John Smith', description: 'Portal Admin', initials: 'JS', color: '#2b58a1' }
 
 // Navanta brand assets (docs/public). Full wordmark in the expanded panel
@@ -107,6 +138,37 @@ const sections = [
   onSettingsClick={() => {/* go to account settings */}}`}
 />`}
       />
+
+      <div className="space-y-4">
+        <h3 className="font-semibold text-lg border-b border-border pb-2">
+          Rail words · badges
+        </h3>
+        <ComponentPreview
+          meta={meta}
+          hideKnobs
+          defaultChildren=""
+          codeTemplate={() => RAIL_WORDS_CODE}
+          renderPreview={() => (
+            <div className="flex w-full gap-6">
+              {(['none', 'words'] as const).map((railLabels) => (
+                <div key={railLabels} className="relative flex h-[420px] flex-1 overflow-hidden rounded-lg border border-border bg-[var(--surface-base)]">
+                  <SideNav
+                    sections={SECTIONS_WITH_WORDS}
+                    activeKey={activeKey}
+                    onNavigate={(item) => setActiveKey(item.key)}
+                    railLabels={railLabels}
+                    user={USER}
+                    overlayIn="container"
+                  />
+                  <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
+                    railLabels=&quot;{railLabels}&quot;
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        />
+      </div>
     </div>
   )
 }

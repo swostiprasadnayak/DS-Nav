@@ -44,11 +44,16 @@ function CopyButton({ value }: { value: string }) {
   );
 }
 
+/** Row chrome: the white, divided default rows, or transparent rows with no dividers. */
+export type TableVariant = 'default' | 'borderless';
+
 interface TableContextValue {
   striped: boolean;
   hoverable: boolean;
   compact: boolean;
   stickyHeader: boolean;
+  rowHeight?: number | 'auto';
+  variant: TableVariant;
 }
 
 const TableContext = createContext<TableContextValue>({
@@ -56,6 +61,7 @@ const TableContext = createContext<TableContextValue>({
   hoverable: false,
   compact: false,
   stickyHeader: false,
+  variant: 'default',
 });
 
 export interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> {
@@ -63,6 +69,16 @@ export interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> 
   hoverable?: boolean;
   compact?: boolean;
   stickyHeader?: boolean;
+  /**
+   * Body row height in px, or `'auto'` to size rows to their content (cell padding
+   * then sets the rhythm). Default 56.
+   */
+  rowHeight?: number | 'auto';
+  /**
+   * `'borderless'` drops the row dividers and the white row fill, for a quiet
+   * key/value or breakdown table inside a card or dialog. Default `'default'`.
+   */
+  variant?: TableVariant;
 }
 
 const TableRoot = forwardRef<HTMLTableElement, TableProps>(
@@ -72,6 +88,8 @@ const TableRoot = forwardRef<HTMLTableElement, TableProps>(
       hoverable = false,
       compact = false,
       stickyHeader = false,
+      rowHeight,
+      variant = 'default',
       className,
       children,
       ...props
@@ -79,7 +97,7 @@ const TableRoot = forwardRef<HTMLTableElement, TableProps>(
     ref
   ) => {
     return (
-      <TableContext.Provider value={{ striped, hoverable, compact, stickyHeader }}>
+      <TableContext.Provider value={{ striped, hoverable, compact, stickyHeader, rowHeight, variant }}>
         <div className={cn("w-full overflow-x-auto bg-background",
           "max-md:bg-transparent max-md:overflow-visible"
         )}>
@@ -114,9 +132,21 @@ TableHeader.displayName = 'TableHeader';
 export interface TableBodyProps extends React.HTMLAttributes<HTMLTableSectionElement> {}
 
 const TableBody = forwardRef<HTMLTableSectionElement, TableBodyProps>(
-  ({ className, children, ...props }, ref) => {
+  ({ className, style, children, ...props }, ref) => {
+    const { rowHeight } = useContext(TableContext);
+    const rowHeightClassName =
+      rowHeight == null ? "[&>tr]:h-[56px]" : rowHeight === 'auto' ? false : "[&>tr]:h-[var(--table-row-height)]";
+    const rowHeightStyle =
+      typeof rowHeight === 'number'
+        ? ({ '--table-row-height': `${rowHeight}px`, ...style } as React.CSSProperties)
+        : style;
     return (
-      <tbody ref={ref} className={cn("[&>tr]:h-[56px] max-md:block max-md:[&>tr]:h-auto", className)} {...props}>
+      <tbody
+        ref={ref}
+        className={cn(rowHeightClassName, "max-md:block max-md:[&>tr]:h-auto", className)}
+        style={rowHeightStyle}
+        {...props}
+      >
         {children}
       </tbody>
     );
@@ -130,16 +160,17 @@ export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement>
 
 const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
   ({ selected, className, children, ...props }, ref) => {
-    const { striped, hoverable } = useContext(TableContext);
+    const { striped, hoverable, variant } = useContext(TableContext);
+    const isBorderless = variant === 'borderless';
     return (
       <tr
         ref={ref}
         // Selection is shown by the row checkbox only — no row tint. data-selected is
         // exposed so consumers can opt into their own styling.
         data-selected={selected || undefined}
-        style={{ borderBottom: '1px solid var(--border-light)' }}
+        style={isBorderless ? undefined : { borderBottom: '1px solid var(--border-light)' }}
         className={cn(
-          "bg-white transition-[opacity,background-color]",
+          isBorderless ? "bg-transparent transition-[opacity,background-color]" : "bg-white transition-[opacity,background-color]",
           hoverable && "[tbody_&]:hover:bg-[#fafafa]",
           striped && "even:bg-muted/30",
           "max-md:block max-md:bg-card max-md:border max-md:border-border max-md:rounded-lg max-md:p-3 max-md:mb-4 max-md:shadow-sm",
@@ -217,6 +248,11 @@ export type TableCellVariant = 'serial' | 'id' | 'party' | 'status' | 'date' | '
 export interface TableCellProps extends Omit<React.TdHTMLAttributes<HTMLTableCellElement>, 'onChange'> {
   align?: 'left' | 'center' | 'right';
   mono?: boolean;
+  /**
+   * Render as the row's header cell (`<th scope="row">`) — e.g. the label column of a
+   * key/value table, so screen readers announce it with each value. Default false.
+   */
+  isRowHeader?: boolean;
   'data-label'?: string;
 
   /** Renders standardized content instead of `children`. */
@@ -415,6 +451,7 @@ const TableCell = forwardRef<HTMLTableCellElement, TableCellProps>((props, ref) 
   const {
     align,
     mono,
+    isRowHeader = false,
     className,
     children,
     'data-label': dataLabel,
@@ -430,14 +467,18 @@ const TableCell = forwardRef<HTMLTableCellElement, TableCellProps>((props, ref) 
   } = props;
 
   const content = variant ? renderVariant(props) : <span className="md:contents">{children}</span>;
+  const CellElement = isRowHeader ? 'th' : 'td';
 
   return (
-    <td
+    <CellElement
       ref={ref}
+      scope={isRowHeader ? 'row' : undefined}
       data-label={dataLabel}
       style={compact ? undefined : { padding: '0 16px', verticalAlign: 'middle' }}
       className={cn(
         "text-muted-foreground",
+        // A <th> is bold and centred by default; a row header reads like any other cell.
+        isRowHeader && "font-normal text-left",
         compact && "p-2",
         align === 'center' && "text-center",
         align === 'right' && "text-right",
@@ -458,7 +499,7 @@ const TableCell = forwardRef<HTMLTableCellElement, TableCellProps>((props, ref) 
     >
       {dataLabel && <span className="md:hidden font-medium text-foreground text-xs uppercase tracking-wider text-left pr-4 opacity-80 shrink-0">{dataLabel}</span>}
       {content}
-    </td>
+    </CellElement>
   );
 });
 TableCell.displayName = 'TableCell';

@@ -57,9 +57,9 @@ export default function Example() {
       },
       {
         name: 'size',
-        type: "'sm' | 'md' | 'lg' | 'icon'",
+        type: "'sm' | 'md' | 'lg' | 'icon' | 'icon-sm'",
         default: "'md'",
-        description: 'Controls the size of the button. Use "icon" for square icon-only buttons.',
+        description: 'Controls the size of the button. Use "icon" (32px) or "icon-sm" (28px, beside sm buttons) for square icon-only buttons.',
       },
       {
         name: 'iconLeft',
@@ -133,7 +133,9 @@ export default function Example() {
   )
 }`,
     props: [
-      { name: 'variant', type: `'info' | 'danger' | 'warning' | 'neutral'`, default: 'neutral', description: 'Semantic tone — blue / red / amber / grey.' },
+      { name: 'variant', type: `'info' | 'danger' | 'warning' | 'neutral' | 'success'`, default: 'neutral', description: 'Semantic tone — blue / red / amber / grey / green.' },
+      { name: 'shape', type: `'rounded' | 'full'`, default: 'rounded', description: 'full = capsule ends (at sm: 1px pad around an 18px line, still 20px tall).' },
+      { name: 'fill', type: `'soft' | 'light'`, default: 'soft', description: 'light = a lighter tint of the same hue (#fff0f2 / #fff8de / #f0f6ff / #f4f4f5; override with --pill-<variant>-bg-light), for grey rows and dense tables.' },
       { name: 'size', type: `'sm' | 'md' | 'lg'`, default: 'sm', description: 'Pill size. Small matches the Figma table-cell spec.' },
       { name: 'icon', type: 'React.ReactNode', description: 'Optional leading icon (SVG/Phosphor glyph); scales to the pill size.' },
       { name: 'children', type: 'React.ReactNode', description: 'The pill label.' },
@@ -285,6 +287,50 @@ export default function Example() {
         type: 'boolean',
         default: 'false',
         description: 'Adds a shadow lift effect on hover.',
+      },
+      {
+        name: 'padding',
+        type: "'default' | 'compact' | 'none' | number",
+        default: "'default'",
+        description:
+          "Spacing scale shared with CardHeader/CardContent/CardFooter: 24px (default), 16px outer + 12px between sections (compact), or none — or a px number padding the card evenly (sections add no inset; flush content bleeds over it).",
+      },
+      {
+        name: 'radius',
+        type: "'lg' | 'xl'",
+        default: "'xl'",
+        description: "Corner radius: 12px (xl) or 8px (lg, an inline panel inside a window or another card).",
+      },
+      {
+        name: 'shadow',
+        type: "'default' | 'none'",
+        default: "'default'",
+        description: "'none' drops the resting shadow for a flat, border-only card.",
+      },
+      {
+        name: 'borderTone',
+        type: "'default' | 'strong'",
+        default: "'default'",
+        description: "'strong' uses the darker form-control border (--input, zinc-300) instead of --border.",
+      },
+      {
+        name: 'CardContent flush',
+        type: 'boolean',
+        default: 'false',
+        description:
+          'Edge-to-edge content (tables): no horizontal padding; as the first/last section it also meets the card edge. Add overflow-hidden to the Card to clip to the radius.',
+      },
+      {
+        name: 'CardTitle size',
+        type: "'default' | 'sm' | 'xs'",
+        default: "'default'",
+        description: "'sm' = 15px, 'xs' = 14px (line-height 1.5); default inherits the surrounding size.",
+      },
+      {
+        name: 'CardDescription size',
+        type: "'default' | 'sm' | 'xs'",
+        default: "'default'",
+        description: "'sm' = 12.5px, 'xs' = 12px / 18px (default 14px).",
       },
       {
         name: 'className',
@@ -465,6 +511,8 @@ export default function Example() {
       { name: 'hideCheck', type: 'boolean', default: 'false', description: 'Hide the selected-item checkmark (and its left gutter) in the dropdown list.' },
       { name: 'searchable', type: 'boolean', description: 'Show a search field at the top of the dropdown that filters options by label (query resets on close; empty groups + their labels hide; shows "No results"). Omit to auto-enable for lists longer than 7 options; set explicitly to force on/off.' },
       { name: 'SelectItem icon', type: 'ReactNode', description: 'Per-option leading glyph — pass a Phosphor icon with weight="duotone" (DS convention). Sized to the option text and mirrored on the trigger when that option is selected.' },
+      { name: 'SelectTrigger appearance', type: "'field' | 'heading' | 'quiet'", default: "'field'", description: "heading: the value as a 14/600 heading, no box, soft fill on hover/open, chevron after the words at 0.6 (28px; pull back 6px with -ml-1.5 to align). quiet: 12px secondary text, no box, 26px, soft fill + primary text on hover/open (a sort menu)." },
+      { name: 'SelectTrigger leadingIcon', type: 'ReactNode', description: 'A fixed icon before the content, 7px from it, in the secondary text colour (a toolbar scope glyph). Unlike SelectItem icon it does not follow the selection.' },
     ],
     knobs: [
       { name: 'size', type: 'select', options: ['sm', 'md', 'lg'], default: 'md' },
@@ -484,8 +532,31 @@ export default function Example() {
       { name: 'onClose', type: 'function', description: 'Callback fired when the dialog should close.' },
       { name: 'size', type: "'sm' | 'md' | 'lg' | 'full'", default: "'md'", description: 'Maximum width of the dialog.' },
       { name: 'closeOnOverlay', type: 'boolean', default: 'true', description: 'Closes dialog when clicking overlay.' },
-      { name: 'closeOnEscape', type: 'boolean', default: 'true', description: 'Closes dialog when pressing Escape.' },
+      { name: 'closeOnEscape', type: 'boolean', default: 'true', description: 'Closes dialog when pressing Escape. With dialogs stacked, only the topmost closes.' },
       { name: 'showCloseButton', type: 'boolean', default: 'true', description: 'Shows an optional close button in the top-right corner.' },
+      { name: 'maxWidth', type: 'number', default: 'size preset', description: 'Any maximum width in px, overriding the size preset width (the preset still drives header/footer layout).' },
+      { name: 'height', type: 'number', default: 'content height', description: 'Pins the panel to min(height, 100vh − 48px); the body scrolls.' },
+      { name: 'backdrop', type: "'default' | 'light'", default: "'default'", description: "'light' = rgba(15,16,35,0.55) with no blur (default black/80 + 1px blur)." },
+      { name: 'withinPortal', type: 'boolean', default: 'false', description: 'Render the overlay into document.body.' },
+      { name: 'zIndex', type: 'number', default: 'z-50', description: 'Overlay stacking order.' },
+      { name: 'headerVariant', type: "'default' | 'compact'", default: "'default'", description: "'compact' = 12/24px × 12/16px padding, transparent background, 18px icon, 15/18px title at line-height 1.44. Applies to compound DialogHeader/Title/Icon too." },
+      { name: 'headerLeading', type: 'ReactNode', description: 'Convenience mode: content before the icon/title (e.g. a back button).' },
+      { name: 'headerActions', type: 'ReactNode', description: 'Convenience mode: controls at the end of the header row (e.g. prev/next navigation).' },
+      { name: 'closeButtonPlacement', type: "'corner' | 'header'", default: "'corner'", description: "'header' renders the close control as a ghost icon button at the end of the header row (convenience mode)." },
+      { name: 'bodyPadding', type: 'boolean', default: 'true', description: 'Set false for an unpadded, edge-to-edge body.' },
+      { name: 'footerVariant', type: "'default' | 'compact'", default: "'default'", description: "'compact' = auto height, 12/24px × 12/16px padding, --surface-sunken fill (default: fixed 60px bar)." },
+      { name: 'footerAlign', type: "'end' | 'between'", default: "'end'", description: "'between' spreads footer children to both ends (context left, buttons right). Ignored for size sm." },
+      { name: 'hasBorder', type: 'boolean', default: 'true', description: "Draw the panel's 1px border." },
+      { name: 'shadow', type: "'lg' | 'modal'", default: "'lg'", description: "Panel elevation; 'modal' reads --shadow-modal." },
+      { name: 'animation', type: "'scale' | 'fade-up'", default: "'scale'", description: "'fade-up': backdrop at once, panel rises 8px as it fades in over 220ms, closes immediately." },
+      { name: 'maxHeight', type: 'number | string', default: '90vh', description: 'Tallest the panel grows before its body scrolls.' },
+      { name: 'viewportMargin', type: '{ x, y }', description: "Space (px) between the panel and the viewport's edges at every width." },
+      { name: 'overlayInsetRight', type: 'string', description: 'Stop the overlay short of the right edge, leaving a docked panel uncovered.' },
+      { name: 'isHidden', type: 'boolean', default: 'false', description: 'Stay mounted but out of sight; takes no keys and returns focus while hidden.' },
+      { name: 'closeLabel', type: 'string', default: "'Close dialog'", description: 'Accessible name of the close button.' },
+      { name: 'ariaLabel', type: 'string', description: "The panel's aria-label." },
+      { name: 'keepInitialFocus', type: 'boolean', default: 'false', description: 'On open, leave focus where the content put it; otherwise the first enabled, visible control.' },
+      { name: 'headerContent', type: 'ReactNode', description: 'Convenience mode: replaces the icon/title/subtitle block in the header row.' },
     ],
     knobs: [
       { name: 'size', type: 'select', options: ['sm', 'md', 'lg', 'full'], default: 'md' },
@@ -595,12 +666,30 @@ export default function Example() {
       { name: 'Column.stopRowClick', type: 'boolean (per column)', description: 'Set on a data column so clicks in that cell (a Select/dropdown, inline input) don’t bubble to onRowClick.' },
       { name: 'GroupConfig.emptyState', type: 'ReactNode (per group)', description: 'Rendered as a full-width row under a group’s band when that group has zero rows after filtering — per-group empty messaging.' },
       { name: 'ColumnFilterMenu', type: 'component', description: 'Column-header filter + sort popover (funnel icon → Sort A→Z/Z→A + a checkbox filter list), portaled with viewport flip/clamp and the shared DS Popover chrome (border + --shadow-menu). Lists longer than 7 values auto-gain a search field (list scrolls internally). Render it from a column’s headerCell. Fully controlled — bind its selected/onToggle/onClear to the same state as a TableShell toggle-group facet and the applied filter reflects in the filter band above the table.' },
-      { name: 'isLoading / loadingRowCount / emptyState', type: 'boolean, number, ReactNode', description: 'Skeleton rows while loading; emptyState renders when there are no rows.' },
+      { name: 'isLoading', type: 'boolean', description: 'Initial-load state: skeleton rows (and skeleton cards on the mobile path) replace the data, emptyState/mobileEmpty are suppressed, the table is aria-busy and announces loadingLabel. Inside a TableShell it defaults to the shell’s isLoading (pass it here only to override).' },
+      { name: 'loadingRowCount', type: 'number', description: 'Skeleton row count. Defaults to the rows on screen right before loading (no height jump), else the enclosing TableShell’s pageSize, else DATA_TABLE_DEFAULTS.loadingRowCount (8).' },
+      { name: 'loadingRow / loadingLabel', type: "ReactNode, string", default: "—, 'Loading…'", description: 'loadingRow replaces the built-in skeleton row (rendered loadingRowCount times); loadingLabel is the screen-reader announcement.' },
+      { name: 'emptyState', type: 'ReactNode', description: 'Renders when there are no rows and the table is neither loading nor fetching.' },
       { name: 'onRowClick / isRowClickable / rowClassName / rowStyle / rowHoverColor', type: 'fns', description: 'Per-row interactivity and styling hooks.' },
       { name: 'rowHeight / headerHeight', type: 'number | "auto", number', description: 'Fixed row height (px) or "auto" for multi-line content.' },
+      { name: 'showHeader', type: 'boolean', default: 'true', description: 'Set false to render no column-header row (key/value or breakdown tables). Pair with ariaLabel.' },
+      { name: 'ariaLabel', type: 'string', description: 'Accessible name for the <table>.' },
+      { name: 'TwoLineCell', type: 'component', description: "Reusable value-over-caption cell: title, subtitle, titleWeight ('regular' | 'medium' | 'semibold', default 'regular'), titleColor (CSS colour, default var(--text-primary)), align ('left' | 'right'), lineGap (px, default 0), lineHeight ('default' 22/18 | 'inherit'), truncate (default false), tabularNumbers (default false)." },
+      { name: 'Table (compound) rowHeight / variant / Cell isRowHeader', type: "number | 'auto', 'default' | 'borderless', boolean", default: "56, 'default', false", description: "Deprecated compound Table: body row height; 'borderless' drops row dividers and the white row fill; isRowHeader renders a <th scope=\"row\">." },
       { name: 'renderMobileCard / mobileEmpty', type: '(row, ctx) => ReactNode', description: 'Responsive card layout below the table breakpoint.' },
       { name: 'footer', type: 'ReactNode | cells[]', description: 'Footer row content (totals, etc.).' },
       { name: 'appearance', type: 'headerVariant, headerBg, cellPaddingX, rowHoverBg, …', description: "Visual knobs to match house styles. headerVariant: 'default' | 'filled' | 'capsule'." },
+      { name: 'columnGroups', type: 'DataTableColumnGroup[]', description: "Header bands over runs of adjacent columns, drawn as a band row above the headings (<th colSpan scope=\"colgroup\">). Each: key, label?, icon? (Phosphor, drawn in the tone's gradient), tone? ('neutral' | 'blue' | 'green' | 'iris'; default blue and green in turn), columnKeys (data column keys and/or slot ids — DATA_TABLE_SELECTION_SLOT_ID for the checkboxes). A band starting after the first data column draws a divider down its band, heading and cells; a heading in no group spans both header rows. With groups, headerHeight is the whole header's height. Independent of groups (row groups)." },
+      { name: 'edgePaddingX', type: 'number', description: "Inset (px) of the table's outer edges: the first cell's left and the last cell's right padding in every row." },
+      { name: 'stickyHeader', type: 'boolean', default: 'false', description: "Headings stay at the top of the table's scroll box on the base surface, their bottom line (--input) drawn on the cells." },
+      { name: 'maxBodyHeight / minBodyHeight', type: 'number | string', description: "Bound the table's scroll box (px or any CSS length); with maxBodyHeight it scrolls both ways." },
+      { name: 'stickyLeadingColumnCount / scrollEdgeShadow', type: 'number, boolean', default: '0, false', description: 'Pin the first N cells of every row at the left edge (each pinned cell but the last needs a px width); scrollEdgeShadow adds a soft 12px edge once the table scrolls.' },
+      { name: 'pinnedActions', type: '{ width, headerLabel?, buttonMaxWidth? }', description: "rowActions get their own trailing column pinned to the visible right edge: on hover mid-scroll, on every row (under the 'Action' heading) once scrolled to the end. buttonMaxWidth ends a longer label in an ellipsis." },
+      { name: 'alwaysShowRowActions', type: 'boolean | (row) => boolean', default: 'false', description: 'Now also a per-row predicate (e.g. a total row whose one action stays up).' },
+      { name: 'isSummaryRow', type: '(row) => boolean', description: 'Rows drawn as a summary: --surface-grey on every cell and a --border rule under the row.' },
+      { name: 'rowHoverTransition', type: "'default' | 'none'", default: "'default'", description: "'none' drops the row's hover fade and the actions' fade, so pinned cells and the row fill together." },
+      { name: 'Column.subLabel / headerTooltip / headerIcon', type: 'string, { title, explanation }, ReactNode', description: 'A richer heading: an 11.5px secondary line under the label (sorting then draws the 12px arrow pair), a hover tooltip naming the figure, an icon before the label. Ignored when headerCell is set.' },
+      { name: 'GroupConfig.bandAppearance / isCollapsible / isOpen / onToggle / isHeaderHidden', type: "'custom' | 'section', boolean, boolean, () => void, boolean", default: "'custom', false, true, —, false", description: "'section' draws a 32px grey band with a hairline and header as its label, held at the left edge; isCollapsible makes it an accordion button (a closed group renders no rows); isHeaderHidden renders no band." },
     ],
     knobs: [
       { name: 'headerVariant', type: 'select', options: ['default', 'filled', 'capsule'], default: 'default' },
@@ -775,6 +864,8 @@ export default function Example() {
       { name: 'size', type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'", default: "'md'", description: 'Size of the avatar.' },
       { name: 'shape', type: "'circle' | 'square'", default: "'circle'", description: 'Shape of the avatar.' },
       { name: 'status', type: "'online' | 'offline' | 'away' | 'busy' | 'none'", description: 'An optional status indicator bubble.' },
+      { name: 'appearance', type: "'flat' | 'plate'", default: "'flat'", description: 'plate = a small glass plate: lit top, shaded bottom, a glint inside the rim, a tight drop shadow, initials in 600 centred on their capitals.' },
+      { name: 'tone', type: '{ background: string; foreground: string }', description: 'The disc fill and initials colour (any CSS colour, e.g. a color-mix of two shades).' },
     ],
     knobs: [
       { name: 'size', type: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], default: 'md' },
@@ -785,7 +876,7 @@ export default function Example() {
   {
     slug: 'skeleton',
     name: 'Skeleton',
-    description: 'Displays a placeholder preview of content before the data gets loaded to reduce load-time frustration.',
+    description: 'Displays a placeholder preview of content before the data gets loaded to reduce load-time frustration. Blocks are decorative (aria-hidden); wrap a loading region in SkeletonGroup to announce it. DataTable, TableShell and the KPI cards have their own isLoading built on this primitive.',
     category: 'Feedback',
     importName: 'Skeleton',
     props: [
@@ -793,7 +884,9 @@ export default function Example() {
       { name: 'width', type: 'string | number', description: 'Overrides the default width.' },
       { name: 'height', type: 'string | number', description: 'Overrides the default height.' },
       { name: 'count', type: 'number', default: '1', description: 'Number of repeating skeleton lines to render.' },
-      { name: 'animate', type: 'boolean', default: 'true', description: 'Whether to show the pulse animation.' },
+      { name: 'animate', type: 'boolean', default: 'true', description: 'Whether to show the pulse animation. The pulse only runs under prefers-reduced-motion: no-preference (motion-safe), so reduced-motion users get a static block.' },
+      { name: 'SkeletonGroup', type: 'component', description: 'Accessible wrapper for a loading region. Renders role="status" + aria-live="polite" + aria-busy="true" with a visually hidden label; the Skeleton blocks inside stay aria-hidden. Mount it in place of the content, laid out like the loaded state, and unmount it when the data lands.' },
+      { name: 'SkeletonGroup.label', type: 'string', default: "'Loading…'", description: 'What is loading, read by screen readers (e.g. "Loading orders…").' },
     ],
     knobs: [
       { name: 'variant', type: 'select', options: ['text', 'circular', 'rectangular', 'rounded'], default: 'text' },
@@ -884,7 +977,18 @@ export default function Example() {
       { name: 'KpiBreakdownCard', type: 'Component', description: 'Vertical stack of title + value + a single-line breakdown/detail line (subtitle) in primary text. Token-defined padding/min-height/gap; `info` (boolean | string) shows the standard, non-replaceable Info icon (string = tooltip). No trend or progress.' },
       { name: 'KpiComparisonCard', type: 'Component', description: 'Shows current value with a previous-period comparison row.' },
       { name: 'KpiTrendBadge', type: 'Component', description: 'Compact trend badge for up/down/neutral states.' },
-      { name: 'KpiGrid', type: 'Component', description: 'Responsive KPI layout grid with 1-4 column options.' },
+      { name: 'KpiGrid', type: 'Component', description: 'Responsive KPI layout grid. columns (number, default 4): 1–4 collapse at breakpoints, any other count is a fixed repeat(N, minmax(0, 1fr)). responsive (default true): false keeps the column count at every width. gap (\'default\' 12px | \'compact\' 8px).' },
+      { name: 'density', type: "'default' | 'compact' (KpiStatCard, KpiBreakdownCard)", default: "'default'", description: 'compact = the small fact card: 8px padding/radius, no min-height, 1px border (borderColor), no shadow, 12/18 label, 14/22/500 value.' },
+      { name: 'valueNext', type: 'string (KpiStatCard, KpiBreakdownCard)', description: 'Renders value → valueNext: current value muted, next in --text-accent, arrow between.' },
+      { name: 'onValueClick', type: '() => void (KpiStatCard, KpiBreakdownCard)', description: 'Renders the value as a link-styled button (--text-link).' },
+      { name: 'borderColor', type: 'string (compact density)', default: 'var(--border)', description: 'Border colour of the compact card (any CSS colour).' },
+      { name: 'valueNextColor', type: 'string (KpiStatCard, KpiBreakdownCard)', default: 'var(--text-accent)', description: 'Colour of valueNext (any CSS colour).' },
+      { name: 'valueUnit', type: 'string (default density)', description: 'A smaller unit after the value — "5 stores": 14/22/500 muted, on the figure baseline, 6px after it.' },
+      { name: 'nextCaption', type: 'string (compact density)', description: 'Caption under a value → valueNext pair (only with valueNext).' },
+      { name: 'headerAside', type: 'ReactNode (compact density)', description: 'Content at the end of the label row (a reset link); the label truncates before it.' },
+      { name: 'valueSlot', type: 'ReactNode (compact density)', description: 'Content in place of the value (a NumberStepper), in a row at least 28px tall.' },
+      { name: 'KpiGrid columns (per breakpoint)', type: '{ base?, sm?, md?, lg?, xl? }', description: 'A count per breakpoint, e.g. { base: 1, sm: 2, xl: 5 }; a breakpoint left out keeps the count below it (responsive is then ignored).' },
+      { name: 'isLoading', type: 'boolean (all KPI cards)', default: 'false', description: 'Initial-load state: keeps the card chrome, title, info/icon and static labels and skeletonises the figures (value, trend badge, detail line, previous value, progress fill) at their real sizes. The card is aria-busy and reads "Loading…" in place of the value.' },
     ],
     knobs: [
       { name: 'variant', type: 'select', options: ['stat', 'progress', 'breakdown'], default: 'stat' },
@@ -906,6 +1010,7 @@ export default function Example() {
         default: 'destructive',
       },
       { name: 'showInfo', type: 'boolean', default: true },
+      { name: 'loading', type: 'boolean', default: false },
     ],
   },
   {
@@ -987,6 +1092,7 @@ export default function Example() {
     category: 'Forms',
     importName: 'Dropzone',
     props: [
+      { name: 'variant', type: "'box' | 'button'", default: "'box'", description: "'button' renders an outline small upload Button (icon + label) over the same hidden file input; files can still be dropped on it." },
       { name: 'onFilesAdded', type: '(files: File[]) => void', description: 'Callback fired when files are selected or dropped.' },
       { name: 'files', type: 'DropzoneFile[]', description: 'List of currently selected files.' },
       { name: 'onFileRemove', type: '(id: string) => void', description: 'Callback fired when a file is removed.' },
@@ -994,7 +1100,7 @@ export default function Example() {
       { name: 'accept', type: 'string', description: 'Comma-separated list of accepted file types (e.g., "image/*, .pdf").' },
       { name: 'maxSize', type: 'number', description: 'Maximum file size in bytes.' },
       { name: 'disabled', type: 'boolean', default: 'false', description: 'Whether the dropzone is disabled.' },
-      { name: 'label', type: 'string', default: "'Click or drag files to upload'", description: 'Primary textual instruction.' },
+      { name: 'label', type: 'string', default: "'Click or drag files to upload' (box) / 'Upload' (button)", description: 'Primary textual instruction.' },
       { name: 'description', type: 'string', description: 'Secondary instructional text.' },
     ],
     knobs: [
@@ -1022,6 +1128,47 @@ export default function Example() {
       { name: 'title', type: 'text', default: 'Order Dashboard' },
       { name: 'subtitle', type: 'text', default: 'Track shipments and resolve claims in one place' },
     ],
+  },
+  {
+    slug: 'popover',
+    name: 'Popover',
+    description:
+      'A non-modal panel anchored to a trigger (or pinned to a viewport corner) — focuses its first control, traps Tab, and closes on Escape or an outside click.',
+    category: 'Feedback',
+    importName: 'Popover',
+    usageExample: `import { Popover, Button } from '@navanta-ai/design-system'
+
+export default function Example() {
+  return (
+    <Popover label="Filters" trigger={({ triggerProps }) => <Button variant="outline" {...triggerProps}>Filters</Button>}>
+      {({ close }) => <Button onClick={close}>Apply</Button>}
+    </Popover>
+  )
+}`,
+    props: [
+      { name: 'trigger', type: '(props: PopoverTriggerProps) => ReactNode', description: 'Renders the trigger; spread triggerProps onto your <button>. Optional when controlled and opened from elsewhere (anchorRef).' },
+      { name: 'children', type: 'ReactNode | ({ close }) => ReactNode', description: 'Panel content; the function form receives close.' },
+      { name: 'align', type: "'start' | 'end'", default: "'end'", description: 'Horizontal alignment of an anchored panel relative to the trigger.' },
+      { name: 'label', type: 'string', description: 'Accessible label for the panel (role="dialog").' },
+      { name: 'open / onOpenChange', type: 'boolean, (open: boolean) => void', default: 'uncontrolled', description: 'Controlled open state and its change callback.' },
+      { name: 'anchorRef', type: 'RefObject<HTMLElement>', description: 'The element that opens a trigger-less popover: excluded from the outside-click close, and focus returns to it on Escape.' },
+      { name: 'viewportPosition', type: '{ top?, right?, bottom?, left? } (px)', default: 'anchored below the trigger', description: 'Pins the panel with position: fixed at these viewport offsets (align is then ignored).' },
+      { name: 'width', type: 'number', default: 'content width', description: 'Panel width in px.' },
+      { name: 'minWidth', type: 'number', default: '240', description: 'Panel minimum width in px.' },
+      { name: 'radius', type: 'number', default: '10', description: 'Panel corner radius in px.' },
+      { name: 'shadow', type: "'menu' | 'dropdown'", default: "'menu'", description: "Panel elevation: --shadow-menu or the heavier --shadow-dropdown." },
+      { name: 'padding', type: 'number', default: '8', description: 'Panel padding in px.' },
+      { name: 'zIndex', type: 'number', default: '50', description: 'Panel stacking order.' },
+      { name: 'withinPortal', type: 'boolean', default: 'false', description: 'Renders the panel into document.body so a scrolling or clipping ancestor cannot cut it off (pair with viewportPosition).' },
+      { name: 'viewportPadding', type: 'number', description: 'Keeps a viewportPosition panel at least this many px inside the window (measured after render).' },
+      { name: 'shouldCloseOnScroll', type: 'boolean', default: 'false', description: 'Closes when anything outside the panel scrolls.' },
+      { name: 'enterAnimation', type: "'none' | 'fade-up'", default: "'none'", description: 'fade-up rises 8px as it fades in (0.14s); skipped under prefers-reduced-motion.' },
+      { name: 'initialFocus', type: "'first-focusable' | 'panel' | 'none'", default: "'first-focusable'", description: "What takes focus when the panel opens; 'none' leaves it (a field inside with autoFocus keeps it)." },
+      { name: 'borderColor', type: 'string', description: 'Panel border colour. Default: the --border-default token.' },
+      { name: 'dismissExemptSelector', type: 'string', default: '\'[role="listbox"],[role="menu"],[role="dialog"]\'', description: 'A press outside the panel inside a match does not close it. Pass \'[role="listbox"]\' so a press elsewhere in a surrounding dialog closes it.' },
+      { name: 'className / panelClassName', type: 'string', description: 'Classes for the wrapper / the panel.' },
+    ],
+    knobs: [{ name: 'align', type: 'select', options: ['end', 'start'], default: 'end' }],
   },
   {
     slug: 'side-nav',
@@ -1056,7 +1203,7 @@ export default function Example() {
   )
 }`,
     props: [
-      { name: 'sections', type: 'SideNavSection[]', description: 'Grouped nav items: { label?, items: { key, label, icon, href? }[] }. Icons are Phosphor components (rendered bold; fill when active).' },
+      { name: 'sections', type: 'SideNavSection[]', description: 'Grouped nav items: { label?, items: { key, label, icon, href?, badge?, railWord? }[] }. Icons are Phosphor components (rendered bold; fill when active). badge: a count on the icon, shown above 0 (--side-nav-badge-background / --side-nav-badge-foreground). railWord: the word under the rail icon with railLabels="words" (default label).' },
       { name: 'activeKey', type: 'string', description: 'key of the active item — gets the active fill and icon treatment.' },
       { name: 'onNavigate', type: '(item: SideNavItem) => void', description: 'Called on item click (also collapses the expanded panel).' },
       { name: 'expanded', type: 'boolean', description: 'Controlled expanded state; pair with onExpandedChange. Omit for uncontrolled (defaultExpanded).' },
@@ -1068,6 +1215,7 @@ export default function Example() {
       { name: 'onUserClick', type: "(anchor: 'rail' | 'panel') => void", description: 'User block click — anchor tells which surface to anchor a profile dropdown to.' },
       { name: 'onSettingsClick', type: '() => void', description: 'Renders the gear button on the rail when provided.' },
       { name: 'overlayIn', type: "'viewport' | 'container'", default: "'viewport'", description: 'Whether the expanded panel + backdrop overlay the viewport (fixed) or the nearest positioned ancestor (absolute).' },
+      { name: 'railLabels', type: "'none' | 'words'", default: "'none'", description: 'words: one word (10/12, 500; 600 when active) under each rail icon; the rail widens to 72px and its page buttons to 56px wide, 48px tall at least. The rail and panel carry data-side-nav="rail" / "panel" as styling hooks.' },
     ],
     knobs: [
       { name: 'expanded', type: 'boolean', default: false },
@@ -1131,7 +1279,17 @@ export default function Example() {
       { name: 'header', type: 'ReactNode', description: 'Extra header slot above the body (filter chips, banners).' },
       { name: 'emptyState / noResultsState', type: 'ReactNode', description: 'INTEGRAL empty handling. When totalItems === 0, TableShell paints the screen centered with column headers still visible — emptyState for no data, noResultsState when isFiltered. Pass an <EmptyState>; render just the header (no rows) in children.' },
       { name: 'isFiltered', type: 'boolean', description: 'Whether search/filters are active — selects noResultsState over emptyState.' },
+      { name: 'isLoading', type: 'boolean', default: 'false', description: 'The query is in flight. emptyState/noResultsState are never shown, the body is aria-busy and announces loadingLabel, the toolbar stays usable; with an unknown total (totalItems === 0) the footer count is a skeleton and pagination is hidden instead of "No results". A DataTable in children inherits it (skeleton rows sized to the rows on screen, else pageSize) — pass isLoading once, on the shell.' },
+      { name: 'loadingLabel', type: 'string', default: "'Loading…'", description: 'Screen-reader announcement while isLoading.' },
       { name: 'children', type: 'ReactNode', description: 'The table — a <Table> with header + rows. When totalItems === 0, render just the header; TableShell shows emptyState/noResultsState. (Table.Empty still works for fully custom bodies.)' },
+      { name: 'isHeadingHidden', type: 'boolean', default: 'false', description: 'Render no heading row (title + Customize).' },
+      { name: 'headingActions', type: 'ReactNode', description: 'Controls at the end of the heading row, just before Customize.' },
+      { name: 'tabsAccessory', type: 'ReactNode', description: 'Content at the right end of the tabs row; the tabs take the rest.' },
+      { name: 'toolbarPaddingTop', type: 'number', default: '16', description: 'Top padding (px) of the search/filters toolbar.' },
+      { name: 'isPagerHidden', type: 'boolean', default: 'false', description: 'Render no footer (count, pagination, page size).' },
+      { name: 'bodyMinHeight', type: 'number', default: '320', description: "The body's minimum height (px); 0 lets a short table hug its rows." },
+      { name: 'customizeListOptions', type: 'ColumnCustomizeListOptions', description: 'Passed to the built-in Customize list: headingLabel, headingCase, fixedLabel, suggestions, suggestionsHeading, suggestionsHeadingColor, suggestionAddLabel, children.' },
+      { name: 'ColumnCustomizeList', type: 'component', description: "The Customize list, exported: columns, visibleKeys + onVisibleKeysChange (or onChange), headingLabel ('Customize columns'), headingCase ('upper' | 'sentence'), fixedLabel ('Fixed'), suggestions ({ key, reason }[]), suggestionsHeading, suggestionsHeadingColor, suggestionAddLabel, children." },
     ],
     knobs: [],
   },
@@ -1328,6 +1486,525 @@ export default function Example() {
       { name: 'idPrefix', type: 'string', default: "'ptl'", description: 'Unique prefix for SVG gradient ids to avoid collisions.' },
     ],
     knobs: [],
+  },
+  {
+    slug: 'step-dots',
+    name: 'Step Dots',
+    description:
+      'How far along a run of steps is, as a row of dots: every step reached (the current one included) is a filled success dot, every step still ahead an outline. Pair it with a caption, or give it a label to stand alone.',
+    category: 'Feedback',
+    importName: 'StepDots',
+    usageExample: `import { StepDots } from '@navanta-ai/design-system'
+
+export function DeliveryProgress({ stepIndex, caption }) {
+  return (
+    <span className="flex flex-col items-start" style={{ gap: 4 }}>
+      <StepDots count={5} reached={stepIndex} />
+      <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{caption}</span>
+    </span>
+  )
+}`,
+    props: [
+      { name: 'count', type: 'number', description: 'How many steps — one dot each.' },
+      { name: 'reached', type: 'number', description: 'Index of the step reached; every step up to and including it is filled. -1 for none.' },
+      { name: 'size', type: 'number', default: '8', description: 'Dot diameter (px). Dots sit 3px apart; an outline is 1.5px.' },
+      { name: 'label', type: 'string', description: 'Accessible description ("Shipped, step 3 of 5"). With it the dots are one role="img"; without it they are aria-hidden and the caption carries the meaning.' },
+    ],
+    knobs: [
+      { name: 'reached', type: 'select', options: ['-1', '0', '1', '2', '3', '4'], default: '2' },
+      { name: 'size', type: 'select', options: ['6', '8', '10'], default: '8' },
+    ],
+    guidelines: 'Theme hooks: --step-dots-reached-color (default #008234) and --step-dots-ahead-color (default --text-secondary).',
+  },
+  {
+    slug: 'status-stepper',
+    name: 'Status Stepper',
+    description:
+      'Where a tracked thing has got to, as a card: a heading with an item count, then 44px nodes — filled green when completed, ringed blue when active or red in error (with the items at that step inside), a hairline ring when pending — joined by solid or dashed connectors, with anchored labels and optional dates.',
+    category: 'Data Display',
+    importName: 'StatusStepper',
+    props: [
+      { name: 'steps', type: 'StatusStepperStep[]', description: "First to last. Each: label, status ('completed' | 'active' | 'error' | 'pending'), date?, count? (shown inside an active/error ring)." },
+      { name: 'totalItems', type: 'number', description: 'Shown beside the heading as "N Item" / "N Items".' },
+      { name: 'title', type: 'string', default: "'Order Status'", description: 'The card heading.' },
+      { name: 'icon', type: 'Phosphor icon', description: 'Optional duotone icon before the heading.' },
+      { name: 'children', type: 'ReactNode', description: 'Footer content under the steps (an alert, an agent band); it supplies its own bottom edge.' },
+      { name: 'className', type: 'string', description: 'Extra class on the card.' },
+    ],
+    knobs: [
+      { name: 'currentStageIndex', type: 'select', options: ['0', '1', '2', '3'], default: '1' },
+      { name: 'currentStatus', type: 'select', options: ['active', 'error'], default: 'active' },
+      { name: 'withDates', type: 'boolean', default: true },
+    ],
+    accessibility: 'The steps are an ordered list named by the title; each step reads its status ("Packed, in progress") and the active one carries aria-current="step". The drawing is aria-hidden.',
+  },
+  {
+    slug: 'number-stepper',
+    name: 'Number Stepper',
+    description:
+      'A minus · value · plus field: the text stays the person\'s own while they type; the buttons and ArrowUp / ArrowDown move it by a step, held to the bounds. An empty field means no value; a press on it starts from startValue.',
+    category: 'Forms',
+    importName: 'NumberStepper',
+    props: [
+      { name: 'value', type: 'string', description: 'The field text. Empty means no value.' },
+      { name: 'onChange', type: '(value: string) => void', description: 'Every change — typed text, or a step formatted to the step\'s decimals.' },
+      { name: 'step', type: 'number', description: 'How far a press moves the value. A step under 1 formats to one decimal.' },
+      { name: 'minimum / maximum', type: 'number', description: 'Bounds a press is held to; the minus / plus button disables at its bound.' },
+      { name: 'label', type: 'string', description: 'Accessible name of the field; the buttons read "Less · <label>" and "More · <label>".' },
+      { name: 'unitSuffix', type: 'string', description: 'Unit after the control, e.g. "wks".' },
+      { name: 'startValue', type: 'number', default: 'minimum', description: 'Where a press on an empty field starts.' },
+      { name: 'isDisabled', type: 'boolean', default: 'false', description: 'Disables the field and both buttons.' },
+      { name: 'className', type: 'string', description: 'Extra class on the outer wrapper.' },
+      { name: 'valuePrefix', type: 'string', description: 'Text before the value inside the field (e.g. "×"); the value then reads left-aligned after it.' },
+      { name: 'inputWidth / height', type: 'number', default: '56 / 28', description: 'Field width and control height in px.' },
+      { name: 'stepGlyphSize', type: 'number', default: '11', description: 'Size of the − and + glyphs in px.' },
+      { name: 'decimalPlaces', type: 'number', default: '1 for a step under 1, else 0', description: 'Decimal places a step formats to.' },
+      { name: 'decreaseLabel / increaseLabel', type: 'string', default: '"Less · <label>" / "More · <label>"', description: 'Accessible names of the buttons.' },
+      { name: 'onFieldKeyDown', type: '(event) => void', description: 'Every key in the field, before the ArrowUp / ArrowDown stepping (preventDefault skips it): Enter to apply, Escape to discard.' },
+      { name: 'isInvalid', type: 'boolean', default: 'false', description: 'Marks the field aria-invalid.' },
+      { name: 'autoFocus', type: 'boolean', default: 'false', description: 'Focuses the field on mount.' },
+      { name: 'isFittingContainer', type: 'boolean', default: 'false', description: 'Lets the control shrink to its container: the field gives way first (to 36px), the buttons stay in view.' },
+      { name: 'isSnappedToStep', type: 'boolean', default: 'false', description: 'A press (or arrow key) moves to the next multiple of step in its direction, so a value off the grid lands back on it (whole cartons).' },
+    ],
+    knobs: [
+      { name: 'step', type: 'select', options: ['1', '0.5', '0.1'], default: '1' },
+      { name: 'isDisabled', type: 'boolean', default: false },
+    ],
+    accessibility: 'The field is a spinbutton with aria-valuemin / aria-valuemax (and aria-valuenow when it holds a number); ArrowUp / ArrowDown step it. The buttons keep focus in the field on click and the whole control shows one focus ring.',
+  },
+  {
+    slug: 'selectable-list',
+    name: 'Selectable List',
+    description:
+      'A master/detail list pane: one row per entry with a name over a muted line and trailing pills; the selected row is filled and marked aria-current. Arrow keys move between rows, Enter / Space selects, and the rows scroll inside a max height with an optional count line under them.',
+    category: 'Data Display',
+    importName: 'SelectableList',
+    props: [
+      { name: 'selectedId', type: 'string | null', description: 'The selected item\'s itemId.' },
+      { name: 'onSelect', type: '(itemId: string) => void', description: 'Called when a row is clicked or activated with Enter / Space.' },
+      { name: 'appearance', type: "'divided' | 'inset'", default: "'divided'", description: 'divided: full-width rows on a hairline, soft blue selected fill. inset: rounded rows, quiet hover, the selected row lifted on a 1px ring with a fade-in.' },
+      { name: 'maxHeight', type: 'number | string', default: '640', description: "The list's scroll height; 'none' lets it grow." },
+      { name: 'footer', type: 'ReactNode', description: 'A muted line under the list — a count, "First 50 of 2,000 — search to narrow".' },
+      { name: 'shouldDeferSelection', type: 'boolean', default: 'false', description: 'Shows the new selection at once and runs onSelect as a React transition, so a heavy detail pane does not hold up the highlight.' },
+      { name: 'SelectableListItem', type: 'component', description: 'One row: itemId, primary, secondary?, leading?, trailing?, primaryColor?, isPrimaryEmphasized? (600 weight); other button attributes pass through.' },
+      { name: 'SelectableListItem hasTabularFigures', type: 'boolean', default: 'true', description: 'Sets both lines in tabular figures; false keeps proportional figures.' },
+      { name: 'SelectableListItem serialNumber', type: 'number', description: "The row's place in the list: a muted 12px numeral in a 22px column before leading." },
+      { name: 'SelectableListItem details / detailsLabel', type: 'ReactNode, string', default: "—, 'Details'", description: 'An info button at the row end opening the details in a 300px popover beside the row (portalled, held 8px inside the window, fade-up); Escape returns focus to the button, an outside press or a page scroll closes it. detailsLabel names the button and popover.' },
+    ],
+    knobs: [{ name: 'appearance', type: 'select', options: ['divided', 'inset'], default: 'divided' }],
+    accessibility: 'Rows are buttons in a list, all in the Tab order; ArrowUp / ArrowDown / Home / End move focus between them and Enter / Space selects. The selected row carries aria-current="true". Name the list with a surrounding <nav aria-label> or aria-label.',
+  },
+  {
+    slug: 'chart-bar',
+    name: 'Chart Bar',
+    description:
+      'Recharts-based bars from the @navanta-ai/design-system/charts entry: one series, grouped or stacked series, per-bar colours, hatched fills, value labels, reference lines and areas, and a styled tooltip.',
+    category: 'Data Display',
+    importName: 'ChartBar',
+    usageExample: `import { ChartBar, ChartColor } from '@navanta-ai/design-system/charts'
+
+// recharts is an optional peer dependency: npm install recharts@^3.8.1
+
+const weeks = [
+  { weekLabel: 'Wk 41', unmetUnits: 18.9, isLastFourWeeks: false },
+  { weekLabel: 'Wk 42', unmetUnits: 16.4, isLastFourWeeks: true },
+]
+
+export default function Example() {
+  return (
+    <ChartBar
+      title="Unmet demand by week, in units"
+      data={weeks}
+      categoryKey="weekLabel"
+      series={[{
+        dataKey: 'unmetUnits',
+        name: 'Unmet units',
+        fill: ChartColor.BlueLight,
+        pointFill: (week) => (week.isLastFourWeeks ? ChartColor.Blue : undefined),
+      }]}
+    />
+  )
+}`,
+    props: [
+      { name: 'data', type: 'readonly Row[]', description: 'One row per category, in axis order.' },
+      { name: 'categoryKey', type: 'keyof Row', description: 'The row field naming each category (x axis).' },
+      { name: 'series', type: 'ChartBarSeries<Row>[]', description: 'dataKey, name, fill (colour or { pattern, color }), pointFill(row, index), stackId, radius (2), maxBarSize (40, null = none), barSize, valueLabel { format, color, fontWeight, fontSize }.' },
+      { name: 'title', type: 'string', description: 'Accessible name of the focusable chart SVG (visually hidden, aria-labelledby).' },
+      { name: 'description', type: 'string', description: 'Accessible description (visually hidden).' },
+      { name: 'height', type: 'number | string', default: '220', description: "Pixels, or a CSS length such as '100%' to fill a sized parent." },
+      { name: 'margin', type: 'ChartMargin', default: '{ top: 8, right: 8, bottom: 0, left: 0 }', description: 'Space around the plot; merged over the default.' },
+      { name: 'barGap / barCategoryGap', type: 'number, number | string', default: "4, '10%'", description: 'Space between bars of a group, and between categories.' },
+      { name: 'categoryAxis', type: 'ChartCategoryAxis', description: 'interval, tickFormatter, renderTick (e.g. ChartTwoLineTick), height, tickMargin, tickFontSize (11), tickColor, showAxisLine (true).' },
+      { name: 'valueAxis', type: 'ChartValueAxis', description: 'domain, ticks, tickFormatter, width, allowDecimals, tickFontSize (11), tickColor, showAxisLine (false).' },
+      { name: 'tooltip', type: 'ChartTooltipOptions<Row> | false', default: 'light tooltip', description: 'variant (light | dark), cursor (band default), cursorColor, formatTitle, formatEntry, isEntryShown, showSwatches, renderContent.' },
+      { name: 'referenceLines', type: 'ChartReferenceLine[]', description: '{ value } (horizontal) or { category } (vertical); color, dashPattern (4 4), label { text, position }, renderLabel, showValueInAxisGutter.' },
+      { name: 'referenceAreas', type: 'ChartReferenceArea[]', description: 'fromCategory/toCategory and/or fromValue/toValue; fill, fillOpacity, extendsDomain, renderLabel.' },
+      { name: 'showGrid', type: 'boolean', default: 'true', description: 'Horizontal grid lines.' },
+      { name: 'isAnimated', type: 'boolean', default: 'false', description: 'Animates the bars in; honours prefers-reduced-motion.' },
+    ],
+    knobs: [],
+    accessibility:
+      'The chart SVG is focusable (role="application", tabIndex 0): Tab to it and use the arrow keys to move the tooltip across categories. It is named by title and described by description, both visually hidden and referenced with aria-labelledby / aria-describedby. Pair it with a table or text carrying the same figures when readers need exact values. Use a hatched fill (ChartPattern.DiagonalHatch) so paired series are separable without colour.',
+  },
+  {
+    slug: 'chart-line',
+    name: 'Chart Line',
+    description:
+      'Recharts-based lines from the @navanta-ai/design-system/charts entry, with targets as reference lines and a styled tooltip.',
+    category: 'Data Display',
+    importName: 'ChartLine',
+    usageExample: `import { ChartLine, ChartLineCurve } from '@navanta-ai/design-system/charts'
+
+export default function Example() {
+  return (
+    <ChartLine
+      title="On-shelf availability against the 97% target"
+      data={trend}
+      categoryKey="weekLabel"
+      series={[{ dataKey: 'onShelfAvailability', name: 'On-shelf availability', curve: ChartLineCurve.Monotone }]}
+      referenceLines={[{ value: 97 }]}
+    />
+  )
+}`,
+    props: [
+      { name: 'series', type: 'ChartLineSeries<Row>[]', description: 'dataKey, name, color, curve (linear | monotone), strokeWidth (2), dot (filled | hollow | none), dotRadius (3), activeDotRadius, connectNulls (false).' },
+      { name: 'data / categoryKey / title / description / height / margin', type: '—', description: 'As on Chart Bar.' },
+      { name: 'categoryAxis / valueAxis / tooltip / referenceLines / referenceAreas / showGrid / isAnimated', type: '—', description: 'As on Chart Bar. The default cursor is a thin line.' },
+    ],
+    knobs: [],
+  },
+  {
+    slug: 'chart-composed',
+    name: 'Chart Composed',
+    description:
+      'Bars and lines on one plot from the @navanta-ai/design-system/charts entry — e.g. weekly demand as bars with projected stock as a line against its thresholds.',
+    category: 'Data Display',
+    importName: 'ChartComposed',
+    usageExample: `import { ChartComposed, ChartSeriesKind } from '@navanta-ai/design-system/charts'
+
+export default function Example() {
+  return (
+    <ChartComposed
+      title="Demand and projected inventory"
+      data={weeks}
+      categoryKey="weekLabel"
+      series={[
+        { kind: ChartSeriesKind.Bar, dataKey: 'demand', name: 'Demand' },
+        { kind: ChartSeriesKind.Line, dataKey: 'projected', name: 'Projected inventory' },
+      ]}
+    />
+  )
+}`,
+    props: [
+      { name: 'series', type: 'ChartComposedSeries<Row>[]', description: "Each entry is a bar series ({ kind: 'bar', … }) or a line series ({ kind: 'line', … }); later series paint on top." },
+      { name: 'barGap / barCategoryGap', type: 'number, number | string', default: "4, '10%'", description: 'As on Chart Bar.' },
+      { name: 'data / categoryKey / title / description / height / margin', type: '—', description: 'As on Chart Bar.' },
+      { name: 'categoryAxis / valueAxis / tooltip / referenceLines / referenceAreas / showGrid / isAnimated', type: '—', description: 'As on Chart Bar. The default cursor is a dashed line.' },
+    ],
+    knobs: [],
+    guidelines:
+      'Building blocks for labels: ChartReferencePill (a pill on a dashed stem above a vertical line, e.g. "Now"), ChartReferenceCaption (a caption above a reference area), ChartTwoLineTick (a category over a short explanation), ChartLegend (HTML key with square, line and hatched swatches) and ChartTooltipCard (the tooltip shell for custom content).',
+  },
+  {
+    slug: 'tone-icon',
+    name: 'Tone Icon',
+    description:
+      "A Phosphor glyph in colour: its duotone body filled with a light-to-deep gloss of three hues, its outline in a deep shade of the last, a faint shadow under it and no tile behind it. ToneIconTile centres one on a round 32px quiet tile, as a kind marker at the start of a row. Decorative (aria-hidden).",
+    category: 'Data Display',
+    importName: 'ToneIcon',
+    props: [
+      { name: 'icon', type: 'Phosphor Icon', description: 'The glyph; drawn with its duotone weight.' },
+      { name: 'tone', type: "'iris' | 'rose' | 'blue' | 'amber' | 'green'", description: 'iris: pink into violet. rose: amber into rose. blue: mint into sky. amber: lemon into orange. green: lime into green.' },
+      { name: 'size', type: 'number', default: '18', description: 'Glyph size (px).' },
+      { name: 'ToneIconTile', type: 'component', description: 'icon, tone, size (tile, default 32), iconSize (default 16). The tile is --muted.' },
+    ],
+    knobs: [
+      { name: 'tone', type: 'select', options: ['iris', 'rose', 'blue', 'amber', 'green'], default: 'iris' },
+      { name: 'size', type: 'select', options: ['14', '16', '18', '24'], default: '18' },
+    ],
+    accessibility: 'Decorative: aria-hidden. Name the thing in text beside it.',
+  },
+  {
+    slug: 'text-link-button',
+    name: 'Text Link Button',
+    description:
+      'A button that reads as a link: text in --text-link with no box, underlined on hover, truncated with "…" by default. For an action that opens what it names (a row\'s name opening its window) where an <a href> does not apply.',
+    category: 'Forms',
+    importName: 'TextLinkButton',
+    props: [
+      { name: 'size', type: 'number', default: '14', description: 'Font size (px).' },
+      { name: 'weight', type: 'number', default: '500', description: 'Font weight.' },
+      { name: 'isTruncated', type: 'boolean', default: 'true', description: 'One line, cut with "…". Pass title to show the whole text on hover.' },
+      { name: 'focusIndicator', type: "'underline' | 'outline'", default: "'underline'", description: "underline: keyboard focus underlines it (no ring). outline: the browser's own focus outline." },
+      { name: '…button attributes', type: 'ButtonHTMLAttributes', description: 'onClick, title, aria-label, style pass through.' },
+    ],
+    knobs: [
+      { name: 'size', type: 'select', options: ['12', '13', '14'], default: '14' },
+      { name: 'weight', type: 'select', options: ['400', '500', '600'], default: '500' },
+      { name: 'isTruncated', type: 'boolean', default: true },
+      { name: 'focusIndicator', type: 'select', options: ['underline', 'outline'], default: 'underline' },
+    ],
+  },
+  {
+    slug: 'form-field',
+    name: 'Form Field',
+    description:
+      'A form control with its name: the label in the 12/18 caption type and --text-secondary, over the control (4px) or before it (8px), optionally marked required with a red "*".',
+    category: 'Forms',
+    importName: 'FormField',
+    props: [
+      { name: 'label', type: 'ReactNode', description: 'The field\'s name.' },
+      { name: 'children', type: 'ReactNode', description: 'The control: Input, Select, NumberStepper, a picker.' },
+      { name: 'orientation', type: "'vertical' | 'horizontal'", default: "'vertical'", description: 'Label over the control, or before it centred on it.' },
+      { name: 'isRequired', type: 'boolean', default: 'false', description: 'A red "*" after the label (--form-field-required-color, #b91c1c).' },
+      { name: 'htmlFor', type: 'string', description: 'The control\'s id: the label becomes <label htmlFor> and the field a <div>.' },
+      { name: 'isLabelWrapper', type: 'boolean', default: 'true', description: 'Vertical field without htmlFor: a wrapping <label> (true) or a <div> (false, for controls that name themselves with aria-label).' },
+    ],
+    knobs: [
+      { name: 'orientation', type: 'select', options: ['vertical', 'horizontal'], default: 'vertical' },
+      { name: 'isRequired', type: 'boolean', default: false },
+    ],
+  },
+  {
+    slug: 'bulk-action-bar',
+    name: 'Bulk Action Bar',
+    description:
+      "The bar over a table while rows are selected: the selection's count on the left (14/500, tabular), a ghost Clear button and the bulk actions on the right, on --surface-grey with a hairline under it. Made for DataTable's renderBulkBar.",
+    category: 'Data Display',
+    importName: 'BulkActionBar',
+    props: [
+      { name: 'selectedLabel', type: 'ReactNode', description: '"3 selected · 120 units".' },
+      { name: 'onClear', type: '() => void', description: 'Given, a ghost small "Clear" button leads the actions.' },
+      { name: 'clearLabel', type: 'string', default: "'Clear'", description: 'The clear button\'s text.' },
+      { name: 'children', type: 'ReactNode', description: 'The bulk actions, usually one small primary Button.' },
+    ],
+    knobs: [],
+  },
+  {
+    slug: 'pick-select',
+    name: 'Pick Select',
+    description:
+      'A single-pick dropdown over a multi-value filter (a Select): "All …" when nothing is picked, the one value when one is, "N …" when several were picked elsewhere (shown disabled). Choosing an option picks it alone; the first option clears.',
+    category: 'Forms',
+    importName: 'PickSelect',
+    props: [
+      { name: 'label', type: 'string', description: 'Accessible name.' },
+      { name: 'everyOptionLabel', type: 'string', description: '"All tiers".' },
+      { name: 'severalPickedLabel', type: '(count: number) => string', description: '"3 tiers".' },
+      { name: 'options', type: 'PickSelectOption<Value>[]', description: 'value, label, icon?.' },
+      { name: 'picked / onPickedChange', type: 'Value[] / (picked: Value[]) => void', description: 'Controlled pick; empty means every option.' },
+      { name: 'minWidth', type: 'number', description: 'Trigger minimum width (px).' },
+    ],
+    knobs: [],
+  },
+  {
+    slug: 'applied-filter-bar',
+    name: 'Applied Filter Bar',
+    description:
+      "The filters on, in a band of their own: a label, one chip per filter with a cross that takes it off, and a button that takes them all off. 'default' is TableShell's band; 'pill' has full-round split chips (open part + cross) and a ghost Clear all, 10px above the chips. Renders nothing while no filter is on.",
+    category: 'Data Display',
+    importName: 'AppliedFilterBar',
+    props: [
+      { name: 'chips', type: 'AppliedFilterChip[]', description: 'id, label, onRemove, removeLabel? ("Remove <label>"), and (pill) onOpen?, openTitle?, openButtonProps?.' },
+      { name: 'onClearAll', type: '() => void', description: 'Takes every filter off.' },
+      { name: 'appearance', type: "'default' | 'pill'", default: "'default'", description: 'Chip style (see description).' },
+      { name: 'label', type: 'string', default: '"Filtered by:" / "Filtered by"', description: 'The words before the chips.' },
+      { name: 'clearAllLabel', type: 'string', default: '"Clear All" / "Clear all"', description: 'The clear button\'s text.' },
+    ],
+    knobs: [
+      { name: 'appearance', type: 'select', options: ['default', 'pill'], default: 'pill' },
+      { name: 'chipCount', type: 'select', options: ['0', '1', '3'], default: '3' },
+    ],
+    accessibility: 'A role="group": name it with aria-label ("Filters on"). Each cross is a button named "Remove <filter>".',
+  },
+  {
+    slug: 'swap-button',
+    name: 'Swap Button',
+    description:
+      "A 30px round white button whose arrows turn half a turn (480ms) on a click while two things trade places. Disabled, a solid grey control whose tooltip says why. 'edge' sits over the holding card's right edge (hidden under 1100px and while a TwoPaneLayout list is folded); 'inline' sits in the flow.",
+    category: 'Forms',
+    importName: 'SwapButton',
+    props: [
+      { name: 'canSwap', type: 'boolean', description: 'Off: disabled, the tooltip gives disabledReason.' },
+      { name: 'onSwap', type: '() => void', description: 'Runs two frames after the turn starts.' },
+      { name: 'label', type: 'string', description: 'Accessible name and enabled tooltip.' },
+      { name: 'disabledReason', type: 'string', description: 'Tooltip while disabled.' },
+      { name: 'placement', type: "'edge' | 'inline'", default: "'edge'", description: 'Over a card edge, or in the flow.' },
+    ],
+    knobs: [
+      { name: 'canSwap', type: 'boolean', default: true },
+      { name: 'placement', type: 'select', options: ['edge', 'inline'], default: 'edge' },
+    ],
+    accessibility: 'The turn does not run under prefers-reduced-motion; the swap still does.',
+  },
+  {
+    slug: 'two-pane-layout',
+    name: 'Two Pane Layout',
+    description:
+      'Two cards side by side: a 300px list card (a <nav>) held 24px from the top as the page scrolls, always full height with its entries scrolling inside, and a detail column (a <section>). The list folds away with a 0.24s grid transition (none under reduced motion); under 1100px the cards stack.',
+    category: 'Layout',
+    importName: 'TwoPaneLayout',
+    props: [
+      { name: 'list / listLabel', type: 'ReactNode / string', description: 'The list card\'s content (heading + TwoPaneListBody) and its landmark name.' },
+      { name: 'detail / detailLabel', type: 'ReactNode / string', description: 'The detail column (TwoPaneCards, 16px apart) and its landmark name.' },
+      { name: 'isListOpen', type: 'boolean', default: 'true', description: 'Folded: the column closes, the card fades left and goes inert.' },
+      { name: 'swap', type: 'ReactNode', description: 'A SwapButton (edge) on the list card\'s edge.' },
+      { name: 'listWidth', type: 'number', default: '300', description: 'List card width (px).' },
+      { name: 'stickyTop', type: 'number', default: '24', description: 'Distance kept from the viewport top (px).' },
+      { name: 'listHeight', type: 'string', default: "'calc(100vh - 48px - 48px)'", description: 'List card height.' },
+      { name: 'TwoPaneListBody / TwoPaneCard', type: 'components', description: 'The list\'s scrolling body (6px padded, 1px gaps); a detail card (surface, 12px corners, soft shadow).' },
+    ],
+    knobs: [],
+  },
+  {
+    slug: 'spec-card',
+    name: 'Spec Card',
+    description:
+      'A details card\'s content for a popover or hover card: a lead visual beside a 14/600 title with a tag and a 12px line under it, then the body. SpecList draws labels and values in two columns (12px, values at 500), leaving out rows whose value is null.',
+    category: 'Data Display',
+    importName: 'SpecCard',
+    props: [
+      { name: 'lead', type: 'ReactNode', description: 'Swatch, avatar or thumbnail.' },
+      { name: 'title', type: 'ReactNode', description: 'The heading.' },
+      { name: 'tag', type: 'ReactNode', description: 'Beside the title, usually a small Pill.' },
+      { name: 'subtitle', type: 'ReactNode', description: 'One truncated 12px line.' },
+      { name: 'children', type: 'ReactNode', description: 'The body: a SpecList, then anything else.' },
+      { name: 'SpecList', type: 'component', description: 'rows: [label, value | null][] (labels unique), isRuledAbove? (hairline + 10px above).' },
+    ],
+    knobs: [{ name: 'isRuledAbove', type: 'boolean', default: false }],
+  },
+  {
+    slug: 'kpi-figure-tile',
+    name: 'KPI Figure Tile',
+    description:
+      'One figure in a row of figures: its name (13/600), the figure (24/600, tabular, coloured by tone) and a 12px line, on a bordered 12px-radius tile. Optionally the lead tile (an iris wash), and optionally a button that opens what it counts.',
+    category: 'Data Display',
+    importName: 'KpiFigureTile',
+    props: [
+      { name: 'label / value / foot', type: 'string', description: 'Name, formatted figure, line under it.' },
+      { name: 'tone', type: "'neutral' | 'positive' | 'warning'", default: "'neutral'", description: 'The figure\'s colour: primary text, --text-success-vivid, --text-warning-dark.' },
+      { name: 'isLead', type: 'boolean', default: 'false', description: 'An iris wash fading out under the figure and an iris edge.' },
+      { name: 'onOpen', type: '() => void', description: 'Given: a button named "label: value" (Enter / Space), pointer, hover edge and shadow, focus ring.' },
+      { name: 'isLoading', type: 'boolean', default: 'false', description: '"…" for the figure, no foot, aria-busy; does not open.' },
+    ],
+    knobs: [
+      { name: 'tone', type: 'select', options: ['neutral', 'positive', 'warning'], default: 'neutral' },
+      { name: 'isLead', type: 'boolean', default: false },
+      { name: 'isOpenable', type: 'boolean', default: true },
+      { name: 'isLoading', type: 'boolean', default: false },
+    ],
+  },
+  {
+    slug: 'settings-card',
+    name: 'Settings Card',
+    description:
+      'A card of settings: a header (icon, 14/600 title over a 12/18 subtitle, an optional action), SettingsRows (230px name · description · value, at least 52px, on a hairline) and an optional note in a grey band at its foot. ValueChip shows a value in read mode: 32px, at least 78px, quiet fill, 13px tabular.',
+    category: 'Data Display',
+    importName: 'SettingsCard',
+    props: [
+      { name: 'icon / title / subtitle', type: 'ReactNode', description: 'The header.' },
+      { name: 'action', type: 'ReactNode', description: 'A control at the header\'s right end.' },
+      { name: 'footer', type: 'ReactNode', description: 'A quiet note in a grey band.' },
+      { name: 'SettingsRow', type: 'component', description: 'name, description, children (value or controls, 12px apart).' },
+      { name: 'ValueChip', type: 'component', description: 'The read-mode value.' },
+    ],
+    knobs: [
+      { name: 'withAction', type: 'boolean', default: true },
+      { name: 'withFooter', type: 'boolean', default: false },
+    ],
+    guidelines: 'Theme hooks: --settings-card-text-color (#181a1b), --settings-card-secondary-text-color (#52525c), --settings-card-footer-text-color (#a1a1ab), --settings-card-hairline-color (#f1f3f5), --settings-card-border-color (#e4e4e7), --settings-card-quiet-background (#fafafa).',
+  },
+  {
+    slug: 'menu-item',
+    name: 'Menu Item',
+    description:
+      "Rows for a menu panel (a Popover or a fixed role=\"menu\" container): MenuItem (role menuitem), MenuItemRadio (role menuitemradio with a check when selected) and MenuSeparator. 'default': a lead beside a title over a description, centred, hover --sidebar-hover-bg, the check at the end in iris. 'option': a 16px check column, top-aligned 14/20 title over 12/16 description, hover --surface-hover.",
+    category: 'Feedback',
+    importName: 'MenuItem',
+    props: [
+      { name: 'title', type: 'ReactNode', description: 'The row\'s name.' },
+      { name: 'description', type: 'ReactNode', description: 'A line under it.' },
+      { name: 'leading', type: 'ReactNode', description: 'Avatar or 16px icon (default appearance).' },
+      { name: 'trailing', type: 'ReactNode', description: 'At the row\'s end.' },
+      { name: 'appearance', type: "'default' | 'option'", default: "'default'", description: 'Row layout (see description).' },
+      { name: 'isSelected', type: 'boolean', description: 'MenuItemRadio only: aria-checked and the check.' },
+    ],
+    knobs: [{ name: 'appearance', type: 'select', options: ['default', 'option'], default: 'default' }],
+    accessibility: 'Rows are buttons in the Tab order (no arrow-key roving). MenuSeparator is role="separator".',
+  },
+  {
+    slug: 'pick-popover',
+    name: 'Pick Popover',
+    description:
+      'A bordered 48px box (320px, 10px corners) naming the current choice — a mark and two lines, then a chevron — that opens a 360px panel to change it: a search field over options (mark, 14/500 label, 12px caption, a link-coloured check on the current one). Hover lifts the edge; open or focused it rings in ink; a press gives 1.5% (none under reduced motion). With fewer than two options it only names the current one.',
+    category: 'Forms',
+    importName: 'PickPopover',
+    props: [
+      { name: 'children', type: 'ReactNode', description: 'What the box shows: the current option\'s mark and lines.' },
+      { name: 'options', type: 'PickPopoverOption[]', description: 'value, label, caption?, leading?. Label and caption are searched.' },
+      { name: 'value / onPick', type: 'string / (value) => void', description: 'The current option; a different one picked.' },
+      { name: 'label', type: 'string', description: 'Box tooltip and panel name ("Change the store").' },
+      { name: 'searchLabel / listLabel / noMatchLabel', type: 'string', description: 'Search placeholder and name, the list\'s name, the no-match line.' },
+      { name: 'isStatic', type: 'boolean', default: 'options.length < 2', description: 'Only names the current option (no chevron, no panel).' },
+    ],
+    knobs: [],
+    accessibility: 'The box is a button (aria-haspopup="dialog", aria-expanded); the panel is a non-modal dialog with a role="listbox" of role="option" buttons (aria-selected). Escape closes and returns focus to the box.',
+  },
+  {
+    slug: 'editable-figure',
+    name: 'Editable Figure',
+    description:
+      'A figure the planner can change with a reason: the value and a pencil over a note; a press opens a 280px card under it (kept 16px inside the window, following its figure on scroll) in three parts — heading with the original; a 32px stepper with "Use original" once moved, any extra field, the reason (a note for "Other") and a hint or the range; Cancel · Apply. Apply needs a valid, changed value and a reason unless it returns to the original. One card open at a time.',
+    category: 'Forms',
+    importName: 'EditableFigure',
+    props: [
+      { name: 'label / value / originalValue / note', type: 'string / number / number / ReactNode', description: 'What the figure belongs to, the figure, its original, the line under it.' },
+      { name: 'spec', type: 'EditableFigureSpec', description: 'figureName, decimalPlaces, minimum, maximum, formatValue, step?, validate?.' },
+      { name: 'hint', type: 'string | (value) => string', description: 'Under the fields while valid.' },
+      { name: 'reasons / otherReason / backToOriginalReason', type: 'string[] / string / string', default: "— / 'Other' / 'Back to the original'", description: 'The reason list; the one that asks for a note; sent with a return to the original.' },
+      { name: 'onApply', type: '(value | null, reason) => void', description: 'null: back to the original.' },
+      { name: 'isDanger', type: 'boolean', default: 'false', description: 'The figure in --pill-danger-fg, at 600.' },
+      { name: 'fieldBeforeReason / onOpen', type: 'ReactNode / () => void', description: 'An extra question above the reason; called as the card opens.' },
+    ],
+    knobs: [],
+    accessibility: 'The figure is a button named "Edit <label> <figure>, now <value>" (aria-haspopup="dialog"); the card is a non-modal dialog; the field (a spinbutton) takes focus with its text selected, Enter applies, Escape closes and returns focus to the figure.',
+  },
+  {
+    slug: 'filter-builder-window',
+    name: 'Filter Builder Window',
+    description:
+      'A non-modal, draggable filter builder (560px, 16px corners, --shadow-modal, no backdrop): a 44px heading (grip, title, the loaded saved filter with an Edited pill, a Saved menu, Clear all, close), a body with two pane pickers and a switch, then "Where" and condition rows (field · comparison · value · bin on a pale band) joined by "And" on a line down their left — or quick-start chips when empty — and a 56px footer (Add filter, Update, Save filter / Save as new or the name field, an AI way in). The heading drags it; a double-click sends it home; Escape or a press outside closes it. The data stays the caller\'s.',
+    category: 'Forms',
+    importName: 'FilterBuilderWindow',
+    props: [
+      { name: 'homePosition / onClose', type: '{ x, y } / () => void', description: 'Where it opens (held 8px inside the window) and closing it.' },
+      { name: 'fields / figures / quickFieldKeys', type: 'FilterField[] / FilterFigure[] / string[]', description: 'What a row filters by (grouped), the figures it compares, the chips an empty window offers.' },
+      { name: 'conditions / onConditionsChange', type: 'FilterCondition[] / (next) => void', description: 'The rows: id, field, comparison (FILTER_COMPARISON), value (a figure), values (picks).' },
+      { name: 'panes', type: 'FilterBuilderPanes', description: 'list and table pickers (label, note, value, options, onChange), onSwap?, swapDisabledReason. None: no pickers.' },
+      { name: 'saved', type: 'FilterBuilderSaved', description: 'entries, loadedId, isLoadedEdited, canSave, suggestName, onSave, onUpdate, onUse, onForget. None: no Saved menu or save buttons.' },
+      { name: 'createWithAi', type: '{ label, onCreate }', description: 'The secondary way in, at the footer\'s end.' },
+      { name: 'title / triggerSelector / zIndex', type: 'string / string / number', default: "'Filters' / '[data-filter-builder-trigger]' / 70", description: 'Heading; presses on matches (the opening buttons) do not close it; its layer.' },
+    ],
+    knobs: [],
+    accessibility: 'role="dialog" named by its title; every control is a native button or a Select; the bin is named "Remove the <field> filter". Escape closes it unless a list inside is open; Escape in the name field leaves naming only.',
+  },
+  {
+    slug: 'ai-recommendation-band',
+    name: 'AI Recommendation Band',
+    description:
+      'An AI agent\'s read and the move it recommends: a lavender panel (12px corners) with the agent\'s heading, its finding as prose, the figures behind it, over a gradient footer with the caption ("Recommended action · Confidence 82%"), the move named, and the buttons — an outline override (its panel replaces the footer), secondary actions, the christy confirm. Without an actionLine there is no footer; isBare drops the tint round the read.',
+    category: 'Data Display',
+    importName: 'AiRecommendationBand',
+    props: [
+      { name: 'leading / title / summary / aside', type: 'ReactNode', description: 'Agent mark (16px), "<agent> Summary", the paragraph, the heading line\'s end. The heading shows with a summary or an aside.' },
+      { name: 'belowSummary / meta / facts', type: 'ReactNode', description: 'Under the paragraph; the fact it turns on; the figures (cards).' },
+      { name: 'isBare', type: 'boolean', default: 'false', description: 'No tint round the read (1px inset, 12px below).' },
+      { name: 'actionLine / confidencePercent / isDecided / recommendationLabel', type: 'ReactNode / number / boolean / string', default: "— / — / false / 'Recommended action'", description: 'The footer\'s move and caption.' },
+      { name: 'confirmLabel / onConfirm', type: 'string / () => void', description: 'The christy confirm button.' },
+      { name: 'override / secondaryActions', type: 'AiRecommendationBandOverride / ReactNode', description: '{ label?, isOpen, onOpen, panel }; other footer buttons.' },
+    ],
+    knobs: [],
+    guidelines: 'Theme hooks: --ai-recommendation-band-background (#f5efff), --ai-recommendation-band-footer-background (the lavender gradient), --ai-recommendation-band-caption-color (#59349c), --ai-recommendation-band-heading-color (#181a1b).',
   },
 ]
 

@@ -153,6 +153,217 @@
     opacity: 1;
     pointer-events: auto;
   }
+
+  /* DataTable column groups (`columnGroups`): the band row's cells — a 28px band
+     and its 1px line in the group's tone — the label + icon pinned to the band's
+     start, and the divider down a group's first column. The label is positioned
+     so a long name runs on over its columns without widening them. */
+  .dt-table .dt-column-group {
+    position: relative;
+    box-sizing: border-box;
+    height: 29px;
+    padding: 0;
+    vertical-align: top;
+    text-align: left;
+    background-image: linear-gradient(
+      to bottom,
+      var(--dt-column-group-band) 0,
+      var(--dt-column-group-band) 28px,
+      var(--dt-column-group-line) 28px,
+      var(--dt-column-group-line) 29px,
+      transparent 29px
+    );
+  }
+  .dt-column-group--neutral {
+    --dt-column-group-band: var(--surface-grey);
+    --dt-column-group-line: var(--border);
+  }
+  /* Tinted bands: the Tailwind blue/green 50 + 200 steps and the iris 50 + 200
+     steps, as literals so they render without the consumer's palette. */
+  .dt-column-group--blue {
+    --dt-column-group-band: oklch(97% 0.014 254.604);
+    --dt-column-group-line: oklch(88.2% 0.059 254.128);
+  }
+  .dt-column-group--green {
+    --dt-column-group-band: oklch(98.2% 0.018 155.826);
+    --dt-column-group-line: oklch(92.5% 0.084 155.995);
+  }
+  .dt-column-group--iris {
+    --dt-column-group-band: #f7f2ff;
+    --dt-column-group-line: #decdff;
+  }
+  .dt-table .dt-column-group-start {
+    box-shadow: inset 1px 0 0 var(--border);
+  }
+  .dt-column-group-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 12px;
+    font-size: 12px;
+    line-height: 28px;
+    font-weight: 500;
+    color: var(--text-primary);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .dt-column-group-icon {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+  }
+  .dt-column-group-icon > svg {
+    filter: drop-shadow(0 0.5px 0.5px rgba(15, 16, 35, 0.14));
+  }
+  .dt-column-group-icon > svg:last-child > path:first-of-type {
+    fill: var(--dt-column-group-icon-body);
+    opacity: 1;
+  }
+  .dt-column-group-icon > svg:last-child > path:last-of-type {
+    fill: var(--dt-column-group-icon-outline);
+  }
+
+  /* NumberStepper: minus · value · plus in one 8px-radius field, the buttons
+     divided off by hairlines, one focus ring on the whole control. Resets are
+     explicit so it renders the same with or without the consumer's preflight. */
+  .ds-number-stepper {
+    display: inline-flex;
+    align-items: stretch;
+    box-sizing: border-box;
+    border: 1px solid var(--input);
+    border-radius: 8px;
+    background: var(--surface-base);
+    transition: border-color 0.12s, box-shadow 0.12s;
+  }
+  .ds-number-stepper:focus-within {
+    border-color: var(--number-stepper-focus-border, #18181b);
+    box-shadow: 0 0 0 3px var(--number-stepper-focus-ring, rgba(24, 24, 27, 0.12));
+  }
+  .ds-number-stepper > button {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 28px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .ds-number-stepper > button:first-child {
+    border-right: 1px solid var(--border);
+    border-radius: 7px 0 0 7px;
+  }
+  .ds-number-stepper > button:last-child {
+    border-left: 1px solid var(--border);
+    border-radius: 0 7px 7px 0;
+  }
+  .ds-number-stepper > button:hover:not(:disabled) {
+    background: var(--number-stepper-button-hover, rgba(24, 24, 27, 0.06));
+    color: var(--text-primary);
+  }
+  .ds-number-stepper > button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .ds-number-stepper > input {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    /* !important: the control draws one focus ring for the whole stepper; a
+       host's unlayered global `:focus-visible` outline would otherwise also
+       ring the field inside it. */
+    outline: none !important;
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    color: var(--text-primary);
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  .ds-number-stepper > input::-webkit-outer-spin-button,
+  .ds-number-stepper > input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* SelectableList rows. Both appearances share the button resets; "divided"
+     is full-width rows on a hairline with a soft blue selected fill, "inset" is
+     rounded rows with a quiet hover and the selected one lifted on a 1px ring. */
+  .ds-selectable-list-item {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+  }
+  .ds-selectable-list-item--divided {
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .ds-selectable-list-item--divided[aria-current="true"] {
+    background: var(--selectable-list-selected-background, rgba(47, 91, 211, 0.08));
+  }
+  .ds-selectable-list-item--divided:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 0;
+  }
+  .ds-selectable-list--inset {
+    box-sizing: border-box;
+    gap: 1px;
+    padding: 6px;
+  }
+  .ds-selectable-list-item--inset {
+    gap: 10px;
+    min-width: 0;
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+  .ds-selectable-list-item--inset:hover {
+    background: var(--surface-grey);
+  }
+  .ds-selectable-list-item--inset:active {
+    background: var(--muted);
+  }
+  .ds-selectable-list-item--inset[aria-current="true"] {
+    background: var(--muted);
+    box-shadow: 0 0 0 1px var(--border);
+    animation: ds-selectable-list-pick 0.18s ease-out;
+  }
+  /* !important: a host's unlayered global `:focus-visible` outline would
+     otherwise beat this layered rule and move the ring outside the row. */
+  .ds-selectable-list-item--inset:focus-visible {
+    outline: 2px solid var(--text-primary) !important;
+    outline-offset: -2px !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-number-stepper {
+      transition: none;
+    }
+    .ds-selectable-list-item--inset[aria-current="true"] {
+      animation: none;
+    }
+  }
 }
 
 @keyframes ds-tooltip-in {
@@ -177,6 +388,1676 @@
   from {
     opacity: 0;
     transform: translateY(-0.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* A new SelectableList pick ("inset") fades its fill and ring in from the
+   hover's step — no movement. */
+@keyframes ds-selectable-list-pick {
+  from {
+    background: var(--surface-grey);
+    box-shadow: 0 0 0 1px transparent;
+  }
+  to {
+    background: var(--muted);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+}
+
+/* DataTable layout features — edgePaddingX, stickyHeader, stickyLeadingColumnCount,
+   scrollEdgeShadow, pinnedActions, isSummaryRow, rowHoverTransition and "section"
+   group bands. Each rule is scoped to a modifier class the table (or cell) carries
+   only while its feature is on, so a table using none renders as before.
+   `!important` marks the rules that must beat a cell's inline style or a utility
+   class (the utilities layer comes after this one). */
+@layer components {
+  /* edgePaddingX: the first and last cell of every row inset from the table's edges. */
+  .dt-table--edge-padding :is(th, td):first-child {
+    padding-left: var(--dt-edge-padding-x) !important;
+  }
+  .dt-table--edge-padding :is(th, td):last-child {
+    padding-right: var(--dt-edge-padding-x) !important;
+  }
+
+  /* stickyHeader: the headings stay at the top of the table's scroll box, their
+     bottom line drawn on the cells so it travels with them (the row's own border
+     would stay behind and read as a pale strip). */
+  .dt-table--sticky-header thead :is(th, td) {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background-color: var(--surface-base);
+  }
+  .dt-table--sticky-header thead th:not(.dt-column-group) {
+    box-shadow: inset 0 -1px 0 var(--input);
+  }
+  .dt-table--sticky-header thead th.dt-column-group-start:not(.dt-column-group) {
+    box-shadow: inset 1px 0 0 var(--border), inset 0 -1px 0 var(--input);
+  }
+  .dt-table--sticky-header thead tr {
+    border-bottom-width: 0 !important;
+  }
+  /* Under column-group bands the headings stick below the 29px band row. */
+  .dt-table--sticky-header thead tr + tr > th {
+    top: 29px;
+  }
+
+  /* stickyLeadingColumnCount: pinned leading cells on the base surface (the
+     row's hover fill on hover), above the cells scrolling under them. */
+  .dt-table .dt-sticky-cell {
+    position: sticky !important;
+    z-index: 1;
+    background: var(--surface-base);
+    overflow: visible !important;
+  }
+  .dt-table tbody tr:hover > .dt-sticky-cell {
+    background: var(--dt-row-hover);
+  }
+  .dt-table--sticky-header thead .dt-sticky-cell {
+    z-index: 6;
+  }
+  /* scrollEdgeShadow: a soft edge off the last pinned column once the table has scrolled. */
+  .dt-table--scrolled-x .dt-sticky-cell--edge::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 100%;
+    width: 12px;
+    background: linear-gradient(to right, rgba(15, 23, 42, 0.08), rgba(15, 23, 42, 0));
+    pointer-events: none;
+  }
+
+  /* isSummaryRow: the grey fill on every cell and a firmer rule under the row.
+     The pinned actions cell floats over the last columns mid-scroll, so it stays
+     see-through there and takes the fill only in its own column. */
+  .dt-table tr.dt-row--summary > td:not(.dt-pinned-actions-cell) {
+    background: var(--surface-grey) !important;
+  }
+  .dt-table--actions-in-column tr.dt-row--summary > td.dt-pinned-actions-cell {
+    background: var(--surface-grey) !important;
+  }
+  .dt-table tr.dt-row--summary > td {
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* pinnedActions: the actions column sticks at the visible right edge. */
+  .dt-table .dt-pinned-actions-cell {
+    position: sticky !important;
+    right: 0;
+    z-index: 2;
+  }
+  .dt-table--sticky-header thead th.dt-pinned-actions-cell {
+    z-index: 4;
+  }
+  /* In its own column (scrolled to the end) the cluster covers nothing: no fade
+     or fill, aligned to the column's left edge under its heading. */
+  .dt-table td.dt-pinned-actions-cell .dt-row-actions--in-column {
+    background: none !important;
+    left: 0 !important;
+    right: auto !important;
+    padding-left: 12px !important;
+    justify-content: flex-start;
+  }
+  /* With a sticky header, the pinned heading floats over the last headings
+     mid-scroll, so it is see-through there; the heading before it lays the
+     header's fill across the column's own place at the table's end. */
+  .dt-table--sticky-header.dt-table--pinned-actions:not(.dt-table--actions-in-column) thead th.dt-pinned-actions-cell {
+    background-color: transparent;
+  }
+  .dt-table--sticky-header.dt-table--pinned-actions thead th:has(+ th.dt-pinned-actions-cell) {
+    overflow: visible !important;
+  }
+  .dt-table--sticky-header.dt-table--pinned-actions thead th:has(+ th.dt-pinned-actions-cell)::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 100%;
+    width: var(--dt-pinned-actions-column-width);
+    background: var(--surface-base);
+    pointer-events: none;
+  }
+  /* pinnedActions.buttonMaxWidth: a longer button ends in an ellipsis, its icon
+     kept on the label's line. */
+  .dt-table--clamped-actions td.dt-pinned-actions-cell button {
+    display: inline-block !important;
+    max-width: var(--dt-pinned-actions-button-max-width);
+    overflow: hidden !important;
+    text-overflow: ellipsis;
+    line-height: 28px !important;
+  }
+  .dt-table--clamped-actions td.dt-pinned-actions-cell button > span:first-child:has(> svg) {
+    display: inline-flex !important;
+    vertical-align: middle;
+    margin: -2px 6px 0 0 !important;
+  }
+
+  /* rowHoverTransition: "none" — the row actions appear with the row's fill, at once. */
+  .dt-table--instant-hover .dt-row-actions {
+    transition: none;
+  }
+
+  /* GroupConfig.bandAppearance "section": a 32px grey band with a hairline under
+     it, its label held at the table's left edge as the columns scroll. */
+  .dt-table tbody tr > td.dt-group-band {
+    height: 32px;
+    padding: 0;
+    background: var(--surface-grey);
+    border-bottom: 1px solid var(--border);
+  }
+  .dt-group-band-label {
+    position: sticky;
+    left: 0;
+    display: inline-block;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 32px;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  /* A collapsible band: the label and its caret are one button. Resets are
+     explicit so it renders the same with or without the consumer's preflight. */
+  .dt-group-band-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
+  .dt-group-band-toggle:hover {
+    color: var(--text-primary);
+  }
+  .dt-group-band-toggle:focus-visible {
+    outline: 2px solid var(--text-primary);
+    outline-offset: -2px;
+  }
+  .dt-group-band-caret {
+    transition: transform 150ms;
+  }
+  .dt-group-band-caret--closed {
+    transform: rotate(-90deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dt-group-band-caret {
+      transition: none;
+    }
+  }
+}
+
+/* ─── Store planner kit: new components ───────────────────────────────────
+   ToneIcon, TextLinkButton, FormField, AppliedFilterBar ('pill'), SwapButton,
+   TwoPaneLayout, SpecList, KpiFigureTile, SettingsCard/Row + ValueChip and the
+   menu rows. Values are the client portal's, so its screens draw the same
+   through the DS. Controls carry their own resets (no preflight needed). */
+@layer components {
+  /* ToneIcon: the duotone body in its gloss at full strength, the outline in
+     the deep shade, a faint shadow under the glyph. */
+  .ds-tone-icon {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+  }
+  .ds-tone-icon > svg {
+    filter: drop-shadow(0 0.5px 0.5px rgba(15, 16, 35, 0.14));
+  }
+  .ds-tone-icon > svg:last-child > path:first-of-type {
+    fill: var(--ds-tone-icon-body);
+    opacity: 1;
+  }
+  .ds-tone-icon > svg:last-child > path:last-of-type {
+    fill: var(--ds-tone-icon-outline);
+  }
+
+  /* TextLinkButton: link-coloured text, no box, underlined on hover. */
+  .ds-text-link-button {
+    display: inline-block;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    color: var(--text-link);
+    text-align: left;
+    vertical-align: bottom;
+    cursor: pointer;
+  }
+  .ds-text-link-button--truncated {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ds-text-link-button:hover,
+  .ds-text-link-button--focus-underline:focus-visible {
+    text-decoration-line: underline;
+  }
+  .ds-text-link-button--focus-underline:focus-visible {
+    outline: none;
+  }
+
+  /* FormField: the 12/18 caption label in the secondary colour. */
+  .ds-form-field__label {
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+  .ds-form-field__label--required {
+    display: flex;
+    gap: 2px;
+  }
+  .ds-form-field__required {
+    color: var(--form-field-required-color, #b91c1c);
+  }
+
+  /* AppliedFilterBar, appearance "pill": full-round split chips. 10px above the
+     chips, 12px below. */
+  .ds-applied-filter-bar--pill {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px 12px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .ds-applied-filter-chip {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    max-width: 280px;
+    height: 28px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-grey);
+  }
+  .ds-applied-filter-chip__open {
+    box-sizing: border-box;
+    display: flex;
+    min-width: 0;
+    height: 100%;
+    align-items: center;
+    margin: 0;
+    padding: 0 4px 0 12px;
+    border: 0;
+    border-radius: 999px 0 0 999px;
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+  .ds-applied-filter-chip__open--static {
+    cursor: default;
+  }
+  .ds-applied-filter-chip__remove {
+    box-sizing: border-box;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0 999px 999px 0;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  button.ds-applied-filter-chip__open:hover,
+  .ds-applied-filter-chip__remove:hover {
+    background: var(--muted);
+    color: var(--text-primary);
+  }
+
+  /* SwapButton: a 30px round white button; disabled, a solid grey control. */
+  .ds-swap-button {
+    box-sizing: border-box;
+    position: relative;
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-base);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .ds-swap-button:hover:not(:disabled) {
+    border-color: var(--input);
+    color: var(--text-primary);
+  }
+  .ds-swap-button:disabled,
+  .ds-swap-button:disabled:hover {
+    border-color: var(--border);
+    background: var(--muted);
+    box-shadow: none;
+    color: var(--swap-button-disabled-color, #a1a1ab);
+    cursor: not-allowed;
+  }
+  .ds-swap-button:focus-visible {
+    outline: 2px solid var(--text-primary);
+    outline-offset: 2px;
+  }
+  /* The arrows alone turn: one even half turn, eased in and out. */
+  .ds-swap-button--swirling svg {
+    animation: ds-swap-button-swirl 480ms cubic-bezier(0.45, 0, 0.25, 1);
+    will-change: transform;
+  }
+  /* Placement "edge": over the holding card's right edge, its centre on the
+     middle of a 16px gap (8px past the edge, less half its 30px). */
+  .ds-swap-button-edge {
+    position: absolute;
+    top: 13px;
+    right: -23px;
+    left: auto;
+    z-index: 40;
+    width: 30px;
+    /* Not the width a list card gives its other children (TwoPaneLayout's, or a
+       host's own rule): important, so an unlayered host rule cannot widen it. */
+    min-width: 0 !important;
+    height: 30px;
+  }
+
+  /* TwoPaneLayout: a sticky full-height list card beside a detail column. */
+  .ds-two-pane {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--ds-two-pane-list-width, 300px) minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 16px;
+    align-items: start;
+    transition:
+      grid-template-columns 0.24s cubic-bezier(0.2, 0, 0, 1),
+      column-gap 0.24s cubic-bezier(0.2, 0, 0, 1);
+  }
+  /* The list's content keeps its width as the column closes, so it slides out
+     whole rather than squeezing. */
+  .ds-two-pane__list > * {
+    min-width: var(--ds-two-pane-list-width, 300px);
+  }
+  .ds-two-pane__list {
+    position: sticky;
+    top: var(--ds-two-pane-sticky-top, 24px);
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    height: var(--ds-two-pane-list-height, calc(100vh - 48px - 48px));
+    /* Not hidden: popovers may open past its edge; the body clips the entries. */
+    overflow: visible;
+    border-radius: 12px;
+    background: var(--surface-base);
+    box-shadow:
+      0px 0px 1px 0px rgba(0, 0, 0, 0.25),
+      0px 1px 4px 0px rgba(0, 0, 0, 0.06);
+    transition:
+      opacity 0.2s ease,
+      transform 0.24s cubic-bezier(0.2, 0, 0, 1);
+  }
+  .ds-two-pane__list-body {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 1px;
+    min-height: 0;
+    padding: 6px;
+    overflow-y: auto;
+    border-radius: 0 0 12px 12px;
+  }
+  /* The detail column keeps its layers to itself, so a sticky table heading
+     inside it never paints over a popover opened from the list. */
+  .ds-two-pane__detail {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 16px;
+    isolation: isolate;
+  }
+  .ds-two-pane__card {
+    border-radius: 12px;
+    background: var(--surface-base);
+    box-shadow:
+      0px 0px 1px 0px rgba(0, 0, 0, 0.25),
+      0px 1px 4px 0px rgba(0, 0, 0, 0.06);
+  }
+  .ds-two-pane--collapsed {
+    grid-template-columns: 0px minmax(0, 1fr);
+    column-gap: 0px;
+  }
+  .ds-two-pane--collapsed .ds-two-pane__list {
+    opacity: 0;
+    transform: translateX(-16px);
+    pointer-events: none;
+    box-shadow: none;
+  }
+  .ds-two-pane--collapsed .ds-swap-button-edge {
+    display: none;
+  }
+  @media (max-width: 1100px) {
+    .ds-two-pane,
+    .ds-two-pane--collapsed {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ds-two-pane--collapsed .ds-two-pane__list {
+      display: none;
+    }
+    .ds-two-pane__list {
+      position: static;
+      height: 420px;
+    }
+    .ds-swap-button-edge {
+      display: none;
+    }
+  }
+
+  /* SpecList: labels and values in two columns, 12px. */
+  .ds-spec-list {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    margin: 0;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ds-spec-list--ruled-above {
+    padding-top: 10px;
+    border-top: 1px solid var(--input);
+  }
+  .ds-spec-list > dt {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+  .ds-spec-list > dd {
+    margin: 0;
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  /* KpiFigureTile: a bordered 12px tile; openable, a hover edge and shadow. */
+  .ds-kpi-figure-tile {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid var(--input);
+    border-radius: 12px;
+    background: var(--surface-base);
+  }
+  .ds-kpi-figure-tile--lead {
+    border-color: var(--color-iris-200, #decdff);
+    background: linear-gradient(160deg, var(--color-iris-100, #f1e6ff) -10%, var(--surface-base) 72%);
+  }
+  .ds-kpi-figure-tile--openable {
+    cursor: pointer;
+    transition:
+      border-color 0.12s,
+      box-shadow 0.12s;
+  }
+  .ds-kpi-figure-tile--openable:hover {
+    border-color: var(--input);
+    box-shadow: 0 1px 4px rgba(10, 24, 48, 0.06);
+  }
+  .ds-kpi-figure-tile--openable:focus-visible {
+    outline: 2px solid var(--kpi-figure-tile-focus-color, #18181b);
+    outline-offset: 2px;
+  }
+
+  /* SettingsCard, SettingsRow, ValueChip. */
+  .ds-settings-card {
+    box-sizing: border-box;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-base);
+  }
+  .ds-settings-card__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  .ds-settings-card__icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--settings-card-text-color, #181a1b);
+  }
+  .ds-settings-card__title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 22px;
+    color: var(--settings-card-text-color, #181a1b);
+  }
+  .ds-settings-card__subtitle {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 18px;
+    color: var(--settings-card-secondary-text-color, #52525c);
+  }
+  .ds-settings-card__footer {
+    padding: 12px 14px;
+    border-top: 1px solid var(--settings-card-hairline-color, #f1f3f5);
+    background: var(--settings-card-quiet-background, #fafafa);
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--settings-card-footer-text-color, #a1a1ab);
+  }
+  .ds-settings-row {
+    box-sizing: border-box;
+    display: flex;
+    min-height: 52px;
+    align-items: center;
+    gap: 16px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--settings-card-hairline-color, #f1f3f5);
+  }
+  .ds-settings-row__name {
+    display: flex;
+    width: 230px;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 10px;
+    color: var(--settings-card-text-color, #181a1b);
+  }
+  .ds-settings-row__description {
+    flex: 1 1 0%;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--settings-card-secondary-text-color, #52525c);
+  }
+  .ds-value-chip {
+    box-sizing: border-box;
+    display: inline-flex;
+    height: 32px;
+    min-width: 78px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    border: 1px solid var(--settings-card-border-color, #e4e4e7);
+    border-radius: 8px;
+    background: var(--settings-card-quiet-background, #fafafa);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--settings-card-text-color, #181a1b);
+  }
+
+  /* Menu rows. */
+  .ds-menu-item {
+    box-sizing: border-box;
+    display: flex;
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    text-align: left;
+    transition-property: color, background-color, border-color;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .ds-menu-item--default {
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    cursor: default;
+  }
+  .ds-menu-item--default:hover {
+    background: var(--sidebar-hover-bg);
+  }
+  .ds-menu-item--default .ds-menu-item__title {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--text-primary);
+  }
+  .ds-menu-item--default .ds-menu-item__description {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+  .ds-menu-item--option {
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+  .ds-menu-item--option:hover {
+    background: var(--surface-hover);
+  }
+  .ds-menu-item__check-column {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    width: 16px;
+    height: 20px;
+  }
+  .ds-menu-item--option .ds-menu-item__title {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--text-primary);
+  }
+  .ds-menu-item--option .ds-menu-item__description {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--text-secondary);
+  }
+  .ds-menu-separator {
+    width: 100%;
+    height: 1px;
+    margin: 6px 0;
+    background: var(--border);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-two-pane,
+    .ds-two-pane__list {
+      transition: none;
+    }
+    .ds-swap-button--swirling svg {
+      animation: none;
+    }
+  }
+}
+
+@keyframes ds-swap-button-swirl {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(180deg);
+  }
+}
+
+/* Dialog animation="fade-up": the panel rises 8px as it fades in. */
+@layer components {
+  .ds-dialog-fade-up {
+    animation: ds-dialog-fade-up 0.22s ease-out both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-dialog-fade-up {
+      animation: none;
+    }
+  }
+}
+
+@keyframes ds-dialog-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Store planner kit: extensions to existing components ─────────────────
+   SelectableList row details, NumberStepper prefix and fit, Avatar plate,
+   Popover fade-up. Each is opt-in through a prop; nothing here changes a
+   component's default look. */
+@layer components {
+  /* SelectableList `details`: the row keeps room for the info button at its
+     end; the button fades in on the row's hover, while open, or on focus. */
+  .ds-selectable-list-row--with-details {
+    position: relative;
+  }
+  .ds-selectable-list-item--with-details {
+    padding-right: 40px;
+  }
+  .ds-selectable-list-details-button {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    font: inherit;
+    color: var(--text-secondary);
+    opacity: 0.55;
+    transition: opacity 0.12s ease, background-color 0.12s ease;
+  }
+  .ds-selectable-list-row--with-details:hover .ds-selectable-list-details-button,
+  .ds-selectable-list-row--with-details[data-details-open="true"] .ds-selectable-list-details-button,
+  .ds-selectable-list-details-button:focus-visible {
+    opacity: 1;
+  }
+  .ds-selectable-list-details-button:hover,
+  .ds-selectable-list-row--with-details[data-details-open="true"] .ds-selectable-list-details-button {
+    background: var(--border);
+    color: var(--text-primary);
+  }
+  /* !important for the same reason as the row's focus ring. */
+  .ds-selectable-list-details-button:focus-visible {
+    outline: 2px solid var(--color-iris-500, #8b5cf6) !important;
+    outline-offset: 1px !important;
+  }
+
+  /* NumberStepper `valuePrefix` ("×" before the value) and `isFittingContainer`
+     (the field gives way first; the buttons stay in view). */
+  .ds-number-stepper__prefix {
+    display: grid;
+    place-items: center;
+    padding-left: 8px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  .ds-number-stepper--prefixed > input {
+    text-align: left;
+    padding-left: 2px;
+  }
+  .ds-number-stepper--fitting {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .ds-number-stepper--fitting > input {
+    flex: 1 1 auto;
+    min-width: 36px;
+  }
+  .ds-number-stepper--fitting > button {
+    flex: none;
+  }
+
+  /* Avatar `appearance="plate"`: a flat fill lit along the top and shaded
+     along the bottom, a feathered glint just inside the rim, and a tight
+     shadow under the plate only; the initials centred on their capitals. */
+  .ds-avatar--plate > span {
+    position: relative;
+    isolation: isolate;
+    box-shadow:
+      inset 0 1px 1.5px rgba(255, 255, 255, 0.8),
+      inset 0 -1px 2px color-mix(in oklab, var(--avatar-foreground, currentColor) 12%, transparent),
+      0 1px 2px rgba(15, 23, 42, 0.12);
+  }
+  .ds-avatar--plate > span::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    pointer-events: none;
+    background: conic-gradient(
+      rgba(255, 255, 255, 0.4) 0deg,
+      rgba(255, 255, 255, 0) 70deg,
+      rgba(255, 255, 255, 0) 100deg,
+      rgba(255, 255, 255, 0.45) 140deg,
+      rgba(255, 255, 255, 0) 195deg,
+      rgba(255, 255, 255, 0) 255deg,
+      rgba(255, 255, 255, 0.7) 315deg,
+      rgba(255, 255, 255, 0.4) 360deg
+    );
+    -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1px), transparent calc(100% - 0.2px));
+    mask: radial-gradient(circle closest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1px), transparent calc(100% - 0.2px));
+  }
+  .ds-avatar__plate-initials {
+    position: relative;
+    z-index: 1;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1;
+    text-box: trim-both cap alphabetic;
+    /* Optical centre: the shaded lower rim makes the disc read lower than its
+       edge, so the initials sit half a pixel below the geometric centre. */
+    transform: translateY(0.5px);
+  }
+
+  /* Popover `enterAnimation="fade-up"`. */
+  .ds-popover-fade-up {
+    animation: ds-popover-fade-up 0.14s ease-out both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-popover-fade-up {
+      animation: none;
+    }
+  }
+}
+
+/* Popover `enterAnimation="fade-up"`: rises 8px as it fades in. */
+@keyframes ds-popover-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ─── Store planner kit: pickers, editors, windows and bands ──────────────
+   PickPopover, EditableFigure, FilterBuilderWindow and AiRecommendationBand.
+   Values are the client portal's, so its screens draw the same through the DS.
+   Controls carry their own resets (no preflight needed). Where the portal's
+   element draws its own focus ring, the outline reset is !important: a host's
+   unlayered global `:focus-visible` outline otherwise beats a layered rule. */
+@layer components {
+  /* PickPopover: the 48px box naming the current choice. */
+  .ds-pick-popover {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: 320px;
+    height: 48px;
+    margin: 0;
+    padding: 0 12px 0 8px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-base);
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    /* A subtle give under the press and a barely-there spring back. */
+    transition: border-color 120ms, box-shadow 120ms, transform 220ms cubic-bezier(0.3, 1.2, 0.6, 1);
+  }
+  .ds-pick-popover--static {
+    cursor: default;
+  }
+  /* Hover only while neither open nor focused, so it never takes the ring away. */
+  button.ds-pick-popover:hover:not(:focus):not([aria-expanded="true"]) {
+    border-color: var(--input);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  }
+  .ds-pick-popover[aria-expanded="true"],
+  button.ds-pick-popover:focus,
+  button.ds-pick-popover:focus-visible {
+    outline: none !important;
+    border-color: var(--text-primary);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--text-primary) 10%, transparent);
+  }
+  button.ds-pick-popover:active {
+    transform: scale(0.985);
+    transition-duration: 120ms, 120ms, 80ms;
+  }
+  .ds-pick-popover__chevron {
+    flex: none;
+    color: var(--text-secondary);
+  }
+  .ds-pick-popover__panel {
+    display: flex;
+    flex-direction: column;
+  }
+  .ds-pick-popover__search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px 8px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+  .ds-pick-popover__search > input {
+    flex: 1 1 0%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline-style: none;
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    letter-spacing: inherit;
+    color: var(--text-primary);
+  }
+  .ds-pick-popover__options {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding-top: 4px;
+  }
+  .ds-pick-popover__option {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .ds-pick-popover__option:hover {
+    background: var(--surface-hover);
+  }
+  .ds-pick-popover__lines {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .ds-pick-popover__label,
+  .ds-pick-popover__caption {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ds-pick-popover__label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  .ds-pick-popover__caption {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .ds-pick-popover__check {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    width: 14px;
+    color: var(--text-link);
+  }
+  .ds-pick-popover__no-match {
+    padding: 10px 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  /* AiRecommendationBand: a lavender panel over a gradient footer. */
+  .ds-ai-band {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--ai-recommendation-band-background, #f5efff);
+  }
+  .ds-ai-band--bare {
+    background: transparent;
+  }
+  .ds-ai-band__body {
+    box-sizing: border-box;
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    padding: 12px;
+  }
+  .ds-ai-band--bare > .ds-ai-band__body {
+    padding: 1px 1px 12px;
+  }
+  .ds-ai-band__heading {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+  }
+  .ds-ai-band__title {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+  }
+  .ds-ai-band__title-text,
+  .ds-ai-band__action-line {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 22px;
+    color: var(--ai-recommendation-band-heading-color, #181a1b);
+  }
+  .ds-ai-band__title-text {
+    white-space: nowrap;
+  }
+  .ds-ai-band__summary {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0 4px;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--text-primary);
+  }
+  .ds-ai-band__meta {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0 4px;
+  }
+  .ds-ai-band__facts,
+  .ds-ai-band__override {
+    width: 100%;
+  }
+  .ds-ai-band__override {
+    background: var(--surface-base);
+  }
+  .ds-ai-band__footer {
+    box-sizing: border-box;
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 12px;
+    background: var(--ai-recommendation-band-footer-background, linear-gradient(90deg, #f3ecfe 0%, #ebdfff 72.227%));
+  }
+  .ds-ai-band__action {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .ds-ai-band__caption {
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--ai-recommendation-band-caption-color, #59349c);
+  }
+  .ds-ai-band__buttons {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* EditableFigure: the figure and its pencil over a note; the card under it. */
+  .ds-editable-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+  }
+  .ds-editable-figure__value {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: -1px -6px;
+    padding: 1px 6px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: inherit;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+  .ds-editable-figure__value:hover,
+  .ds-editable-figure__value[aria-expanded="true"] {
+    border-color: var(--input);
+    background: #fff;
+  }
+  .ds-editable-figure__value--emphasized {
+    font-weight: 600;
+  }
+  .ds-editable-figure__value--danger {
+    color: var(--pill-danger-fg);
+  }
+  .ds-editable-figure__pencil {
+    color: var(--text-secondary);
+  }
+  .ds-editable-figure__note {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .ds-editable-figure__card {
+    overflow: hidden;
+  }
+  .ds-editable-figure__parts {
+    display: flex;
+    flex-direction: column;
+  }
+  .ds-editable-figure__heading {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .ds-editable-figure__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .ds-editable-figure__original {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+  }
+  .ds-editable-figure__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+  }
+  .ds-editable-figure__value-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ds-editable-figure__use-original {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: inherit;
+    color: var(--text-link);
+    cursor: pointer;
+  }
+  .ds-editable-figure__use-original:hover {
+    text-decoration-line: underline;
+  }
+  .ds-editable-figure__reason {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ds-editable-figure__reason-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  .ds-editable-figure__hint {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .ds-editable-figure__hint--invalid {
+    color: var(--editable-figure-error-color, #dc2626);
+  }
+  .ds-editable-figure__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-grey, #fafafa);
+  }
+
+  /* FilterBuilderWindow: the dialog frame with no backdrop, moved by its heading. */
+  .ds-filter-builder {
+    box-sizing: border-box;
+    position: fixed;
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    width: min(560px, calc(100vw - 16px));
+    border: 1px solid var(--input);
+    border-radius: 16px;
+    background: var(--surface-base);
+    box-shadow: var(--shadow-modal);
+    animation: ds-filter-builder-fade-up 0.22s ease-out both;
+  }
+  .ds-filter-builder__heading {
+    box-sizing: border-box;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 44px;
+    padding: 0 8px 0 10px;
+    border-bottom: 1px solid var(--border);
+    border-radius: 16px 16px 0 0;
+    user-select: none;
+    touch-action: none;
+  }
+  .ds-filter-builder__title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .ds-filter-builder__grip,
+  .ds-filter-builder__muted-icon {
+    color: var(--text-secondary);
+  }
+  .ds-filter-builder__ink {
+    color: var(--text-primary);
+  }
+  .ds-filter-builder__title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .ds-filter-builder__loaded {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .ds-filter-builder__loaded-name {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ds-filter-builder__heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  /* Saved, in the heading: a quiet menu button with how many are kept. */
+  .ds-filter-builder__saved-trigger {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    margin: 0;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: inherit;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+  .ds-filter-builder__saved-trigger:hover,
+  .ds-filter-builder__saved-trigger--open {
+    background: var(--color-neutral-100, #f4f4f5);
+  }
+  .ds-filter-builder__count {
+    box-sizing: border-box;
+    display: inline-grid;
+    place-items: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--border);
+    font-size: 10px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .ds-filter-builder__body {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    padding: 14px 16px;
+    overflow-y: auto;
+  }
+  .ds-filter-builder__panes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    gap: 10px;
+  }
+  .ds-filter-builder__pane {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .ds-filter-builder__pane-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .ds-filter-builder__section-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  .ds-filter-builder__muted {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .ds-filter-builder__tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* A chosen value with its icon on one line, 8px apart; a long value is cut at
+     the edge. !important: the Select trigger clamps its first span, and a host's
+     unlayered rules for the same span would otherwise win. */
+  :is(.ds-filter-builder__panes, .ds-filter-builder__condition) [role="combobox"] > span:first-child {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+  }
+  :is(.ds-filter-builder__panes, .ds-filter-builder__condition) [role="combobox"] > span:first-child > span:first-child {
+    display: inline-flex;
+    flex: none;
+  }
+  .ds-filter-builder__rule {
+    height: 1px;
+    margin: 2px -16px;
+    background: var(--border);
+  }
+  .ds-filter-builder__where {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ds-filter-builder__start {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ds-filter-builder__quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ds-filter-builder__quick > button {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px dashed var(--input);
+    border-radius: 999px;
+    background: var(--surface-base);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: inherit;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+  .ds-filter-builder__quick > button:hover {
+    border-style: solid;
+    background: var(--surface-grey, #fafafa);
+  }
+  /* Two rows or more: a line down the left joins them, each row branches off
+     it, and "And" sits on the line between rows. */
+  .ds-filter-builder__conditions {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ds-filter-builder__conditions--joined {
+    padding-left: 40px;
+  }
+  .ds-filter-builder__conditions--joined::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    top: 24px;
+    bottom: 24px;
+    width: 1px;
+    background: var(--input);
+  }
+  .ds-filter-builder__conditions--joined .ds-filter-builder__condition::before {
+    content: "";
+    position: absolute;
+    left: -24px;
+    top: 50%;
+    width: 24px;
+    height: 1px;
+    background: var(--input);
+  }
+  .ds-filter-builder__and-at {
+    position: relative;
+    height: 0;
+  }
+  .ds-filter-builder__and {
+    position: absolute;
+    left: -24px;
+    top: 0;
+    transform: translate(-50%, -50%);
+    padding: 1px 8px;
+    border: 1px solid var(--input);
+    border-radius: 999px;
+    background: var(--surface-base);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 16px;
+    color: var(--text-secondary);
+  }
+  .ds-filter-builder__condition {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 8px;
+    background: var(--surface-grey, #fafafa);
+  }
+  .ds-filter-builder__option-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .ds-filter-builder__option-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  .ds-filter-builder__remove {
+    box-sizing: border-box;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .ds-filter-builder__remove:hover:not(:disabled) {
+    background: var(--color-neutral-100, #f4f4f5);
+    color: var(--text-primary);
+  }
+  .ds-filter-builder__remove:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .ds-filter-builder__footer {
+    box-sizing: border-box;
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-height: 56px;
+    padding: 0 16px;
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 16px 16px;
+    background: var(--surface-base);
+  }
+  .ds-filter-builder__footer-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+  .ds-filter-builder__footer-row--spread {
+    justify-content: space-between;
+  }
+  .ds-filter-builder__footer-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  /* The Saved menu: name over what it sets; the bin shows on hover. */
+  .ds-filter-builder__saved-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 320px;
+  }
+  .ds-filter-builder__saved-heading {
+    padding: 2px 8px 4px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+  .ds-filter-builder__saved-empty {
+    padding: 0 8px 6px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .ds-filter-builder__saved-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    border-radius: 8px;
+  }
+  .ds-filter-builder__saved-row:hover,
+  .ds-filter-builder__saved-row--loaded {
+    background: var(--color-neutral-100, #f4f4f5);
+  }
+  .ds-filter-builder__saved-use {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+    padding: 7px 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .ds-filter-builder__saved-row:hover .ds-filter-builder__saved-use {
+    padding-right: 36px;
+  }
+  .ds-filter-builder__saved-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .ds-filter-builder__saved-name,
+  .ds-filter-builder__saved-description {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ds-filter-builder__saved-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  .ds-filter-builder__saved-description,
+  .ds-filter-builder__saved-edited {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .ds-filter-builder__saved-edited,
+  .ds-filter-builder__saved-check {
+    flex: none;
+    margin-left: auto;
+  }
+  .ds-filter-builder__saved-check {
+    color: var(--text-primary);
+  }
+  .ds-filter-builder__saved-forget {
+    box-sizing: border-box;
+    position: absolute;
+    right: 6px;
+    display: none;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .ds-filter-builder__saved-row:hover .ds-filter-builder__saved-forget,
+  .ds-filter-builder__saved-forget:focus-visible {
+    display: grid;
+  }
+  .ds-filter-builder__saved-forget:hover {
+    background: var(--border);
+    color: var(--text-primary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-pick-popover,
+    button.ds-pick-popover:active {
+      transition: border-color 120ms, box-shadow 120ms;
+      transform: none;
+    }
+    .ds-filter-builder {
+      animation: none;
+    }
+  }
+}
+
+/* FilterBuilderWindow: rises 8px as it fades in. */
+@keyframes ds-filter-builder-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
   to {
     opacity: 1;

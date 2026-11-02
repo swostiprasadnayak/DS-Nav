@@ -34,6 +34,13 @@ export interface SideNavItem {
   icon: React.ComponentType<SideNavIconProps>;
   /** Rendered as an <a href> when set; otherwise a <button>. */
   href?: string;
+  /**
+   * A count on the item's icon (rail and panel), e.g. decisions waiting. Shown when
+   * above 0; decorative (`aria-hidden`), so say it in `label` too if it matters.
+   */
+  badge?: number;
+  /** The word under the icon on the collapsed rail when `railLabels="words"`. Default: `label`. */
+  railWord?: string;
 }
 
 export interface SideNavSection {
@@ -51,6 +58,9 @@ export interface SideNavUser {
   /** Avatar fill behind the initials. */
   color?: string;
 }
+
+/** What the collapsed rail shows with each icon: nothing (default) or one word under it. */
+export type SideNavRailLabels = "none" | "words";
 
 export interface SideNavProps {
   sections: SideNavSection[];
@@ -76,7 +86,49 @@ export interface SideNavProps {
    * embedded/demo usage).
    */
   overlayIn?: "viewport" | "container";
+  /**
+   * `"words"` puts one word (`item.railWord`, else `label`) under each rail icon,
+   * 10px/12px, 500 (600 when active); the rail widens to 72px and its page buttons to
+   * 56px wide, at least 48px tall. The tooltip still gives the full name. Default `"none"`.
+   */
+  railLabels?: SideNavRailLabels;
   className?: string;
+}
+
+/** The rail's icon size; the expanded panel draws its icons at 16. */
+const RAIL_ICON_SIZE = 20;
+const PANEL_ICON_SIZE = 16;
+/** Space between a rail icon and its word (px). */
+const RAIL_WORD_GAP = 3;
+
+const RAIL_WORD_STYLE: React.CSSProperties = { fontSize: 10, lineHeight: "12px", whiteSpace: "nowrap" };
+
+/**
+ * The item's icon with its count. Without a `badge` it is the icon alone; with one,
+ * the count sits on the icon's top-right corner, in `--side-nav-badge-background` /
+ * `--side-nav-badge-foreground` (default the primary pair).
+ */
+function ItemIcon({ item, iconProps }: { item: SideNavItem; iconProps: SideNavIconProps }) {
+  const Icon = item.icon;
+  if (item.badge == null) return <Icon {...iconProps} />;
+  return (
+    <span className="relative inline-flex">
+      <Icon {...iconProps} />
+      {item.badge > 0 && (
+        <span
+          aria-hidden="true"
+          className="absolute -right-2 -top-2 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-semibold"
+          style={{
+            background: "var(--side-nav-badge-background, var(--primary))",
+            color: "var(--side-nav-badge-foreground, var(--primary-foreground))",
+            fontVariantNumeric: "tabular-nums",
+          }}
+        >
+          {item.badge}
+        </span>
+      )}
+    </span>
+  );
 }
 
 function ItemAction({
@@ -140,8 +192,10 @@ export function SideNav({
   onSettingsClick,
   settingsLabel = "Account Settings",
   overlayIn = "viewport",
+  railLabels = "none",
   className,
 }: SideNavProps) {
+  const hasRailWords = railLabels === "words";
   const [expandedState, setExpandedState] = React.useState(defaultExpanded);
   const expanded = expandedProp ?? expandedState;
   const setExpanded = (next: boolean) => {
@@ -172,8 +226,10 @@ export function SideNav({
 
       {/* Collapsed rail — always visible (md+) */}
       <aside
+        data-side-nav="rail"
         className={cn(
           "relative z-30 hidden h-full w-12 shrink-0 flex-col items-center border-r border-[var(--border-default,#e4e4e7)] bg-[var(--surface-base,#ffffff)] px-1.5 py-2 md:flex",
+          hasRailWords && "w-[72px] px-2",
           className,
         )}
       >
@@ -186,29 +242,49 @@ export function SideNav({
               <div className="flex flex-col items-center gap-2">
                 {section.items.map((item) => {
                   const active = item.key === activeKey;
-                  const Icon = item.icon;
+                  const icon = (
+                    <ItemIcon
+                      item={item}
+                      iconProps={{
+                        size: RAIL_ICON_SIZE,
+                        weight: active ? "fill" : "bold",
+                        color: active ? `url(#${gradientId})` : undefined,
+                        className: active
+                          ? undefined
+                          : "text-[var(--text-secondary,#4b5563)] transition-colors group-hover:text-[var(--text-primary,#09090b)]",
+                      }}
+                    />
+                  );
                   const itemButton = (
                     <ItemAction
                       item={item}
                       aria-label={item.label}
                       onClick={() => navigate(item)}
                       className={cn(
-                        "flex size-9 items-center justify-center rounded-lg transition-all",
+                        hasRailWords
+                          ? "flex min-h-12 w-14 items-center justify-center rounded-lg px-0.5 py-1.5 transition-all"
+                          : "flex size-9 items-center justify-center rounded-lg transition-all",
                         active
                           ? "bg-[var(--sidebar-active-bg,#f4f4f5)]"
                           : "hover:bg-[var(--sidebar-hover-bg,#f5f5f5)]",
                       )}
                     >
-                      <Icon
-                        size={20}
-                        weight={active ? "fill" : "bold"}
-                        color={active ? `url(#${gradientId})` : undefined}
-                        className={
-                          active
-                            ? undefined
-                            : "text-[var(--text-secondary,#4b5563)] transition-colors group-hover:text-[var(--text-primary,#09090b)]"
-                        }
-                      />
+                      {hasRailWords ? (
+                        <span className="flex flex-col items-center" style={{ gap: RAIL_WORD_GAP }}>
+                          {icon}
+                          <span
+                            style={{
+                              ...RAIL_WORD_STYLE,
+                              fontWeight: active ? 600 : 500,
+                              color: active ? "var(--text-primary)" : "var(--text-secondary)",
+                            }}
+                          >
+                            {item.railWord ?? item.label}
+                          </span>
+                        </span>
+                      ) : (
+                        icon
+                      )}
                     </ItemAction>
                   );
                   // Collapsed rail: instant inverse tooltip (JS-mounted — robust to a
@@ -285,6 +361,7 @@ export function SideNav({
 
       {/* Expanded panel — slides over the rail */}
       <div
+        data-side-nav="panel"
         className={cn(
           overlayPosition,
           "left-0 top-0 z-50 flex h-full w-64 flex-col gap-3 border-r border-[var(--border-default,#e4e4e7)] bg-[var(--surface-base,#ffffff)] py-2 transition-transform duration-250 ease-[cubic-bezier(0.4,0,0.2,1)] will-change-transform",
@@ -321,7 +398,6 @@ export function SideNav({
               <div className="flex w-full flex-col gap-2">
                 {section.items.map((item) => {
                   const active = item.key === activeKey;
-                  const Icon = item.icon;
                   return (
                     <ItemAction
                       key={item.key}
@@ -334,11 +410,14 @@ export function SideNav({
                           : "hover:bg-[var(--sidebar-hover-bg,#f5f5f5)]",
                       )}
                     >
-                      <Icon
-                        size={16}
-                        weight={active ? "fill" : "bold"}
-                        color={active ? `url(#${gradientId})` : undefined}
-                        className={active ? undefined : "text-[var(--text-secondary,#4b5563)]"}
+                      <ItemIcon
+                        item={item}
+                        iconProps={{
+                          size: PANEL_ICON_SIZE,
+                          weight: active ? "fill" : "bold",
+                          color: active ? `url(#${gradientId})` : undefined,
+                          className: active ? undefined : "text-[var(--text-secondary,#4b5563)]",
+                        }}
                       />
                       <span
                         className={cn(

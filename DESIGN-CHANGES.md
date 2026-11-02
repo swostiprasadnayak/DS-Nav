@@ -8,6 +8,309 @@ user guidance / suggestions that drove each one. Newest session at the top.
 
 ---
 
+## 2026-10-31 — v0.6.0 · store planner kit: pickers, editors, windows and bands
+
+### 1. Four new components and three opt-in parameters
+**Suggestion:** "use components from the design-system package; if not exists then create; if exists
+and can be extended, extend … design must not change." The client portal's store planner hand-builds
+its filters window, the line window's store/SKU pickers, the figure editor and the agent band.
+
+- **New, so nothing existing changes:** `PickPopover` (on `Popover`), `EditableFigure` (on `Popover`,
+  `NumberStepper`, `Select`, `Input`, `Button`), `FilterBuilderWindow` (on `Select`, `Input`, `Pill`,
+  `Button`, `Popover`, `AiStar`; data stays the caller's), `AiRecommendationBand` (on `Button`
+  christy/outline). CSS: a new `@layer components` block appended to `styles.css` (`ds-pick-popover*`,
+  `ds-editable-figure*`, `ds-filter-builder*`, `ds-ai-band*`) and the `ds-filter-builder-fade-up`
+  keyframes. The band's hard-coded portal colours are theme hooks (`--ai-recommendation-band-*`).
+- **Parameters, default unchanged:** `Popover` `initialFocus: 'none'`, `borderColor`,
+  `dismissExemptSelector` (default = the selector it hard-coded); `NumberStepper` `isSnappedToStep`
+  (default false) and `isValueAccepted` (default not given: the buttons disable at a bound as before;
+  `EditableFigure` passes it so a value typed past a bound can still be stepped back). With none of them passed, both render and behave exactly as before.
+- **Host focus rule:** where the portal's element draws its own focus ring (the pick box), the
+  outline reset is `!important`; the window's Select-trigger span rules are `!important` too, so a
+  host's unlayered rules for the same span cannot win over the layered DS ones.
+- **Proof:** each was mounted in the running portal in place of the portal's element (DS stylesheet
+  before the portal's) and pixel-compared: pickers (rest, hover, focus, open, option hover, no match,
+  static), band (line window, line window with a trend tried, order review, store window), figure
+  editor (rest, hover, open, moved), filters window on Demand build-up and Replenishment (empty,
+  quick-chip hover, 1–3 rows with "And", bin hover, saved loaded / edited, Saved menu open, naming):
+  0 differing pixels, except noted in the swap recipes.
+- Files: `src/components/{PickPopover,EditableFigure,FilterBuilderWindow,AiRecommendationBand}.tsx`,
+  `src/components/{NumberStepper,ui/Popover}.tsx`, `src/index.ts`, `src/styles.css`; docs demos +
+  `component-registry.ts`, `COMPONENTS.md`.
+
+## 2026-10-31 — v0.6.0 · store planner kit: extensions to existing components
+
+### 1. Parameters that reproduce the portal's store planner look
+**Suggestion:** "if exists and can be extended, extend … design must not change." Each parameter
+reproduces a piece of the client portal that today patches or copies a DS component; every one
+defaults to the component's current look, so W&B and every other consumer is unchanged
+(server-rendered markup of 27 default-prop cases is byte-identical to the previous build, apart
+from the new `data-side-nav` hooks on SideNav). Each new option was swapped into the running portal
+in place of the portal's own element and pixel-compared (zero differing pixels at rest, hover,
+focus and open, except where noted in the swap recipes).
+
+- **SelectableListItem** — `hasTabularFigures` (true), `serialNumber`, `details` + `detailsLabel`
+  (info button + 300px details popover beside the row). The inset row's focus ring is now
+  `!important` so a host's unlayered global `:focus-visible` outline cannot move it outside the row.
+- **SelectTrigger** — `appearance: 'heading' | 'quiet'` (default `'field'`) and `leadingIcon`.
+- **Pill** — `variant: 'success'`, `shape: 'full'`, `fill: 'light'` (Chip's icon tint gains the
+  matching success colour).
+- **Popover** — `padding`, `zIndex`, `withinPortal`, `viewportPadding`, `shouldCloseOnScroll`,
+  `enterAnimation: 'fade-up'` (reduced-motion safe), `initialFocus: 'panel'`.
+- **KPI** — `valueUnit`, `valueNextColor`, `nextCaption`, `headerAside`, `valueSlot`; `KpiGrid
+  columns` per breakpoint. Compact-density text now reads `--text-primary` / `--text-secondary`
+  (equal to `--foreground` / `--muted-foreground` in the DS; compact density is unreleased).
+- **Card** — `radius: 'lg'`, `padding` as a px number.
+- **NumberStepper** — `valuePrefix`, `inputWidth`, `height`, `stepGlyphSize`, `decimalPlaces`,
+  `decreaseLabel` / `increaseLabel`, `onFieldKeyDown`, `isInvalid`, `autoFocus`,
+  `isFittingContainer`. The field's `outline: none` is now `!important` (a host's global
+  `:focus-visible` outline drew a second ring inside the control).
+- **SideNav** — `railLabels: 'words'`, `SideNavItem.badge` / `railWord`; `data-side-nav` hooks.
+- **Avatar** — `appearance: 'plate'`, `tone`.
+- **Button** — `size: 'icon-sm'` (28px).
+- Not changed: **Input** (the list search field's focus ring, hover border, 10px icon inset,
+  placeholder colour and native search cancel button differ; whether to keep the portal's field or
+  accept the DS one is an open decision).
+- Files: `src/components/{SelectableList,Select,Pill,Chip,KPI,Card,NumberStepper,Avatar,Button}.tsx`,
+  `src/components/ui/{Popover,SideNav,index}.ts(x)`, `src/index.ts`, `src/styles.css`; docs demos
+  for each + `component-registry.ts`, `COMPONENTS.md`.
+
+## 2026-10-31 — v0.6.0 · store planner kit: new components
+
+### 1. Twelve new components the portal hand-built
+**Suggestion:** "use components from the design-system package; if not exists then create … design
+must not change." The client portal's store planner screens draw these from local markup and
+`portal.css`; they now exist in the DS with the portal's values as their defaults.
+
+- **New, so nothing existing changes:** `ToneIcon`/`ToneIconTile`, `TextLinkButton`, `FormField`,
+  `BulkActionBar`, `PickSelect`, `AppliedFilterBar` (`'default'` = TableShell's band, `'pill'` = the
+  portal's), `SwapButton`, `TwoPaneLayout` (+ `TwoPaneListBody`, `TwoPaneCard`), `SpecCard`/`SpecList`,
+  `KpiFigureTile`, `SettingsCard`/`SettingsRow`/`ValueChip`, `MenuItem`/`MenuItemRadio`/`MenuSeparator`.
+  No existing component, token or default was edited; their CSS is a new `@layer components` block
+  appended to `styles.css` (classes `ds-tone-icon`, `ds-text-link-button`, `ds-form-field__*`,
+  `ds-applied-filter-*`, `ds-swap-button*`, `ds-two-pane*`, `ds-spec-list`, `ds-kpi-figure-tile`,
+  `ds-settings-*`, `ds-value-chip`, `ds-menu-*`) and the `ds-swap-button-swirl` keyframes.
+- **Colour rule:** text paints with `--text-primary` / `--text-secondary`, so in the portal (whose
+  tokens win) it equals its `--ds-text-*`; literal portal constants with no DS token equal in the
+  host (the settings card's `#181a1b`/`#f1f3f5`, the disabled swap's `#a1a1ab`) are component theme
+  hooks with those defaults.
+- **Proof:** each was rendered in the portal page in place of the portal's element (the DS
+  stylesheet loaded before the portal's, as the host does) and pixel-compared: 0 differing pixels,
+  apart from 1-level anti-aliasing at rounded corners that a portal-vs-portal control shows too.
+- Files: `packages/design-system/src/components/{ToneIcon,TextLinkButton,FormField,BulkActionBar,PickSelect,AppliedFilterBar,SwapButton,TwoPaneLayout,SpecCard,KpiFigureTile,SettingsCard,MenuItem}.tsx`,
+  `src/styles.css` (appended), `src/index.ts` (appended), docs demos + registry.
+
+## 2026-10-31 — v0.6.0 · store planner kit: DataTable, TableShell, Dialog
+
+### 1. DataTable layout features (table plumbing the portal patched with CSS)
+**Suggestion:** the client portal reaches into the DataTable's markup from its stylesheet
+(`.dt-table th:first-child`, `.dg-scroll`, `.dg-stick`, `.dt-actions-pin`, `.wk-total`, `.rp-band*`)
+and re-implements headings (`ColumnHeading`, `AgentColumnHeader`). Make each an optional parameter,
+its values copied from the portal's CSS. **Every default is unchanged**: a table using none of them
+renders the same markup as before (feature classes and variables are added only when a feature is on).
+
+- `edgePaddingX` — first/last cell padding in every row (portal: 20px).
+- `stickyHeader`, `maxBodyHeight`, `minBodyHeight` — headings stick in the table's own scroll box,
+  base surface, bottom line `--input` drawn on the cells; under `columnGroups` they stick below the band row.
+- `stickyLeadingColumnCount`, `scrollEdgeShadow` — pinned leading cells at cumulative left offsets
+  (held to their px width), hover fill on hover, a 12px `rgba(15,23,42,.08)` edge once scrolled.
+- `pinnedActions { width, headerLabel, buttonMaxWidth }` — the `rowActions` cluster in its own trailing
+  column stuck to the right edge; the table measures its own scroll (no consumer hook), shows the
+  cluster on every row under its "Action" heading once scrolled to the end, and clears the fade there.
+- `alwaysShowRowActions` also takes a per-row predicate.
+- `isSummaryRow` — `--surface-grey` fill and a `--border` rule (the portal's `wk-total wk-last`).
+- `rowHoverTransition: 'none'` — no hover fade on the row or its actions.
+- `Column.subLabel` / `headerTooltip` / `headerIcon` — the portal's two-line heading (13/600 over
+  11.5px secondary at 16px, 12px arrow pair `#a1a1aa` idle, tooltip title + explanation) and starred
+  heading (icon, 4px gap, 13/600/18).
+- `GroupConfig.bandAppearance: 'section'`, `isCollapsible`, `isOpen`, `onToggle`, `isHeaderHidden` —
+  the portal's 32px row-group band and its accordion button (caret 12px, 150ms turn, none under
+  reduced motion).
+- New export `DATA_TABLE_PINNED_ACTIONS_SLOT_ID`.
+- Files: `src/components/data-table/{DataTable.tsx,ColumnHeading.tsx,sticky-columns.ts,use-horizontal-scroll-position.ts,types.ts,constants.ts,index.ts}`, `src/styles.css`, `src/index.ts`.
+
+### 2. TableShell slots and the exported Customize list
+**Suggestion:** the portal portals content into the shell by querying its DOM (`TabsRowSlot`,
+`StorePolicyHeadSlot`) and hides or pads parts by selector (`.ts-untitled`, `.ts-no-pager`,
+`.dbu-table-flush`). Give the shell real slots. **Defaults unchanged.**
+
+- `isHeadingHidden`, `headingActions` (before Customize, 4px clear), `tabsAccessory` (right end of the
+  tabs row), `toolbarPaddingTop`, `isPagerHidden`, `bodyMinHeight` (default 320), `customizeListOptions`.
+- `ColumnCustomizeList` moved to its own file and exported, with `headingLabel`, `headingCase`
+  (`'sentence'` = the portal's 12px "Columns"), `fixedLabel`, `suggestions` (hidden columns offered
+  apart with a reason and an Add button), `suggestionsHeading`, `suggestionsHeadingColor`,
+  `suggestionAddLabel`, `children`. Default heading, marker and rows unchanged. `TableColumn` is still
+  exported from the same places.
+- Files: `src/components/ui/{TableShell,ColumnCustomizeList,index}.tsx`.
+
+### 3. Dialog window parameters
+**Suggestion:** the portal's `Modal` (15 windows) differs from the DS Dialog in border, shadow, entry
+motion, max height, viewport margins, the docked-agent inset, the hidden-under-another mode, labels and
+initial focus. **Defaults unchanged** (default markup is identical).
+
+- `hasBorder`, `shadow: 'modal'`, `animation: 'fade-up'`, `maxHeight`, `viewportMargin`,
+  `overlayInsetRight`, `isHidden`, `closeLabel`, `ariaLabel`, `keepInitialFocus`, `headerContent`.
+- `headerVariant: 'compact'` (unreleased, made for the portal) now matches it fully: subtitle in
+  `--text-secondary` at line-height 1.5, icon in `--text-primary`, no gap between the title block and
+  the header actions. The default header is untouched.
+- **Behaviour fixes (no visual change):** on first open focus now moves in once the panel has rendered
+  (it could run before the panel existed and stay outside); focus no longer jumps back to the first control when a
+  parent re-renders with a new `onClose`; focus returns to the opener when the dialog closes (it used
+  to wait for the dialog to unmount); the Tab trap skips disabled controls, so a disabled first or
+  last button no longer lets focus out. Fixed the `hasDialogBodyChild` type error.
+- Files: `src/components/Dialog.tsx`, `src/styles.css`, `src/index.ts`.
+- Docs: Data Table (layout features, headings, section bands), Table Shell (slots, Customize list) and
+  Dialog (window look, window over a window) demos; registry props; `COMPONENTS.md`.
+
+## 2026-10-31 — v0.6.0 · configurable components (consumer parity)
+
+### 1. Parameters that let a consumer reproduce its own look
+**Suggestion:** the consumer-brands portal keeps local copies of Modal, SectionCard/Panel,
+FactCards, a raw key/value table, a two-line cell, an "Upload CSV" button and the ProfileMenu
+because the DS versions could not be configured to its look. Make the DS components
+configurable instead — every new parameter defaulting to today's DS look, so W&B and the
+client portal see no change.
+
+- **Dialog** — `maxWidth` (any px), `height` (min(height, 100vh − 48px)), `backdrop`
+  (`'default'` | `'light'` = rgba(15,16,35,0.55), no blur), `withinPortal`, `zIndex`,
+  `headerVariant` (`'compact'` = 12/24 × 12/16 padding, transparent, 18px icon, 15/18px title
+  at 1.44), `headerLeading` / `headerActions` slots and `closeButtonPlacement: 'header'`
+  (convenience mode), `bodyPadding`, `footerVariant` (`'compact'` = auto height, 12/24 × 12/16,
+  `--surface-sunken`) and `footerAlign: 'between'`. The header/body/footer variants reach the
+  compound parts through context.
+- **Dialog behaviour fix** — Escape now closes only the topmost of stacked dialogs (an
+  open-order stack). A single dialog behaves exactly as before.
+- **Card** — `padding` (`'default'` | `'compact'` 16/12 | `'none'`), `shadow: 'none'`,
+  `borderTone: 'strong'` (`--input`), `CardContent flush` (edge-to-edge, bleeds over the card's
+  vertical padding as first/last section), `CardTitle size` (`'sm'` 15px, `'xs'` 14px),
+  `CardDescription size` (`'sm'` 12.5px, `'xs'` 12/18).
+- **KPI** — `KpiStatCard` / `KpiBreakdownCard`: `density: 'compact'` (8px padding/radius, no
+  min-height, 1px `borderColor` border, no shadow, 12/18 label, 14/22/500 value), `valueNext`
+  (value → next, next in `--text-accent`), `onValueClick` (value as a link button). `KpiGrid`:
+  any `columns` count, `responsive={false}`, `gap: 'compact'` (8px).
+- **Tables** — `DataTable` `showHeader` / `ariaLabel`; compound `Table` `rowHeight`
+  (number | `'auto'`, default 56) and `variant: 'borderless'`; `Table.Cell isRowHeader`
+  (`<th scope="row">`). New **`TwoLineCell`** (title over subtitle) with `titleWeight`,
+  `titleColor`, `align`, `lineGap`, `lineHeight`, `truncate`, `tabularNumbers`; its defaults are
+  the DS table cell stack (14/22 over 12/18, no gap).
+- **Dropzone** — `variant: 'button'`: an outline small upload Button over the same hidden
+  input (same `onFilesAdded`); the input clears after each pick so the same file can be chosen
+  again.
+- **Popover** — controlled mode (`open` / `onOpenChange`, `trigger` now optional, `anchorRef`
+  for an external opener), `viewportPosition` (fixed-position pinning), `width`, `minWidth`,
+  `radius`, `shadow: 'dropdown'`.
+- Backwards compatible: no default, prop name or export changed (`KpiGrid columns` widened from
+  `1 | 2 | 3 | 4` to `number`). Server-rendered markup of 25 default-prop cases is byte-identical
+  to v0.5.0, and the docs playgrounds screenshot pixel-identical.
+- Files: `src/components/{Dialog,Card,KPI,Table,TwoLineCell,Dropzone}.tsx`,
+  `src/components/data-table/DataTable.tsx`, `src/components/ui/{Popover,index}.ts(x)`,
+  `src/index.ts`; docs demos (dialog, card, kpi, data-table, dropzone, new popover page) +
+  `component-registry.ts`, `COMPONENTS.md`.
+
+## 2026-10-31 — v0.6.0 · portal building blocks
+
+### 1. StepDots, StatusStepper, NumberStepper, SelectableList, DataTable column groups
+**Suggestion:** the client portal (chain-work consumer-brands web) hand-builds five pieces the DS
+had no equivalent for — `ProgressDots`, `StatusStepper`, `NumberStepper` (+ `.dg-step` CSS), the
+master/detail list rows (`<ul><li><button aria-current>` in Store replenishment, Demand build-up,
+Stocking policy; `.dbu-item`), and `withColumnBands` (`rp-g*` / `rp-band-*` CSS + `Ico3d`). Build
+them in the DS with the portal's current look as the defaults so it can adopt them with no visual
+change.
+
+- **StepDots** — `count`, `reached`, `size` (8), `label` (role="img" when given, else aria-hidden).
+- **StatusStepper** — same props and drawing as the portal's; steps are now an `<ol>` with per-step
+  status text for screen readers and `aria-current="step"` on the active one.
+- **NumberStepper** — same props; adds ArrowUp / ArrowDown stepping and `role="spinbutton"` with
+  `aria-valuemin/max/now`. Explicit control resets so it renders the same without a preflight.
+- **SelectableList / SelectableListItem** — `selectedId`, `onSelect`, `appearance` (`divided` = the
+  three screens' rows, `inset` = `.dbu-item`), `maxHeight` (640), `footer`, `shouldDeferSelection`;
+  arrow-key / Home / End focus movement.
+- **DataTable `columnGroups`** — a real band row (`<th colSpan scope="colgroup">`) over runs of
+  columns, tones alternating blue / green, icon in the tone's gradient, start dividers down band,
+  heading and cells; ungrouped headings `rowSpan=2`. `headerHeight` is the whole header's height when
+  groups are present (so the header is exactly as tall as the portal's single padded row). New
+  `DATA_TABLE_SELECTION_SLOT_ID` so a band can cover the checkbox slot. `groups` (row groups) unchanged.
+- App-local tokens mapped: `--ds-text-primary/secondary` → `--text-primary/secondary` (the portal
+  maps these to the same values); `--ds-border-subtle`, `--color-neutral-200` → `--border`;
+  `--color-neutral-50/100` → `--surface-grey` / `--muted`; `#d4d4d8` → `--input`. No DS token holds
+  `--ds-icon-success` (#008234), the list's selected tint or the stepper's focus ring, so those are
+  component CSS variables with the portal's values as defaults.
+- Files: `src/components/{StepDots,StatusStepper,NumberStepper,SelectableList}.tsx`,
+  `src/components/data-table/{DataTable.tsx,column-groups.ts,ColumnGroupIcon.tsx,types.ts,constants.ts,index.ts}`,
+  `src/styles.css`, `src/index.ts`; docs demos + `component-registry.ts`, `COMPONENTS.md`.
+
+## 2026-10-31 — v0.6.0 · chart family and dialog fixes
+
+### Chart family — `@navanta-ai/design-system/charts`
+**Suggestion:** the DS `BarChart` / `LineChart` / `StackedBarChart` are hand-drawn SVG with one
+series, no tooltip, no reference lines, no per-bar colour, no grouped bars, no bars + line and no
+custom ticks, so the portal drew five charts directly with recharts (week bars, store policy rank
+factors, ABC mix, the pilot executive dashboard, the inventory trajectory) — each with its own
+copy of the tooltip, swatch, hatch and tick markup.
+
+- New entry point **`@navanta-ai/design-system/charts`** (second tsdown entry + `exports`
+  `./charts`); **`recharts` `^3.8.1` is an optional peer dependency**, so apps that never import the
+  entry pay nothing. The main entry and the SVG charts are untouched.
+- **`ChartBar`** (single, grouped or stacked series), **`ChartLine`**, **`ChartComposed`** (bars +
+  lines), sharing one data-driven API: typed `series[]`, per-bar `pointFill`, hatched pattern fills,
+  value labels with a formatter, category/value axis options (custom ticks, formatters, domains,
+  fixed ticks), reference lines (with labels, render-prop labels, and values printed colour-matched
+  in the axis gutter) and reference areas, a light or dark default tooltip with formatters, an entry
+  filter and a full `renderContent` render-prop.
+- Building blocks: `ChartLegend`, `ChartTooltipCard`, `ChartTwoLineTick`, `ChartReferencePill`,
+  `ChartReferenceCaption`; colours as `ChartColor` over new `--chart-series-*` / `--chart-*` chrome
+  tokens (light + dark) whose light values are the portal's current chart colours.
+- Defaults are the portal look (11px ticks, axis-line baseline, 2px top radius, 40px max bar, no
+  entry animation). Pixel-compared against the portal's own recharts code for six of its seven
+  charts (the executive ABC mix shares the pilot ABC chart's mechanics), at rest and on hover:
+  identical apart from the browser's positional anti-aliasing, which a portal-vs-portal control
+  shows equally.
+- Accessibility: recharts' accessibility layer stays on, as in the portal today — the SVG is
+  focusable (`role="application"`, `tabIndex=0`) and the arrow keys move the tooltip. It is named by
+  a visually hidden `title` (required, `aria-labelledby`) and an optional visually hidden
+  `description` (`aria-describedby`); no wrapping `role="img"`, which would make the focusable SVG
+  presentational. `isAnimated` animates only when the user does not prefer reduced motion.
+- Docs: Chart Bar / Chart Line / Chart Composed pages reproduce the portal charts.
+
+---
+
+## 2026-10-31 — v0.5.0 (skeleton loading)
+
+### 1. First-class loading states — Skeleton, DataTable, TableShell, KPI cards
+**Suggestion:** consumers (W&B) were hand-rolling loading states — `CardSkeleton`,
+`KpiCard isLoading`, `ShimmerBar`, `skeletonRowCountFor`, `emptyStateUnlessLoading` — and
+chain-work screens showed "Loading…" as an `EmptyState` title because `TableShell` had no
+notion of loading (the empty screen painted while the query was still in flight).
+
+- **Skeleton** pulses via `motion-safe:animate-pulse` (static under reduced motion); blocks
+  stay `aria-hidden`. New **`SkeletonGroup`** (`label`, default "Loading…") wraps a loading
+  region in `role="status"` + `aria-live="polite"` + `aria-busy` with a visually hidden label.
+  Pulse chosen over shimmer; `styles/Skeleton.module.css` stays because the legacy
+  `Skeleton.js` still imports it.
+- **DataTable** skeleton rows use the primitive, aligned per column (slot cells blank). Default
+  row count = rows on screen before loading → enclosing TableShell `pageSize` → 8, so the table
+  no longer jumps height. `aria-busy` while loading + an always-mounted sr-only status
+  (`loadingLabel`). Mobile card path gets skeleton cards and no longer flashes `mobileEmpty`.
+  A custom `loadingRow` is now keyed.
+- **TableShell** `isLoading` / `loadingLabel`: suppresses `emptyState`/`noResultsState`, body
+  `aria-busy` + status announcement, toolbar untouched, footer count becomes a skeleton (and
+  pagination hides) only while the total is unknown. Forwards `isLoading` + `pageSize` to a
+  DataTable in `children` via context — pass `isLoading` once, on the shell; a DataTable's own
+  prop overrides. The shell announces, so the DataTable stays silent (no double "Loading…").
+- **KPI cards** (`KpiStatCard`, `KpiProgressCard`, `KpiBreakdownCard`, `KpiComparisonCard`)
+  `isLoading`: chrome, title, info/icon and static labels stay; figures become skeletons at
+  their real line-heights. Card is `aria-busy` and reads "Loading…" in place of the value (not
+  live — a grid would announce per card). The duplicated hero-value markup was extracted to
+  `KpiHeroValue` first.
+- Backwards compatible: every prop is optional and off by default. The one default that moved is
+  the DataTable skeleton row count (previously always 8).
+- Files: `src/components/Skeleton.tsx`, `src/components/table-loading-context.ts`,
+  `src/components/data-table/{DataTable.tsx,skeleton-row-count.ts,constants.ts}`,
+  `src/components/ui/TableShell.tsx`, `src/components/KPI.tsx`, `src/index.ts`; docs demos +
+  `component-registry.ts`, `COMPONENTS.md`.
+
+---
+
 ## 2026-09-21 — v0.4.33
 
 ### 1. SegmentedControl — sliding active pill + softer default radius

@@ -6,8 +6,8 @@ import { cn } from '../utils/cn'
 
 /**
  * Pill — a compact status tag with a soft tinted background and strong tonal
- * text/icon. Four semantic variants (info=blue, danger=red, warning=amber,
- * neutral=grey) across three sizes. Each variant is a 50/800 tonal pair sourced
+ * text/icon. Five semantic variants (info=blue, danger=red, warning=amber,
+ * neutral=grey, success=green) across three sizes. Each variant is a 50/800 tonal pair sourced
  * from Figma (Iris-Shareable "Stable Table Cell"): the `danger` pair is
  * Destructive/50 + Destructive/800; `neutral` is Neutral/100 + Neutral/900.
  *
@@ -15,6 +15,10 @@ import { cn } from '../utils/cn'
  * text (`1em`) — a glyph at `sm` renders at 12px, matching the Figma spec. Pass
  * a single `icon`, or compose a leading group (e.g. a glyph + a smaller
  * directional arrow via `size={8}`) for route/status pills like `🚚 → HOU`.
+ *
+ * `shape="full"` rounds the ends fully (a capsule; at `sm` its 20px height is a
+ * 1px pad around an 18px line); `fill="light"` swaps the tint for a lighter one
+ * in the same hue, for pills on grey rows and dense tables.
  */
 const pillVariants = cva(
   'inline-flex items-center font-medium whitespace-nowrap [&>svg]:shrink-0',
@@ -25,16 +29,34 @@ const pillVariants = cva(
         danger: 'bg-[var(--pill-danger-bg)] text-[var(--pill-danger-fg)]',
         warning: 'bg-[var(--pill-warning-bg)] text-[var(--pill-warning-fg)]',
         neutral: 'bg-[var(--pill-neutral-bg)] text-[var(--pill-neutral-fg)]',
+        success: 'bg-[var(--color-green-50,#f0fdf4)] text-[var(--color-green-800,#166534)]',
       },
       size: {
         sm: 'gap-[4px] px-[8px] py-[2px] rounded-[4px] text-[12px] leading-[1.33]',
         md: 'gap-[5px] px-[10px] py-[3px] rounded-[5px] text-[13px] leading-[1.33]',
         lg: 'gap-[6px] px-[12px] py-[4px] rounded-[6px] text-[14px] leading-[1.4]',
       },
+      shape: {
+        rounded: '',
+        full: 'rounded-full',
+      },
+      fill: {
+        soft: '',
+        light: '',
+      },
     },
+    compoundVariants: [
+      { shape: 'full', size: 'sm', className: 'py-[1px] leading-[18px]' },
+      { fill: 'light', variant: 'danger', className: 'bg-[var(--pill-danger-bg-light,#fff0f2)]' },
+      { fill: 'light', variant: 'warning', className: 'bg-[var(--pill-warning-bg-light,#fff8de)]' },
+      { fill: 'light', variant: 'info', className: 'bg-[var(--pill-info-bg-light,#f0f6ff)]' },
+      { fill: 'light', variant: 'neutral', className: 'bg-[var(--pill-neutral-bg-light,#f4f4f5)]' },
+    ],
     defaultVariants: {
       variant: 'neutral',
       size: 'sm',
+      shape: 'rounded',
+      fill: 'soft',
     },
   }
 )
@@ -51,11 +73,11 @@ export interface PillProps
 }
 
 const Pill = React.forwardRef<HTMLSpanElement, PillProps>(
-  ({ className, variant, size, icon, children, ...props }, ref) => {
+  ({ className, variant, size, shape, fill, icon, children, ...props }, ref) => {
     return (
       <span
         ref={ref}
-        className={cn(pillVariants({ variant, size }), className)}
+        className={cn(pillVariants({ variant, size, shape, fill }), className)}
         {...props}
       >
         {icon}

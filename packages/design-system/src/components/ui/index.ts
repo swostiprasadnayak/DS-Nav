@@ -2,7 +2,14 @@ export { AiStar, type AiStarProps } from "./AiStar";
 export { EmptyState, type EmptyStateProps } from "./EmptyState";
 export { PageHeading } from "./PageHeading";
 export { TableShell, type ActiveFilter, type FilterChip, type TableColumn } from "./TableShell";
-export { Popover, type PopoverProps, type PopoverTriggerProps } from "./Popover";
+export {
+  ColumnCustomizeList,
+  type ColumnCustomizeListProps,
+  type ColumnCustomizeListOptions,
+  type ColumnCustomizeHeadingCase,
+  type ColumnSuggestion,
+} from "./ColumnCustomizeList";
+export { Popover, type PopoverProps, type PopoverTriggerProps, type PopoverViewportPosition, type PopoverShadow } from "./Popover";
 export {
   SideNav,
   type SideNavProps,
@@ -25,3 +32,5 @@ export {
   clearAllFacets,
   facetAppliedChips,
 } from "./facets";
+export type { PopoverEnterAnimation, PopoverInitialFocus } from "./Popover";
+export type { SideNavRailLabels } from "./SideNav";

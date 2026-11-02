@@ -2,6 +2,24 @@
 import React, { forwardRef } from 'react';
 import { cn } from '../utils/cn';
 
+/**
+ * How the avatar's disc is finished.
+ *   flat  — a flat fill (default).
+ *   plate — a small glass plate: the fill lit along its top and shaded along its
+ *           bottom, a soft glint just inside the rim (brightest top-left and
+ *           bottom-right), a tight drop shadow under the plate only, and the
+ *           initials in 600, optically centred on their capitals.
+ */
+export type AvatarAppearance = 'flat' | 'plate';
+
+/** The disc's own colours, overriding the muted default. */
+export interface AvatarTone {
+  /** The disc's fill — any CSS colour, e.g. `color-mix(in oklab, #eff6ff 45%, #93c5fd)`. */
+  background: string;
+  /** The initials' (and the plate's bottom shade's) colour. */
+  foreground: string;
+}
+
 export interface AvatarProps extends React.HTMLAttributes<HTMLSpanElement> {
   src?: string;
   alt?: string;
@@ -9,6 +27,10 @@ export interface AvatarProps extends React.HTMLAttributes<HTMLSpanElement> {
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   shape?: 'circle' | 'square';
   status?: 'online' | 'offline' | 'away' | 'busy' | 'none';
+  /** The disc's finish. Default `'flat'`. */
+  appearance?: AvatarAppearance;
+  /** The disc's colours. Default: the muted fill and text. */
+  tone?: AvatarTone;
 }
 
 const sizeClasses = {
@@ -36,13 +58,20 @@ const AvatarRoot = forwardRef<HTMLSpanElement, AvatarProps>(
       size = 'md',
       shape = 'circle',
       status,
+      appearance = 'flat',
+      tone,
       className,
+      style,
       ...props
     },
     ref
   ) => {
     const [imgError, setImgError] = React.useState(false);
     const showFallback = !src || imgError;
+    const isPlate = appearance === 'plate';
+    const toneStyle = tone
+      ? ({ '--avatar-background': tone.background, '--avatar-foreground': tone.foreground } as React.CSSProperties)
+      : undefined;
 
     return (
       <span
@@ -50,14 +79,17 @@ const AvatarRoot = forwardRef<HTMLSpanElement, AvatarProps>(
         className={cn(
           'relative inline-flex shrink-0 align-middle select-none',
           sizeClasses[size],
+          isPlate && 'ds-avatar--plate',
           className
         )}
+        style={toneStyle ? { ...toneStyle, ...style } : style}
         {...props}
       >
         <span
           className={cn(
             'flex h-full w-full items-center justify-center overflow-hidden bg-muted text-muted-foreground font-medium',
-            shape === 'circle' ? 'rounded-full' : 'rounded-md'
+            shape === 'circle' ? 'rounded-full' : 'rounded-md',
+            tone && 'bg-[var(--avatar-background)] text-[var(--avatar-foreground)]'
           )}
         >
           {!showFallback ? (
@@ -68,7 +100,7 @@ const AvatarRoot = forwardRef<HTMLSpanElement, AvatarProps>(
               onError={() => setImgError(true)}
             />
           ) : initials ? (
-            <span className="uppercase tracking-tight">{initials}</span>
+            <span className={isPlate ? 'ds-avatar__plate-initials uppercase' : 'uppercase tracking-tight'}>{initials}</span>
           ) : (
             <svg
               className="w-1/2 h-1/2"

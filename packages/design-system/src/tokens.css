@@ -50,6 +50,35 @@
   --chart-warning: var(--warning);
   --chart-info: var(--info);
 
+  /* Chart family (@navanta-ai/design-system/charts) — the portal's chart look.
+     Series hues, then the chrome every chart shares. */
+  --chart-series-blue: #2f5bd3;
+  --chart-series-blue-light: #c5d4f6;
+  --chart-series-sky: #38a8e0;
+  --chart-series-iris-dark: #59349c;
+  --chart-series-iris: #6a3ebd;
+  --chart-series-iris-medium: #8c5de1;
+  --chart-series-iris-light: #c8abff;
+  --chart-series-iris-wash: #f7f2ff;
+  --chart-series-orange: #e8833a;
+  --chart-series-red: #ff2b3a;
+  --chart-series-amber: #ff9900;
+  --chart-grid: #e4e4e7;
+  --chart-axis-line: #d4d4d8;
+  --chart-axis-text: #52525c;
+  --chart-text-strong: #18181b;
+  --chart-reference: #52525c;
+  --chart-cursor: rgba(24, 24, 27, 0.04);
+  --chart-cursor-line: #cccccc;
+  --chart-surface: #ffffff;
+  --chart-tooltip-surface: #ffffff;
+  --chart-tooltip-border: #d4d4d8;
+  --chart-tooltip-shadow: 0 4px 12px rgba(10, 24, 48, 0.08);
+  --chart-tooltip-inverse-surface: #18181b;
+  --chart-tooltip-inverse-title: #a1a1aa;
+  --chart-tooltip-inverse-text: #ffffff;
+  --chart-tooltip-inverse-shadow: 0px 1px 2px rgba(0, 0, 0, 0.04), 0px 1px 8.2px rgba(0, 0, 0, 0.08);
+
   /* Radius */
   --radius: 0.5rem;
   --radius-sm: 0.25rem;
@@ -260,6 +289,25 @@
   --chart-4: #4ade80;
   --chart-5: #fbbf24;
   --chart-6: #c084fc;
+
+  /* Chart family (dark): series hues hold; the two washes and the chrome follow the dark
+     surface, and the inverse tooltip flips to light like --surface-inverse. */
+  --chart-series-blue-light: #24365f;
+  --chart-series-iris-wash: #1f1633;
+  --chart-grid: #27272a;
+  --chart-axis-line: #3f3f46;
+  --chart-axis-text: #a1a1aa;
+  --chart-text-strong: #fafafa;
+  --chart-reference: #a1a1aa;
+  --chart-cursor: rgba(250, 250, 250, 0.06);
+  --chart-cursor-line: #52525b;
+  --chart-surface: #18181b;
+  --chart-tooltip-surface: #18181b;
+  --chart-tooltip-border: #3f3f46;
+  --chart-tooltip-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --chart-tooltip-inverse-surface: #fafafa;
+  --chart-tooltip-inverse-title: #52525c;
+  --chart-tooltip-inverse-text: #18181b;
 
   --kds-color-brand-accent: #8c66e3;
 

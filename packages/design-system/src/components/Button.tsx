@@ -29,6 +29,8 @@ const buttonVariants = cva(
         md: 'h-8 px-4 text-sm',
         lg: 'h-10 px-5 text-sm',
         icon: 'h-8 w-8',
+        /** 28px square — an icon-only action beside `sm` buttons (row actions, toolbars). */
+        'icon-sm': 'h-7 w-7 text-xs',
       },
     },
     defaultVariants: {

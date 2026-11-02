@@ -1,7 +1,7 @@
 "use client";
 
-import { Fragment, useState, type ReactNode } from "react";
-import { MagnifyingGlass, GearSix, X, Funnel, CaretDown, DotsSixVertical } from "@phosphor-icons/react";
+import { Fragment, useMemo, useState, type ReactNode } from "react";
+import { MagnifyingGlass, GearSix, X, Funnel, CaretDown } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import {
   Select,
@@ -13,12 +13,14 @@ import {
 import { Pagination } from "../Pagination";
 import { Input } from "../Input";
 import { Button } from "../Button";
-import { Switch } from "../Switch";
 import { Tabs, type TabItem } from "../Tabs";
 import { type PillProps } from "../Pill";
 import { Chip } from "../Chip";
 import { Checkbox } from "../Checkbox";
+import { DEFAULT_LOADING_LABEL, Skeleton } from "../Skeleton";
+import { TableLoadingContext, type TableLoadingContextValue } from "../table-loading-context";
 import { Popover } from "./Popover";
+import { ColumnCustomizeList, type ColumnCustomizeListOptions, type TableColumn } from "./ColumnCustomizeList";
 import {
   type FilterFacet,
   type SelectFacet,
@@ -62,24 +64,7 @@ export interface FilterChip {
   onToggle: () => void;
 }
 
-/**
- * A customizable table column. Pass `columns` to TableShell to get the built-in
- * Customize popover (show/hide + drag-reorder); reflect the resulting order and
- * `hidden` flags when you render the table's header + cells.
- */
-export interface TableColumn {
-  /** Stable key (matches the cell/header you render for this column). */
-  key: string;
-  /** Display name shown in the Customize list. */
-  label: string;
-  /** Can the user hide this column? Default true. `false` = always shown. */
-  hideable?: boolean;
-  /** Currently hidden (controlled). Used in the legacy `onColumnsChange` mode. */
-  hidden?: boolean;
-  /** Pinned visible; cannot be hidden. Mirrors DataTable's `Column.alwaysVisible`
-      so a DataTable's `columns` can be passed straight through to Customize. */
-  alwaysVisible?: boolean;
-}
+export type { TableColumn } from "./ColumnCustomizeList";
 
 /* ── Unified filter band helpers (facets API) ─────────────────────────────── */
 
@@ -366,116 +351,6 @@ function MoreFiltersContent({ facets }: { facets: FilterFacet[] }) {
   );
 }
 
-/** Built-in Customize popover content — per-column show/hide (Switch) + drag-reorder. */
-function ColumnCustomizeList({
-  columns,
-  visibleKeys,
-  onChange,
-  onVisibleKeysChange,
-}: {
-  columns: readonly TableColumn[];
-  /** Ordered visible keys. When provided, Customize runs in "visibleKeys mode":
-      visibility = membership, order = this array (hidden columns listed after),
-      and it emits the next ordered visible keys via `onVisibleKeysChange` — the
-      shape DataTable consumes directly. */
-  visibleKeys?: readonly string[];
-  /** Legacy mode: emit the columns with mutated `hidden`/order. */
-  onChange?: (columns: TableColumn[]) => void;
-  /** visibleKeys mode: emit the next ordered visible keys. */
-  onVisibleKeysChange?: (keys: string[]) => void;
-}) {
-  const [dragKey, setDragKey] = useState<string | null>(null);
-  const useKeys = visibleKeys != null;
-  // STANDARD: the first column of the table is FIXED — always shown, never moved.
-  const pinnedKey = columns[0]?.key;
-
-  // One ordered view for both modes: `{ col, visible }` in display order. In
-  // visibleKeys mode the visible columns come first (in their chosen order), then
-  // the hidden ones; the pinned first column is forced to the front + visible.
-  const items: { col: TableColumn; visible: boolean }[] = (() => {
-    let base: { col: TableColumn; visible: boolean }[];
-    if (useKeys) {
-      const byKey = new Map(columns.map((c) => [c.key, c]));
-      const vis = visibleKeys!
-        .map((k) => byKey.get(k))
-        .filter((c): c is TableColumn => Boolean(c))
-        .map((c) => ({ col: c, visible: true }));
-      const hid = columns
-        .filter((c) => !visibleKeys!.includes(c.key))
-        .map((c) => ({ col: c, visible: false }));
-      base = [...vis, ...hid];
-    } else {
-      base = columns.map((c) => ({ col: c, visible: !c.hidden }));
-    }
-    const pi = base.findIndex((i) => i.col.key === pinnedKey);
-    if (pi > 0) base.unshift(base.splice(pi, 1)[0]);
-    if (base[0]) base[0] = { ...base[0], visible: true };
-    return base;
-  })();
-
-  const emit = (next: { col: TableColumn; visible: boolean }[]) => {
-    if (useKeys) onVisibleKeysChange?.(next.filter((i) => i.visible).map((i) => i.col.key));
-    else onChange?.(next.map((i) => ({ ...i.col, hidden: !i.visible })));
-  };
-
-  const toggle = (key: string) => {
-    if (key === pinnedKey) return;
-    emit(items.map((i) => (i.col.key === key ? { ...i, visible: !i.visible } : i)));
-  };
-  const reorder = (fromKey: string, toKey: string) => {
-    if (fromKey === toKey || fromKey === pinnedKey || toKey === pinnedKey) return;
-    const next = [...items];
-    const from = next.findIndex((i) => i.col.key === fromKey);
-    const to = next.findIndex((i) => i.col.key === toKey);
-    if (from < 0 || to < 0) return;
-    next.splice(to, 0, next.splice(from, 1)[0]);
-    emit(next);
-  };
-
-  return (
-    <div className="flex w-[244px] flex-col gap-0.5">
-      <span className="px-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-        Customize columns
-      </span>
-      {items.map(({ col: c, visible }) => {
-        const pinned = c.key === pinnedKey;
-        const locked = pinned || c.alwaysVisible || c.hideable === false;
-        return (
-          <div
-            key={c.key}
-            draggable={!pinned}
-            onDragStart={pinned ? undefined : () => setDragKey(c.key)}
-            onDragOver={pinned ? undefined : (e) => e.preventDefault()}
-            onDrop={
-              pinned
-                ? undefined
-                : () => {
-                    if (dragKey) reorder(dragKey, c.key);
-                    setDragKey(null);
-                  }
-            }
-            onDragEnd={pinned ? undefined : () => setDragKey(null)}
-            className={`flex items-center gap-2 rounded-md px-1 py-1.5 transition-colors ${pinned ? "" : "hover:bg-[var(--surface-hover)]"} ${dragKey === c.key ? "opacity-50" : ""}`}
-          >
-            <span
-              className={`text-[var(--text-neutral)] [&>svg]:size-4 ${pinned ? "cursor-default opacity-30" : "cursor-grab"}`}
-              aria-hidden="true"
-            >
-              <DotsSixVertical weight="bold" />
-            </span>
-            <span className="flex-1 truncate text-[13px] text-[var(--text-primary)]">{c.label}</span>
-            {pinned ? (
-              <span className="text-[11px] font-medium text-[var(--text-neutral)]">Fixed</span>
-            ) : (
-              <Switch checked={visible} disabled={locked} onCheckedChange={() => toggle(c.key)} />
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 /** Number of visible filter controls a facet renders inline (a multi-select group
  *  shows one chip per option, so it counts as its option count). */
 function facetWeight(f: FilterFacet): number {
@@ -520,7 +395,18 @@ function splitFacets(
  *  in the body with the column headers still visible — render just the header (no
  *  rows) in `children` when `totalItems === 0`. (The lower-level `<Table.Empty>` is
  *  still available for fully custom bodies.)
+ *
+ *  Loading is integral too: pass `isLoading` while the query is in flight and the
+ *  empty/no-results screen is held back, the footer never claims "No results",
+ *  and a `DataTable` rendered in `children` inherits the flag (skeleton rows sized
+ *  to the rows on screen, else `pageSize`) — no need to pass it twice.
  * ───────────────────────────────────────────── */
+
+/** Footer count placeholder while the total is unknown — roughly "1–25 of 300". */
+const FOOTER_COUNT_SKELETON_WIDTH = 96;
+const FOOTER_COUNT_SKELETON_HEIGHT = 14;
+/** `headingActions` sit this far (px) before Customize, on top of the heading's 12px gap. */
+const HEADING_ACTIONS_MARGIN_RIGHT = 4;
 
 interface TableShellProps {
   /** Table title. */
@@ -593,6 +479,28 @@ interface TableShellProps {
   /** Legacy: called when columns are toggled/reordered (mutated `hidden` + order).
       Used only when `visibleKeys` is not provided. */
   onColumnsChange?: (columns: TableColumn[]) => void;
+  /** Passed to the built-in Customize list: its heading, fixed-column marker,
+      suggested columns, extra content. Default: the list's own defaults. */
+  customizeListOptions?: ColumnCustomizeListOptions;
+
+  /** Render no heading row (title + Customize) — for a table named by the window
+      or tab above it. Default false. */
+  isHeadingHidden?: boolean;
+  /** Controls in the heading row, at its end just before Customize (e.g. a Filters
+      button). Default: none. */
+  headingActions?: ReactNode;
+  /** Content at the right end of the tabs row (e.g. a status pill and an action);
+      the tabs take the rest of the row. Shown only with `tabs`. Default: none. */
+  tabsAccessory?: ReactNode;
+  /** Top padding (px) of the search/filters toolbar — e.g. 0 to line its search up
+      with a list beside the table. Default 16. */
+  toolbarPaddingTop?: number;
+  /** Render no footer (count, pagination, page size) — for a table that shows all
+      its rows. Default false. */
+  isPagerHidden?: boolean;
+  /** Minimum height (px) of the body, which keeps a short page from collapsing the
+      card. Default 320. */
+  bodyMinHeight?: number;
 
   /** Extra header slot rendered above the table body (filter chips, banners, …). */
   header?: ReactNode;
@@ -606,6 +514,17 @@ interface TableShellProps {
   noResultsState?: ReactNode;
   /** Whether search/filters are active — selects `noResultsState` over `emptyState`. */
   isFiltered?: boolean;
+
+  /** The query behind the table is in flight. While true: `emptyState` /
+      `noResultsState` are never shown, the body is `aria-busy` and announces
+      `loadingLabel`, the toolbar stays usable, and with an unknown total
+      (`totalItems === 0`) the footer count is a skeleton and pagination is hidden —
+      a known total (e.g. a keep-previous-data page turn) keeps showing so the footer
+      doesn't jump. A `DataTable` in `children` inherits this flag (its own
+      `isLoading` prop overrides it). Default false. */
+  isLoading?: boolean;
+  /** Screen-reader announcement while `isLoading`. Default "Loading…". */
+  loadingLabel?: string;
 
   /** The table content — a `<Table>` with its header + rows. When `totalItems === 0`,
       render just the header (no rows); TableShell paints the empty/no-results screen. */
@@ -643,10 +562,19 @@ export function TableShell({
   visibleKeys,
   onVisibleKeysChange,
   onColumnsChange,
+  customizeListOptions,
+  isHeadingHidden = false,
+  headingActions,
+  tabsAccessory,
+  toolbarPaddingTop,
+  isPagerHidden = false,
+  bodyMinHeight,
   header,
   emptyState,
   noResultsState,
   isFiltered,
+  isLoading = false,
+  loadingLabel = DEFAULT_LOADING_LABEL,
   children,
   className = "",
 }: TableShellProps) {
@@ -671,11 +599,20 @@ export function TableShell({
   );
 
   // Integral empty handling: when there are no rows, TableShell paints the
-  // empty/no-results screen itself (headers stay visible above it).
+  // empty/no-results screen itself (headers stay visible above it). While loading,
+  // `totalItems === 0` only means "not known yet", so nothing is claimed.
   const emptyNode =
-    totalItems === 0
+    !isLoading && totalItems === 0
       ? (isFiltered ? noResultsState : emptyState) ?? emptyState ?? noResultsState ?? null
       : null;
+  const isTotalUnknown = isLoading && totalItems === 0;
+
+  const toolbarStyle = toolbarPaddingTop == null ? undefined : { paddingTop: toolbarPaddingTop };
+
+  const tableLoadingContextValue = useMemo<TableLoadingContextValue>(
+    () => ({ isLoading, pageSize }),
+    [isLoading, pageSize],
+  );
 
   return (
     <div
@@ -683,51 +620,60 @@ export function TableShell({
       style={{ boxShadow: "0 0 1px 0 rgba(0,0,0,0.25), 0 1px 4px 0 rgba(0,0,0,0.06)" }}
     >
       {/* Heading: title + Customize */}
-      <div className="flex items-center justify-between gap-3 px-4 pt-4 pb-3 shrink-0">
-        <div className="flex items-center gap-2">
-          {TitleIcon && <TitleIcon size={14} weight="duotone" className="size-[14px] shrink-0 text-[var(--text-primary)]" />}
-          {/* Heading uses the body-medium type style (14px / medium weight). */}
-          <span className="text-[14px] font-medium leading-[1.4] text-[var(--text-primary)]">{title}</span>
+      {!isHeadingHidden && (
+        <div className="flex items-center justify-between gap-3 px-4 pt-4 pb-3 shrink-0">
+          <div className="flex items-center gap-2">
+            {TitleIcon && <TitleIcon size={14} weight="duotone" className="size-[14px] shrink-0 text-[var(--text-primary)]" />}
+            {/* Heading uses the body-medium type style (14px / medium weight). */}
+            <span className="text-[14px] font-medium leading-[1.4] text-[var(--text-primary)]">{title}</span>
+          </div>
+          {headingActions != null && (
+            /* The margin takes the row's free space, so the actions sit against Customize, not mid-row. */
+            <span className="inline-flex items-center" style={{ marginLeft: "auto", marginRight: HEADING_ACTIONS_MARGIN_RIGHT }}>
+              {headingActions}
+            </span>
+          )}
+          {customize &&
+            (columns ? (
+              <Popover
+                align="end"
+                label="Customize columns"
+                trigger={({ triggerProps }) => {
+                  const { ref, ...rest } = triggerProps;
+                  return (
+                    <Button
+                      ref={ref}
+                      {...rest}
+                      /* Borderless: the heading row is chrome, not a call to action,
+                         so Customize reads as a utility next to the title rather than
+                         a second button competing with the table's own actions. The
+                         hover tint is what makes it discoverable. */
+                      variant="ghost"
+                      size="sm"
+                      iconLeft={<GearSix size={16} weight="regular" />}
+                    >
+                      {customizeLabel}
+                    </Button>
+                  );
+                }}
+              >
+                <ColumnCustomizeList
+                  {...customizeListOptions}
+                  columns={columns}
+                  visibleKeys={visibleKeys}
+                  onChange={onColumnsChange}
+                  onVisibleKeysChange={onVisibleKeysChange}
+                />
+              </Popover>
+            ) : (
+              /* Same borderless treatment as the `columns` branch above — the two
+                 render the same control and must not read as different affordances. */
+              <Button variant="ghost" size="sm" iconLeft={<GearSix size={16} weight="regular" />} onClick={onCustomize}>
+                {customizeLabel}
+              </Button>
+            ))}
         </div>
-        {customize &&
-          (columns ? (
-            <Popover
-              align="end"
-              label="Customize columns"
-              trigger={({ triggerProps }) => {
-                const { ref, ...rest } = triggerProps;
-                return (
-                  <Button
-                    ref={ref}
-                    {...rest}
-                    /* Borderless: the heading row is chrome, not a call to action,
-                       so Customize reads as a utility next to the title rather than
-                       a second button competing with the table's own actions. The
-                       hover tint is what makes it discoverable. */
-                    variant="ghost"
-                    size="sm"
-                    iconLeft={<GearSix size={16} weight="regular" />}
-                  >
-                    {customizeLabel}
-                  </Button>
-                );
-              }}
-            >
-              <ColumnCustomizeList
-                columns={columns}
-                visibleKeys={visibleKeys}
-                onChange={onColumnsChange}
-                onVisibleKeysChange={onVisibleKeysChange}
-              />
-            </Popover>
-          ) : (
-            /* Same borderless treatment as the `columns` branch above — the two
-               render the same control and must not read as different affordances. */
-            <Button variant="ghost" size="sm" iconLeft={<GearSix size={16} weight="regular" />} onClick={onCustomize}>
-              {customizeLabel}
-            </Button>
-          ))}
-      </div>
+      )}
 
       {hasFacets ? (
         /* Unified filter band — search + promoted facets + "More filters" + Clear all.
@@ -735,7 +681,10 @@ export function TableShell({
            width (not the viewport) — keeps it correct inside narrow consumers, sidebars,
            and tablet widths where a viewport breakpoint would mis-fire. */
         <>
-        <div className="@container/tsfilter flex items-center gap-2 px-4 py-4 border-b border-[var(--border-light)] shrink-0">
+        <div
+          className="@container/tsfilter flex items-center gap-2 px-4 py-4 border-b border-[var(--border-light)] shrink-0"
+          style={toolbarStyle}
+        >
           {onSearchChange && (
             <FacetSearch
               value={searchValue}
@@ -851,7 +800,10 @@ export function TableShell({
         <>
           {/* Toolbar: search + filters */}
           {hasToolbar && (
-            <div className="flex flex-wrap items-center gap-3 px-4 py-4 border-b border-[var(--border-light)] shrink-0">
+            <div
+              className="flex flex-wrap items-center gap-3 px-4 py-4 border-b border-[var(--border-light)] shrink-0"
+              style={toolbarStyle}
+            >
               {onSearchChange && (
                 <FacetSearch value={searchValue} onChange={onSearchChange} placeholder={searchPlaceholder} />
               )}
@@ -916,8 +868,21 @@ export function TableShell({
 
       {/* Tabs */}
       {tabs && tabs.length > 0 && (
-        <div className="border-b border-[var(--border-light)] px-4 shrink-0">
-          <Tabs tabs={tabs} activeTab={activeTab} onChange={onTabChange} variant="underline" />
+        <div
+          className={`border-b border-[var(--border-light)] px-4 shrink-0${
+            tabsAccessory != null ? " flex items-center justify-between gap-3" : ""
+          }`}
+        >
+          <Tabs
+            tabs={tabs}
+            activeTab={activeTab}
+            onChange={onTabChange}
+            variant="underline"
+            className={tabsAccessory != null ? "w-auto flex-[1_1_auto] min-w-0" : undefined}
+          />
+          {tabsAccessory != null && (
+            <span className="inline-flex flex-none items-center gap-2">{tabsAccessory}</span>
+          )}
         </div>
       )}
 
@@ -926,53 +891,70 @@ export function TableShell({
 
       {/* Table body — headers + rows; an integral empty/no-results screen renders
           centered below the (header-only) table when there are no rows. */}
-      <div className="flex flex-1 flex-col min-h-[320px]">
-        <div className="overflow-x-auto">{children}</div>
+      {/* Always mounted (only its text changes) — live regions inserted together
+          with their content are not reliably announced. */}
+      <span role="status" aria-live="polite" className="sr-only">
+        {isLoading ? loadingLabel : ""}
+      </span>
+      <div
+        className={`flex flex-1 flex-col${bodyMinHeight == null ? " min-h-[320px]" : ""}`}
+        style={bodyMinHeight == null ? undefined : { minHeight: bodyMinHeight }}
+        aria-busy={isLoading || undefined}
+      >
+        <TableLoadingContext.Provider value={tableLoadingContextValue}>
+          <div className="overflow-x-auto">{children}</div>
+        </TableLoadingContext.Provider>
         {emptyNode != null && (
           <div className="flex flex-1 items-center justify-center px-4 py-10">{emptyNode}</div>
         )}
       </div>
 
       {/* Footer */}
-      <div className="flex items-center justify-between gap-3 px-4 py-4 shrink-0">
-        <span className="text-[14px] text-[var(--text-primary)]">
-          {totalItems === 0 ? "No results" : `${rangeStart}–${rangeEnd} of ${totalItems}`}
-        </span>
+      {!isPagerHidden && (
+        <div className="flex items-center justify-between gap-3 px-4 py-4 shrink-0">
+          {isTotalUnknown ? (
+            <Skeleton className="mb-0" width={FOOTER_COUNT_SKELETON_WIDTH} height={FOOTER_COUNT_SKELETON_HEIGHT} />
+          ) : (
+            <span className="text-[14px] text-[var(--text-primary)]">
+              {totalItems === 0 ? "No results" : `${rangeStart}–${rangeEnd} of ${totalItems}`}
+            </span>
+          )}
 
-        {totalItems > 0 && (
-          <Pagination
-            total={totalItems}
-            page={safePage}
-            pageSize={pageSize}
-            onChange={onPageChange}
-            siblingCount={1}
-            size="sm"
-            className="mx-0 w-auto"
-          />
-        )}
+          {totalItems > 0 && (
+            <Pagination
+              total={totalItems}
+              page={safePage}
+              pageSize={pageSize}
+              onChange={onPageChange}
+              siblingCount={1}
+              size="sm"
+              className="mx-0 w-auto"
+            />
+          )}
 
-        <div className="flex items-center gap-2">
-          <span className="text-[14px] text-[var(--text-primary)]">Show per Page</span>
-          <Select
-            value={String(pageSize)}
-            onValueChange={(v) => {
-              onPageSizeChange(Number(v));
-              onPageChange(1);
-            }}
-          >
-            <SelectTrigger size="sm" className="w-[70px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {pageSizeOptions.map((s) => (
-                <SelectItem key={s} value={String(s)}>
-                  {s}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="flex items-center gap-2">
+            <span className="text-[14px] text-[var(--text-primary)]">Show per Page</span>
+            <Select
+              value={String(pageSize)}
+              onValueChange={(v) => {
+                onPageSizeChange(Number(v));
+                onPageChange(1);
+              }}
+            >
+              <SelectTrigger size="sm" className="w-[70px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {pageSizeOptions.map((s) => (
+                  <SelectItem key={s} value={String(s)}>
+                    {s}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

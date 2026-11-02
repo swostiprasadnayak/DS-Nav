@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Button, Checkbox, Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@navanta-ai/design-system'
-import { ArrowRight, Envelope, Check, X } from '@phosphor-icons/react'
+import { ArrowRight, Envelope, Check, Eye, X } from '@phosphor-icons/react'
 import { DynamicCodeBlock } from '@/app/components/dynamic-code-block'
 import type { ComponentMeta } from '@/lib/component-registry'
 
@@ -10,6 +10,14 @@ import type { ComponentMeta } from '@/lib/component-registry'
 type Variant      = 'primary' | 'secondary' | 'ghost' | 'outline' | 'destructive' | 'link' | 'christy'
 type IconOption   = 'none' | 'prefix-icon' | 'suffix-icon' | 'icon-only'
 type SizeOption   = 'default' | 'sm' | 'lg'
+
+const ICON_SMALL_BUTTON_CODE = `import { Button } from '@navanta-ai/design-system'
+import { X } from '@phosphor-icons/react'
+
+// 28px square, beside sm buttons (row actions, toolbars). Always name it.
+<Button size="icon-sm" variant="outline" aria-label="Reject">
+  <X size={14} weight="bold" />
+</Button>`
 
 interface ButtonDemoProps {
   meta: ComponentMeta
@@ -190,6 +198,24 @@ export function ButtonDemo({ meta: _ }: ButtonDemoProps) {
         <div className="relative border-t border-[#e4e4e7] dark:border-border">
           <DynamicCodeBlock code={code} />
         </div>
+      </div>
+
+      {/* ── Icon-only, small ───────────────────────────── */}
+      <div className="space-y-3">
+        <h3 className="text-sm font-semibold tracking-tight">Icon-only · icon (32px) and icon-sm (28px)</h3>
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border p-5">
+          <Button size="sm" variant="outline">Approve</Button>
+          <Button size="icon-sm" variant="outline" aria-label="Reject">
+            <X size={14} weight="bold" />
+          </Button>
+          <Button size="icon-sm" variant="outline" aria-label="Review">
+            <Eye size={14} weight="bold" />
+          </Button>
+          <Button size="icon" variant="ghost" aria-label="Review">
+            <Eye size={16} weight="bold" />
+          </Button>
+        </div>
+        <DynamicCodeBlock code={ICON_SMALL_BUTTON_CODE} />
       </div>
 
       {/* ── Do's and Don'ts ───────────────────────────── */}

@@ -7,9 +7,18 @@ export const DATA_TABLE_DEFAULTS = {
   headerHeight: 50,
   /** Width of the auto-added selection checkbox slot (px). */
   selectionSlotWidth: 44,
-  /** Default skeleton row count when isLoading. */
+  /**
+   * Fallback skeleton row count when isLoading — used only when neither the
+   * on-screen row count nor an enclosing TableShell's pageSize is known.
+   */
   loadingRowCount: 8,
   /** Compact variant — used by small static modal tables. */
   compactRowHeight: 36,
   compactHeaderHeight: 36,
 } as const;
+
+/** The `id` of the slot column `selection` adds — name it in a column group's `columnKeys` to band it. */
+export const DATA_TABLE_SELECTION_SLOT_ID = "__select";
+
+/** The `id` of the slot column `pinnedActions` adds after the trailing slots. */
+export const DATA_TABLE_PINNED_ACTIONS_SLOT_ID = "__pinned_actions";

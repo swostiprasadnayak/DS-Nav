@@ -1,0 +1,77 @@
+"use client"
+import * as React from 'react'
+import { cn } from '../utils/cn'
+
+/** Gap between two dots (px). */
+const STEP_DOTS_GAP = 3
+/** Outline width of a step still ahead (px). */
+const AHEAD_DOT_OUTLINE_WIDTH = 1.5
+
+export interface StepDotsProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'children'> {
+  /** How many steps the run has — one dot each. */
+  count: number
+  /**
+   * Index of the step reached. Every step up to and including it is a filled dot;
+   * every step after it is an outline. `-1` when none is reached yet.
+   */
+  reached: number
+  /** Dot diameter (px). Default 8. */
+  size?: number
+  /**
+   * Accessible description of the progress, e.g. "Shipped, step 3 of 5". With a
+   * label the dots read as one image; without one they are decorative
+   * (`aria-hidden`) and the caller's caption carries the meaning.
+   */
+  label?: string
+}
+
+/**
+ * How far along a run of steps is, as a row of dots: every step reached (the
+ * current one included) is a filled success dot, every step still ahead an
+ * outline. Colour is never the only signal — the filled/outlined shape carries it.
+ *
+ * Theme hooks: `--step-dots-reached-color` (default `#008234`, the success-700
+ * icon green) and `--step-dots-ahead-color` (default `--text-secondary`).
+ */
+const StepDots = React.forwardRef<HTMLSpanElement, StepDotsProps>(
+  ({ count, reached, size = 8, label, className, style, ...props }, ref) => {
+    const dotCount = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0
+    const accessibility = label
+      ? ({ role: 'img', 'aria-label': label } as const)
+      : ({ 'aria-hidden': true } as const)
+    return (
+      <span
+        ref={ref}
+        className={cn('flex items-center', className)}
+        style={{ gap: STEP_DOTS_GAP, ...style }}
+        {...accessibility}
+        {...props}
+      >
+        {Array.from({ length: dotCount }, (_, stepIndex) => (
+          <span
+            key={stepIndex}
+            className="shrink-0 rounded-full"
+            style={
+              stepIndex <= reached
+                ? {
+                    width: size,
+                    height: size,
+                    background: 'var(--step-dots-reached-color, #008234)',
+                  }
+                : {
+                    width: size,
+                    height: size,
+                    boxSizing: 'border-box',
+                    border: `${AHEAD_DOT_OUTLINE_WIDTH}px solid var(--step-dots-ahead-color, var(--text-secondary))`,
+                    background: 'transparent',
+                  }
+            }
+          />
+        ))}
+      </span>
+    )
+  },
+)
+StepDots.displayName = 'StepDots'
+
+export { StepDots }

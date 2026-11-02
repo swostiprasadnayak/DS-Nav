@@ -31,11 +31,66 @@ import {
   Check,
   CaretRight,
   CaretLeft,
+  ArrowLeft,
+  Calculator,
 } from '@phosphor-icons/react'
 import { ComponentPreview } from '@/app/components/component-preview'
 import type { ComponentMeta } from '@/lib/component-registry'
+import { DialogWindowExamples } from './dialog-window-demo'
 
 const ACTION_BUTTON_CLASS = 'min-w-[96px]'
+
+const STORE_LINES = ['Store 12 · Austin', 'Store 18 · Dallas', 'Store 31 · Denver', 'Store 40 · Boise']
+
+const COMPACT_DIALOG_CODE = `import { Button, Dialog } from '@navanta-ai/design-system'
+import { ArrowLeft, Calculator, CaretLeft, CaretRight } from '@phosphor-icons/react'
+
+<Dialog
+  open={open}
+  onClose={close}
+  title="SKU-1042 · Store 12"
+  subtitle="Store 12 · Austin"
+  icon={<Calculator weight="duotone" />}
+  maxWidth={758}
+  height={520}
+  backdrop="light"
+  withinPortal
+  zIndex={100}
+  headerVariant="compact"
+  closeButtonPlacement="header"
+  headerLeading={
+    <Button variant="outline" size="icon" aria-label="Back to Store orders" title="Back to Store orders" onClick={goBack}>
+      <ArrowLeft size={16} weight="bold" />
+    </Button>
+  }
+  headerActions={
+    <>
+      <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Previous" disabled={!hasPrevious} onClick={showPrevious}>
+        <CaretLeft size={16} weight="bold" />
+      </Button>
+      <span className="select-none px-0.5 text-[12px] leading-[18px] text-muted-foreground">2 of 4</span>
+      <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Next" disabled={!hasNext} onClick={showNext}>
+        <CaretRight size={16} weight="bold" />
+      </Button>
+      <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
+    </>
+  }
+  bodyPadding={false}
+  footerVariant="compact"
+  footerAlign="between"
+  footer={
+    <>
+      <span className="text-[13px] text-muted-foreground">Nothing is sent until you confirm.</span>
+      <div className="flex gap-2">
+        <Button variant="outline" onClick={close}>Cancel</Button>
+        <Button onClick={confirm}>Confirm</Button>
+      </div>
+    </>
+  }
+>
+  {/* Edge-to-edge body: the content owns its padding. */}
+  <div className="px-6 py-5">…</div>
+</Dialog>`
 
 const LARGE_SLIDES = [
   {
@@ -64,6 +119,9 @@ export function DialogDemo({ meta }: { meta: ComponentMeta }) {
   const [openLargeSlider, setOpenLargeSlider] = React.useState(false)
   const [activeSlide, setActiveSlide] = React.useState(0)
   const [claimFiles, setClaimFiles] = React.useState<DropzoneFile[]>([])
+  const [isCompactDialogOpen, setIsCompactDialogOpen] = React.useState(false)
+  const [isStackedDialogOpen, setIsStackedDialogOpen] = React.useState(false)
+  const [storeLineIndex, setStoreLineIndex] = React.useState(0)
 
   const goToPrevSlide = React.useCallback(() => {
     setActiveSlide((prev) => (prev - 1 + LARGE_SLIDES.length) % LARGE_SLIDES.length)
@@ -656,6 +714,129 @@ export function Example() {
           )
         }}
       />
+
+      <div className="space-y-4">
+        <h3 className="font-semibold text-lg border-b border-border pb-2">
+          Compact chrome · header slots · custom width and height · stacked dialogs
+        </h3>
+        <ComponentPreview
+          meta={meta}
+          hideKnobs
+          defaultChildren=""
+          codeTemplate={() => COMPACT_DIALOG_CODE}
+          renderPreview={() => (
+            <>
+              <Button onClick={() => setIsCompactDialogOpen(true)}>Open compact dialog</Button>
+              <Dialog
+                open={isCompactDialogOpen}
+                onClose={() => setIsCompactDialogOpen(false)}
+                title={`SKU-1042 · ${STORE_LINES[storeLineIndex].split(' · ')[0]}`}
+                subtitle={STORE_LINES[storeLineIndex]}
+                icon={<Calculator weight="duotone" />}
+                maxWidth={758}
+                height={520}
+                backdrop="light"
+                withinPortal
+                zIndex={100}
+                headerVariant="compact"
+                closeButtonPlacement="header"
+                headerLeading={
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    aria-label="Back to Store orders"
+                    title="Back to Store orders"
+                    onClick={() => setIsCompactDialogOpen(false)}
+                  >
+                    <ArrowLeft size={16} weight="bold" />
+                  </Button>
+                }
+                headerActions={
+                  <>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 w-7"
+                      aria-label="Previous"
+                      disabled={storeLineIndex === 0}
+                      onClick={() => setStoreLineIndex((index) => Math.max(0, index - 1))}
+                    >
+                      <CaretLeft size={16} weight="bold" />
+                    </Button>
+                    <span className="select-none px-0.5 text-[12px] leading-[18px] text-muted-foreground">
+                      {storeLineIndex + 1} of {STORE_LINES.length}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 w-7"
+                      aria-label="Next"
+                      disabled={storeLineIndex === STORE_LINES.length - 1}
+                      onClick={() => setStoreLineIndex((index) => Math.min(STORE_LINES.length - 1, index + 1))}
+                    >
+                      <CaretRight size={16} weight="bold" />
+                    </Button>
+                    <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
+                  </>
+                }
+                bodyPadding={false}
+                footerVariant="compact"
+                footerAlign="between"
+                footer={
+                  <>
+                    <span className="text-[13px] text-muted-foreground">Nothing is sent until you confirm.</span>
+                    <div className="flex gap-2">
+                      <Button variant="outline" onClick={() => setIsStackedDialogOpen(true)}>
+                        Discard…
+                      </Button>
+                      <Button onClick={() => setIsCompactDialogOpen(false)}>Confirm</Button>
+                    </div>
+                  </>
+                }
+              >
+                <div className="flex flex-col gap-3 px-6 py-5 text-sm text-muted-foreground">
+                  <p>
+                    The body has no padding (<code>bodyPadding=&#123;false&#125;</code>), so content owns its inset — a
+                    table here would run edge to edge. The panel is pinned to 520px tall and scrolls inside.
+                  </p>
+                  <p>
+                    Open <strong>Discard…</strong>, then press Escape: only the dialog on top closes, and this one stays.
+                  </p>
+                </div>
+              </Dialog>
+              <Dialog
+                open={isStackedDialogOpen}
+                onClose={() => setIsStackedDialogOpen(false)}
+                size="sm"
+                withinPortal
+                zIndex={110}
+                title="Discard this line?"
+                subtitle="The planner's quantity is kept."
+                footer={
+                  <>
+                    <Button variant="outline" onClick={() => setIsStackedDialogOpen(false)}>
+                      Keep
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      onClick={() => {
+                        setIsStackedDialogOpen(false)
+                        setIsCompactDialogOpen(false)
+                      }}
+                    >
+                      Discard
+                    </Button>
+                  </>
+                }
+              >
+                <p className="text-sm text-muted-foreground">Escape closes this dialog only.</p>
+              </Dialog>
+            </>
+          )}
+        />
+      </div>
+
+      <DialogWindowExamples meta={meta} />
     </div>
   )
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import { Pill } from '@navanta-ai/design-system'
-import { Info, WarningCircle, Warning, Tag, Truck, ArrowRight } from '@phosphor-icons/react'
+import { Info, WarningCircle, Warning, Tag, Truck, ArrowRight, CheckCircle } from '@phosphor-icons/react'
 import { ComponentPreview } from '@/app/components/component-preview'
 import type { ComponentMeta } from '@/lib/component-registry'
 
@@ -128,6 +128,39 @@ export function PillDemo({ meta }: PillDemoProps) {
               {v.label}
             </Pill>
           ))}
+        </div>
+      </Group>
+
+      {/* Fill: soft (default) next to light, on white and on a grey row */}
+      <Group title="Fill · soft (default) and light">
+        <div className="grid w-fit grid-cols-[auto_auto] items-center gap-x-6 gap-y-3">
+          {(['soft', 'light'] as const).map((fill) => (
+            <div key={fill} className="contents">
+              <span className="text-xs text-muted-foreground">fill=&quot;{fill}&quot;</span>
+              <div className="flex flex-wrap items-center gap-2 rounded-md bg-[var(--surface-grey)] p-2">
+                {variants.map((v) => (
+                  <Pill key={v.key} variant={v.key} fill={fill}>
+                    {v.label}
+                  </Pill>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </Group>
+
+      {/* Success + the fully rounded shape */}
+      <Group title="Success · shape rounded (default) and full">
+        <div className="flex flex-wrap items-center gap-2">
+          <Pill variant="success" icon={<CheckCircle weight="duotone" />}>
+            Approved
+          </Pill>
+          <Pill variant="success" shape="full" icon={<CheckCircle size={13} weight="fill" aria-hidden="true" />}>
+            Approved
+          </Pill>
+          <Pill variant="neutral" shape="full">
+            Draft
+          </Pill>
         </div>
       </Group>
     </div>

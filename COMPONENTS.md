@@ -61,11 +61,11 @@ your app in its dark context and the DS tokens flip automatically).
 
 ## Components by category
 
-**Forms** — [Button](#button) · [Input](#input) · [Textarea](#textarea) · [Checkbox](#checkbox) · [Radio](#radio) · [Switch](#switch) · [Segmented Control](#segmented-control) · [Select](#select) · [Slider](#slider) · [Date Picker](#datepicker) · [Dropzone](#dropzone)
+**Forms** — [Button](#button) · [Input](#input) · [Textarea](#textarea) · [Checkbox](#checkbox) · [Radio](#radio) · [Switch](#switch) · [Segmented Control](#segmented-control) · [Select](#select) · [Slider](#slider) · [Date Picker](#datepicker) · [Dropzone](#dropzone) · [Number Stepper](#number-stepper)
 
-**Data Display** — [Pill](#pill) · [Chip](#chip) · [Card](#card) · [Accordion](#accordion) · [Tabs](#tabs) · [Data Table](#data-table) · [Bar Chart](#bar-chart) · [Line Chart](#line-chart) · [Stacked Bar Chart](#stacked-bar-chart) · [Avatar](#avatar) · [Pagination](#pagination) · [KPI](#kpi) · [Table Shell](#table-shell) · [Panel Info Grid](#panel-info-grid) · [Panel Timeline](#panel-timeline)
+**Data Display** — [Pill](#pill) · [Chip](#chip) · [Card](#card) · [Accordion](#accordion) · [Tabs](#tabs) · [Data Table](#data-table) · [Bar Chart](#bar-chart) · [Line Chart](#line-chart) · [Stacked Bar Chart](#stacked-bar-chart) · [Avatar](#avatar) · [Pagination](#pagination) · [KPI](#kpi) · [Table Shell](#table-shell) · [Panel Info Grid](#panel-info-grid) · [Panel Timeline](#panel-timeline) · [Status Stepper](#status-stepper) · [Selectable List](#selectable-list)
 
-**Feedback** — [Dialog](#dialog) · [Toast](#toast) · [Tooltip](#tooltip) · [Skeleton](#skeleton) · [Progress](#progress) · [Empty State](#empty-state) · [Christy Suggestions](#christy-suggestions) · [Panel Alert](#panel-alert)
+**Feedback** — [Dialog](#dialog) · [Popover](#popover) · [Toast](#toast) · [Tooltip](#tooltip) · [Skeleton](#skeleton) · [Progress](#progress) · [Empty State](#empty-state) · [Christy Suggestions](#christy-suggestions) · [Panel Alert](#panel-alert) · [Step Dots](#step-dots)
 
 **Layout** — [Breadcrumbs](#breadcrumbs) · [Page Heading](#page-heading) · [Side Navigation](#side-nav) · [Detail Panel](#detail-panel)
 
@@ -342,6 +342,7 @@ A drag-and-drop zone for uploading files.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `variant` | `'box' \| 'button'` | `'box'` | `'button'` renders an outline small upload Button (icon + label) over the same hidden file input; files can still be dropped on it. |
 | `onFilesAdded` | `(files: File[]) => void` | — | Callback fired when files are selected or dropped. |
 | `files` | `DropzoneFile[]` | — | List of currently selected files. |
 | `onFileRemove` | `(id: string) => void` | — | Callback fired when a file is removed. |
@@ -349,7 +350,7 @@ A drag-and-drop zone for uploading files.
 | `accept` | `string` | — | Comma-separated list of accepted file types (e.g., "image/*, .pdf"). |
 | `maxSize` | `number` | — | Maximum file size in bytes. |
 | `disabled` | `boolean` | `false` | Whether the dropzone is disabled. |
-| `label` | `string` | `'Click or drag files to upload'` | Primary textual instruction. |
+| `label` | `string` | `'Click or drag files to upload'` (box) / `'Upload'` (button) | Primary textual instruction. |
 | `description` | `string` | — | Secondary instructional text. |
 
 **Interactive knobs** (playground-configurable): `multiple`, `disabled`
@@ -443,6 +444,12 @@ A container component with header, content, and footer slots for grouping relate
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `hoverable` | `boolean` | `false` | Adds a shadow lift effect on hover. |
+| `padding` | `'default' \| 'compact' \| 'none'` | `'default'` | Spacing scale shared with CardHeader/CardContent/CardFooter: 24px (default), 16px outer + 12px between sections (compact), or none. |
+| `shadow` | `'default' \| 'none'` | `'default'` | `'none'` drops the resting shadow for a flat, border-only card. |
+| `borderTone` | `'default' \| 'strong'` | `'default'` | `'strong'` uses the darker form-control border (`--input`, zinc-300) instead of `--border`. |
+| `CardContent flush` | `boolean` | `false` | Edge-to-edge content (tables): no horizontal padding; as the first/last section it also meets the card edge. Add `overflow-hidden` to the Card to clip to the radius. |
+| `CardTitle size` | `'default' \| 'sm' \| 'xs'` | `'default'` | `'sm'` = 15px, `'xs'` = 14px (line-height 1.5); default inherits the surrounding size. |
+| `CardDescription size` | `'default' \| 'sm' \| 'xs'` | `'default'` | `'sm'` = 12.5px, `'xs'` = 12px / 18px (default 14px). |
 | `className` | `string` | — | Additional CSS classes for custom styling. |
 | `children` | `ReactNode` | — | Content rendered inside the card. Use CardHeader, CardContent, CardFooter sub-components. |
 
@@ -533,12 +540,31 @@ export default function Example() {
 | `Column.stopRowClick` | `boolean (per column)` | — | Set on a data column so clicks in that cell (a Select/dropdown, inline input) don’t bubble to onRowClick. |
 | `GroupConfig.emptyState` | `ReactNode (per group)` | — | Rendered as a full-width row under a group’s band when that group has zero rows after filtering — per-group empty messaging. |
 | `ColumnFilterMenu` | `component` | — | Column-header filter + sort popover (funnel icon → Sort A→Z/Z→A + a checkbox filter list), portaled with viewport flip/clamp and the shared DS Popover chrome (border + --shadow-menu). Lists longer than 7 values auto-gain a search field (list scrolls internally). Render it from a column’s headerCell. Fully controlled — bind its selected/onToggle/onClear to the same state as a TableShell toggle-group facet and the applied filter reflects in the filter band above the table. |
-| `isLoading / loadingRowCount / emptyState` | `boolean, number, ReactNode` | — | Skeleton rows while loading; emptyState renders when there are no rows. |
+| `isLoading` | `boolean` | — | Initial-load state: skeleton rows (and skeleton cards on the mobile path) replace the data, emptyState/mobileEmpty are suppressed, the table is aria-busy and announces loadingLabel. Inside a TableShell it defaults to the shell’s isLoading (pass it here only to override). |
+| `loadingRowCount` | `number` | — | Skeleton row count. Defaults to the rows on screen right before loading (no height jump), else the enclosing TableShell’s pageSize, else DATA_TABLE_DEFAULTS.loadingRowCount (8). |
+| `loadingRow / loadingLabel` | `ReactNode, string` | `—, 'Loading…'` | loadingRow replaces the built-in skeleton row (rendered loadingRowCount times); loadingLabel is the screen-reader announcement. |
+| `emptyState` | `ReactNode` | — | Renders when there are no rows and the table is neither loading nor fetching. |
 | `onRowClick / isRowClickable / rowClassName / rowStyle / rowHoverColor` | `fns` | — | Per-row interactivity and styling hooks. |
 | `rowHeight / headerHeight` | `number \| "auto", number` | — | Fixed row height (px) or "auto" for multi-line content. |
+| `showHeader` | `boolean` | `true` | Set false to render no column-header row (key/value or breakdown tables). Pair with `ariaLabel`. |
+| `ariaLabel` | `string` | — | Accessible name for the `<table>`. |
+| `TwoLineCell` | `component` | — | Reusable value-over-caption cell: `title`, `subtitle`, `titleWeight` (`'regular' \| 'medium' \| 'semibold'`, default `'regular'`), `titleColor` (CSS colour, default `var(--text-primary)`), `align` (`'left' \| 'right'`, default `'left'`), `lineGap` (px, default 0), `lineHeight` (`'default'` 22/18 \| `'inherit'`), `truncate` (default false), `tabularNumbers` (default false). |
+| `Table (compound) rowHeight / variant / Cell isRowHeader` | `number \| 'auto', 'default' \| 'borderless', boolean` | `56, 'default', false` | Deprecated compound Table: body row height; `'borderless'` drops row dividers and the white row fill; `isRowHeader` renders a `<th scope="row">`. |
 | `renderMobileCard / mobileEmpty` | `(row, ctx) => ReactNode` | — | Responsive card layout below the table breakpoint. |
 | `footer` | `ReactNode \| cells[]` | — | Footer row content (totals, etc.). |
 | `appearance` | `headerVariant, headerBg, cellPaddingX, rowHoverBg, …` | — | Visual knobs to match house styles. headerVariant: 'default' \| 'filled' \| 'capsule'. |
+| `columnGroups` | `DataTableColumnGroup[]` | — | Header bands over runs of adjacent columns: a band row above the headings (`<th colSpan scope="colgroup">`), 28px band + 1px line in the group's tone, icon + label at the band's start, and a divider down band, heading and body cells where a band starts after the first data column. Each: `key`, `label?`, `icon?` (Phosphor; drawn in the tone's gradient), `tone?` (`'neutral' \| 'blue' \| 'green' \| 'iris'`, default blue and green in turn), `columnKeys` (column keys and/or slot ids — `DATA_TABLE_SELECTION_SLOT_ID` for the checkboxes). Headings in no group span both header rows. With groups, `headerHeight` is the whole header's height. Independent of `groups`. |
+| `edgePaddingX` | `number` | — | Inset (px) of the table's outer edges: the first cell's left and the last cell's right padding in every row (headings, slots, bands, nested rows, footer). |
+| `stickyHeader` | `boolean` | `false` | Headings stay at the top of the table's scroll box, on the base surface, their bottom line (`--input`) drawn on the cells. Under `columnGroups` the headings stick below the band row. |
+| `maxBodyHeight / minBodyHeight` | `number \| string` | — | Bound the table's scroll box (px or any CSS length); with `maxBodyHeight` it scrolls both ways. |
+| `stickyLeadingColumnCount` | `number` | `0` | Pin the first N cells of every row (leading slots, then data columns) at the left edge on the base surface (the row's hover fill on hover). Each pinned cell but the last needs a px `width`, which it is then held to. |
+| `scrollEdgeShadow` | `boolean` | `false` | With pinned columns, a soft 12px shadow off the last one once the table has scrolled from its start. |
+| `pinnedActions` | `{ width, headerLabel?, buttonMaxWidth? }` | — | `rowActions` get their own trailing column (`DATA_TABLE_PINNED_ACTIONS_SLOT_ID`) pinned to the visible right edge: mid-scroll the cluster shows on hover over the last columns; scrolled to the end (or not scrolling) every row shows it, left-aligned under the `headerLabel` (`'Action'`) heading. `buttonMaxWidth` ends a longer button label in an ellipsis. Measured by the table itself. |
+| `alwaysShowRowActions` | `boolean \| (row) => boolean` | `false` | Now also takes a per-row predicate (e.g. a total row whose one action stays up). |
+| `isSummaryRow` | `(row) => boolean` | — | Rows drawn as a summary: `--surface-grey` on every cell and a `--border` rule under the row. |
+| `rowHoverTransition` | `'default' \| 'none'` | `'default'` | `'none'` drops the row's 150ms hover fade and the actions' 120ms fade, so pinned cells and the row fill together. |
+| `Column.subLabel / headerTooltip / headerIcon` | `string, { title, explanation }, ReactNode` | — | A richer heading: an 11.5px secondary line under the label (a sorting column then draws the 12px arrow pair, `#a1a1aa` idle — override with `--data-table-sort-idle-color`), a hover tooltip naming the figure, an icon before the label (e.g. `AiStar`). A leading caret sits 8px before the label. Ignored when `headerCell` is set. |
+| `GroupConfig.bandAppearance / isCollapsible / isOpen / onToggle / isHeaderHidden` | `'custom' \| 'section', boolean, boolean, () => void, boolean` | `'custom', false, true, —, false` | `'section'`: a 32px `--surface-grey` band with a `--border` line, `header` as its 12px/500 secondary label held at the left edge while the columns scroll. `isCollapsible` makes the label a button with a caret and `aria-expanded`; a closed group renders no rows. `isHeaderHidden` renders no band. |
 
 **Interactive knobs** (playground-configurable): `headerVariant`, `selectable`, `loading`
 
@@ -746,9 +772,14 @@ export default function Example() {
 | `KpiBreakdownCard` | `Component` | — | Vertical stack of title + value + a single-line breakdown/detail line (subtitle) in primary text. Token-defined padding/min-height/gap; `info` (boolean \| string) shows the standard, non-replaceable Info icon (string = tooltip). No trend or progress. |
 | `KpiComparisonCard` | `Component` | — | Shows current value with a previous-period comparison row. |
 | `KpiTrendBadge` | `Component` | — | Compact trend badge for up/down/neutral states. |
-| `KpiGrid` | `Component` | — | Responsive KPI layout grid with 1-4 column options. |
+| `KpiGrid` | `Component` | — | Responsive KPI layout grid. `columns` (number, default 4): 1–4 collapse at breakpoints, any other count is a fixed `repeat(N, minmax(0, 1fr))`. `responsive` (default true): false keeps the column count at every width. `gap` (`'default'` 12px \| `'compact'` 8px). |
+| `density` | `'default' \| 'compact'` (KpiStatCard, KpiBreakdownCard) | `'default'` | compact = the small fact card: 8px padding/radius, no min-height, 1px border (`borderColor`), no shadow, 12/18 label, 14/22/500 value. |
+| `valueNext` | `string` (KpiStatCard, KpiBreakdownCard) | — | Renders value → valueNext: current value muted, next in `--text-accent`, arrow between. |
+| `onValueClick` | `() => void` (KpiStatCard, KpiBreakdownCard) | — | Renders the value as a link-styled button (`--text-link`). |
+| `borderColor` | `string` (compact density) | `var(--border)` | Border colour of the compact card (any CSS colour). |
+| `isLoading` | `boolean (all KPI cards)` | `false` | Initial-load state: keeps the card chrome, title, info/icon and static labels and skeletonises the figures (value, trend badge, detail line, previous value, progress fill) at their real sizes. The card is aria-busy and reads "Loading…" in place of the value. |
 
-**Interactive knobs** (playground-configurable): `variant`, `cardWidth`, `trend`, `label`, `number`, `percentage`, `progressColor`, `showInfo`
+**Interactive knobs** (playground-configurable): `variant`, `cardWidth`, `trend`, `label`, `number`, `percentage`, `progressColor`, `showInfo`, `loading`
 
 ### Table Shell
 
@@ -812,7 +843,17 @@ export default function Example() {
 | `header` | `ReactNode` | — | Extra header slot above the body (filter chips, banners). |
 | `emptyState / noResultsState` | `ReactNode` | — | INTEGRAL empty handling. When totalItems === 0, TableShell paints the screen centered with column headers still visible — emptyState for no data, noResultsState when isFiltered. Pass an <EmptyState>; render just the header (no rows) in children. |
 | `isFiltered` | `boolean` | — | Whether search/filters are active — selects noResultsState over emptyState. |
+| `isLoading` | `boolean` | `false` | The query is in flight. emptyState/noResultsState are never shown, the body is aria-busy and announces loadingLabel, the toolbar stays usable; with an unknown total (totalItems === 0) the footer count is a skeleton and pagination is hidden instead of "No results". A DataTable in children inherits it (skeleton rows sized to the rows on screen, else pageSize) — pass isLoading once, on the shell. |
+| `loadingLabel` | `string` | `'Loading…'` | Screen-reader announcement while isLoading. |
 | `children` | `ReactNode` | — | The table — a <Table> with header + rows. When totalItems === 0, render just the header; TableShell shows emptyState/noResultsState. (Table.Empty still works for fully custom bodies.) |
+| `isHeadingHidden` | `boolean` | `false` | Render no heading row (title + Customize) — for a table the window or tab above already names. |
+| `headingActions` | `ReactNode` | — | Controls in the heading row, at its end just before Customize (4px clear of it), e.g. a Filters button. |
+| `tabsAccessory` | `ReactNode` | — | Content at the right end of the tabs row (gap 8px between items, 12px from the tabs), e.g. a status pill and an action. |
+| `toolbarPaddingTop` | `number` | `16` | Top padding (px) of the search/filters toolbar. |
+| `isPagerHidden` | `boolean` | `false` | Render no footer (count, pagination, page size). |
+| `bodyMinHeight` | `number` | `320` | The body's minimum height (px); `0` lets a short table hug its rows. |
+| `customizeListOptions` | `ColumnCustomizeListOptions` | — | Passed to the built-in Customize list: `headingLabel`, `headingCase`, `fixedLabel`, `suggestions`, `suggestionsHeading`, `suggestionsHeadingColor`, `suggestionAddLabel`, `children`. |
+| `ColumnCustomizeList` | `component` | — | The Customize list, exported for a Customize that lives elsewhere: `columns`, `visibleKeys` + `onVisibleKeysChange` (or legacy `onChange`), `headingLabel` (`'Customize columns'`), `headingCase` (`'upper'` 11px semibold capitals \| `'sentence'` 12px medium), `fixedLabel` (`'Fixed'`), `suggestions` (`{ key, reason }[]`: hidden columns offered apart with an add button), `suggestionsHeading` (`'Suggested'`), `suggestionsHeadingColor` (`var(--text-accent)`), `suggestionAddLabel` (`'Add'`), `children`. The first column is fixed. |
 
 ### Panel Info Grid
 
@@ -894,10 +935,59 @@ A modal window that overlays either the primary window or another dialog window.
 | `onClose` | `function` | — | Callback fired when the dialog should close. |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'full'` | `'md'` | Maximum width of the dialog. |
 | `closeOnOverlay` | `boolean` | `true` | Closes dialog when clicking overlay. |
-| `closeOnEscape` | `boolean` | `true` | Closes dialog when pressing Escape. |
+| `closeOnEscape` | `boolean` | `true` | Closes dialog when pressing Escape. With dialogs stacked, only the topmost closes. |
 | `showCloseButton` | `boolean` | `true` | Shows an optional close button in the top-right corner. |
+| `maxWidth` | `number` | size preset | Any maximum width in px, overriding the size preset width (the preset still drives header/footer layout). |
+| `height` | `number` | content height | Pins the panel to min(height, 100vh − 48px); the body scrolls. |
+| `backdrop` | `'default' \| 'light'` | `'default'` | `'light'` = rgba(15,16,35,0.55) with no blur (default black/80 + 1px blur). |
+| `withinPortal` | `boolean` | `false` | Render the overlay into `document.body`. |
+| `zIndex` | `number` | `z-50` | Overlay stacking order. |
+| `headerVariant` | `'default' \| 'compact'` | `'default'` | `'compact'` = 12/24px × 12/16px padding, transparent background, 18px icon in `--text-primary`, 15/18px title at line-height 1.44, a 14px subtitle in `--text-secondary` at line-height 1.5, no gap between the title block and the header actions. Applies to compound DialogHeader/Title/Description/Icon too. |
+| `headerLeading` | `ReactNode` | — | Convenience mode: content before the icon/title (e.g. a back button). |
+| `headerActions` | `ReactNode` | — | Convenience mode: controls at the end of the header row (e.g. prev/next navigation). |
+| `closeButtonPlacement` | `'corner' \| 'header'` | `'corner'` | `'header'` renders the close control as a ghost icon button at the end of the header row (convenience mode). |
+| `bodyPadding` | `boolean` | `true` | Set false for an unpadded, edge-to-edge body. |
+| `footerVariant` | `'default' \| 'compact'` | `'default'` | `'compact'` = auto height, 12/24px × 12/16px padding, `--surface-sunken` fill (default: fixed 60px bar). |
+| `footerAlign` | `'end' \| 'between'` | `'end'` | `'between'` spreads footer children to both ends (context left, buttons right). Ignored for size sm. |
+| `hasBorder` | `boolean` | `true` | Draw the panel's 1px border. |
+| `shadow` | `'lg' \| 'modal'` | `'lg'` | Panel elevation; `'modal'` reads `--shadow-modal`. |
+| `animation` | `'scale' \| 'fade-up'` | `'scale'` | `'fade-up'`: the backdrop shows at once, the panel rises 8px as it fades in over 220ms (none under reduced motion), and closing is immediate. |
+| `maxHeight` | `number \| string` | `90vh` | Tallest the panel grows before its body scrolls. |
+| `viewportMargin` | `{ x, y }` | — | Space (px) between the panel and the viewport's edges at every width; the overlay drops its own padding. |
+| `overlayInsetRight` | `string` | — | Stop the overlay short of the right edge (e.g. `var(--modal-inset-right, 0px)`) to leave a docked panel uncovered. |
+| `isHidden` | `boolean` | `false` | Stay mounted but out of sight (e.g. under a dialog opened over it); takes no keys and returns focus while hidden. |
+| `closeLabel` | `string` | `'Close dialog'` | Accessible name of the close button. |
+| `ariaLabel` | `string` | — | The panel's `aria-label`. |
+| `keepInitialFocus` | `boolean` | `false` | On open, leave focus where the content put it (`autoFocus`); otherwise focus the first enabled, visible control, links included. |
+| `headerContent` | `ReactNode` | — | Convenience mode: replaces the icon/title/subtitle block in the header row. |
 
 **Interactive knobs** (playground-configurable): `size`, `closeOnOverlay`
+
+### Popover
+
+<a id="popover"></a>
+**Import:** `import { Popover } from '@navanta-ai/design-system'`
+
+A non-modal panel anchored to a trigger (or pinned to a viewport corner) — focuses its first control, traps Tab, and closes on Escape or an outside click.
+
+**Props**
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `trigger` | `(props: PopoverTriggerProps) => ReactNode` | — | Renders the trigger; spread `triggerProps` onto your `<button>`. Optional when controlled and opened from elsewhere (`anchorRef`). |
+| `children` | `ReactNode \| ({ close }) => ReactNode` | — | Panel content; the function form receives `close`. |
+| `align` | `'start' \| 'end'` | `'end'` | Horizontal alignment of an anchored panel relative to the trigger. |
+| `label` | `string` | — | Accessible label for the panel (`role="dialog"`). |
+| `open / onOpenChange` | `boolean, (open: boolean) => void` | uncontrolled | Controlled open state and its change callback. |
+| `anchorRef` | `RefObject<HTMLElement>` | — | The element that opens a trigger-less popover: excluded from the outside-click close, and focus returns to it on Escape. |
+| `viewportPosition` | `{ top?, right?, bottom?, left? }` (px) | anchored below the trigger | Pins the panel with `position: fixed` at these viewport offsets (`align` is then ignored). |
+| `width` | `number` | content width | Panel width in px. |
+| `minWidth` | `number` | `240` | Panel minimum width in px. |
+| `radius` | `number` | `10` | Panel corner radius in px. |
+| `shadow` | `'menu' \| 'dropdown'` | `'menu'` | Panel elevation: `--shadow-menu` or the heavier `--shadow-dropdown`. |
+| `className / panelClassName` | `string` | — | Classes for the wrapper / the panel. |
+
+**Interactive knobs** (playground-configurable): `align`
 
 ### Toast
 
@@ -941,9 +1031,28 @@ A popup that displays information related to an element when the element receive
 ### Skeleton
 
 <a id="skeleton"></a>
-**Import:** `import { Skeleton } from '@navanta-ai/design-system'`
+**Import:** `import { Skeleton, SkeletonGroup } from '@navanta-ai/design-system'`
 
-Displays a placeholder preview of content before the data gets loaded to reduce load-time frustration.
+Displays a placeholder preview of content before the data gets loaded to reduce load-time frustration. Blocks are decorative (aria-hidden); wrap a loading region in SkeletonGroup to announce it. DataTable, TableShell and the KPI cards have their own isLoading built on this primitive.
+
+```tsx
+import { Card, CardContent, CardHeader, CardTitle, Skeleton, SkeletonGroup } from '@navanta-ai/design-system'
+
+// Keep the real chrome and skeleton only the content, laid out like the loaded state.
+<Card>
+  <CardHeader><CardTitle>Supplier</CardTitle></CardHeader>
+  <CardContent>
+    {isLoading ? (
+      <SkeletonGroup label="Loading supplier…" className="flex items-center gap-3">
+        <Skeleton variant="circular" />
+        <div className="flex-1"><Skeleton count={2} /></div>
+      </SkeletonGroup>
+    ) : (
+      <SupplierSummary supplier={supplier} />
+    )}
+  </CardContent>
+</Card>
+```
 
 **Props**
 
@@ -953,7 +1062,9 @@ Displays a placeholder preview of content before the data gets loaded to reduce 
 | `width` | `string \| number` | — | Overrides the default width. |
 | `height` | `string \| number` | — | Overrides the default height. |
 | `count` | `number` | `1` | Number of repeating skeleton lines to render. |
-| `animate` | `boolean` | `true` | Whether to show the pulse animation. |
+| `animate` | `boolean` | `true` | Whether to show the pulse animation. The pulse only runs under prefers-reduced-motion: no-preference (motion-safe), so reduced-motion users get a static block. |
+| `SkeletonGroup` | `component` | — | Accessible wrapper for a loading region. Renders role="status" + aria-live="polite" + aria-busy="true" with a visually hidden label; the Skeleton blocks inside stay aria-hidden. Mount it in place of the content, laid out like the loaded state, and unmount it when the data lands. |
+| `SkeletonGroup.label` | `string` | `'Loading…'` | What is loading, read by screen readers (e.g. "Loading orders…"). |
 
 **Interactive knobs** (playground-configurable): `variant`, `animate`
 
@@ -1236,3 +1347,494 @@ export default function Example() {
 **Interactive knobs** (playground-configurable): `width`
 
 ---
+
+---
+
+## Steppers, progress dots and the master/detail list
+
+Added for the client portal, which hand-built each of these. Category in brackets.
+
+### Step Dots
+
+<a id="step-dots"></a>
+**Import:** `import { StepDots } from '@navanta-ai/design-system'` (Feedback)
+
+How far along a run of steps is, as a row of dots: every step reached (the current one included) is a filled success dot, every step still ahead a 1.5px outline. 8px dots, 3px apart. Colour is never the only signal — filled vs outlined carries it.
+
+```tsx
+<span className="flex flex-col items-start" style={{ gap: 4 }}>
+  <StepDots count={5} reached={2} />
+  <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Shipped · lands 4 Nov</span>
+</span>
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `count` | `number` | — | How many steps — one dot each. |
+| `reached` | `number` | — | Index of the step reached; every step up to and including it is filled. `-1` for none. |
+| `size` | `number` | `8` | Dot diameter (px). |
+| `label` | `string` | — | With it the dots are one `role="img"` with this name; without it they are `aria-hidden` and the caller's caption carries the meaning. |
+
+Theme hooks: `--step-dots-reached-color` (default `#008234`), `--step-dots-ahead-color` (default `--text-secondary`).
+
+### Status Stepper
+
+<a id="status-stepper"></a>
+**Import:** `import { StatusStepper, type StatusStepperStep } from '@navanta-ai/design-system'` (Data Display)
+
+Where a tracked thing has got to, as a card: a heading (icon + title + "N Items"), then 44px nodes — filled green with a check when `completed`, a blue ring when `active` and a red ring on `error` (each with the step's `count` inside), a hairline ring when `pending` — joined by connectors drawn behind the circles: green where the left step is complete, blue where both ends are reached but the left is still running, dashed grey into anything pending. Labels are anchored (first hangs right, last hangs left, the rest centred) so any length stays in the card; every column reserves a second line when any step has a date.
+
+```tsx
+<StatusStepper
+  title="PO Status"
+  icon={Receipt}
+  totalItems={lines.length}
+  steps={[
+    { label: 'Raised', status: 'completed', date: '2 Sep' },
+    { label: 'Confirmed', status: 'active', count: 4, date: '3 Sep' },
+    { label: 'Delivered', status: 'pending' },
+  ]}
+>
+  <PanelAlert … /> {/* optional footer; supplies its own bottom edge */}
+</StatusStepper>
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `steps` | `StatusStepperStep[]` | — | `{ label, status: 'completed' \| 'active' \| 'error' \| 'pending', date?, count? }`, first to last. |
+| `totalItems` | `number` | — | Shown beside the title as "N Item" / "N Items". |
+| `title` | `string` | `'Order Status'` | Card heading. |
+| `icon` | Phosphor icon | — | Duotone icon before the title. |
+| `children` | `ReactNode` | — | Footer content under the steps. |
+| `className` | `string` | — | Extra class on the card. |
+
+Accessibility: the steps are an `<ol>` named by the title; each step reads its status ("Packed, in progress"), the active one has `aria-current="step"`, and the drawing is `aria-hidden`.
+
+### Number Stepper
+
+<a id="number-stepper"></a>
+**Import:** `import { NumberStepper } from '@navanta-ai/design-system'` (Forms)
+
+A minus · value · plus field, 28px high with an 8px radius: 28px buttons divided off by hairlines and a 56px centred tabular-number field. The text stays the person's own while they type; the buttons and ArrowUp / ArrowDown move it by `step`, held to `minimum`–`maximum` (a step under 1 formats to one decimal). An empty field means no value; a press on it starts from `startValue`. The buttons keep focus in the field, and the whole control shows one focus ring.
+
+```tsx
+const [weeks, setWeeks] = useState('4')
+<NumberStepper value={weeks} onChange={setWeeks} step={1} minimum={0} maximum={52} unitSuffix="wks" label="Target weeks of supply" />
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | — | The field text; empty means no value. |
+| `onChange` | `(value: string) => void` | — | Typed text, or a step formatted to the step's decimals. |
+| `step` | `number` | — | How far a press moves the value. |
+| `minimum` / `maximum` | `number` | — | Bounds; the minus / plus button disables at its bound. |
+| `label` | `string` | — | The field's accessible name; buttons read "Less · label" / "More · label". |
+| `unitSuffix` | `string` | — | Unit after the control. |
+| `startValue` | `number` | `minimum` | Where a press on an empty field starts. |
+| `isDisabled` | `boolean` | `false` | Disables the field and buttons. |
+| `className` | `string` | — | Extra class on the wrapper. |
+
+Theme hooks: `--number-stepper-focus-border` (`#18181b`), `--number-stepper-focus-ring` (`rgba(24,24,27,0.12)`), `--number-stepper-button-hover` (`rgba(24,24,27,0.06)`).
+
+### Selectable List
+
+<a id="selectable-list"></a>
+**Import:** `import { SelectableList, SelectableListItem } from '@navanta-ai/design-system'` (Data Display)
+
+A master/detail list pane: each row a button with a name over a muted line and trailing pills, the selected one filled and marked `aria-current="true"`. ArrowUp / ArrowDown (Home / End) move focus between rows, Enter / Space selects, every row stays in the Tab order. Rows scroll inside `maxHeight`; `footer` adds a muted count line under them.
+
+```tsx
+<nav aria-label="SKUs">
+  <SelectableList selectedId={selectedSkuId} onSelect={setSelectedSkuId} footer={`First ${skus.length} of ${total} — search to narrow`}>
+    {skus.map((sku) => (
+      <SelectableListItem key={sku.id} itemId={sku.id} primary={sku.code} secondary={sku.context} trailing={<Pill size="sm" variant="warning">Short</Pill>} />
+    ))}
+  </SelectableList>
+</nav>
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `selectedId` | `string \| null` | — | The selected item's `itemId`. |
+| `onSelect` | `(itemId: string) => void` | — | Click, Enter or Space on a row. |
+| `appearance` | `'divided' \| 'inset'` | `'divided'` | `divided`: full-width 10/14px rows on a hairline, soft blue selected fill. `inset`: 8px rounded rows in a 6px-padded body, quiet hover, the selected row filled on a 1px ring with a 180ms fade (none under reduced motion). |
+| `maxHeight` | `number \| string` | `640` | Scroll height; `'none'` lets it grow. |
+| `footer` | `ReactNode` | — | Muted line under the list. |
+| `shouldDeferSelection` | `boolean` | `false` | Shows the new selection at once and runs `onSelect` as a React transition. |
+| `SelectableListItem` | component | — | `itemId`, `primary`, `secondary?`, `leading?`, `trailing?`, `primaryColor?`, `isPrimaryEmphasized?` (600 weight); other button attributes pass through. |
+
+Theme hook: `--selectable-list-selected-background` (default `rgba(47,91,211,0.08)`).
+
+## Charts — `@navanta-ai/design-system/charts`
+
+A recharts-based chart family in its **own entry point**, so an app that never draws a chart never
+loads recharts. `recharts` (`^3.8.1`) is an **optional peer dependency** — install it in the app
+that imports this entry. The SVG `BarChart` / `LineChart` / `StackedBarChart` above are unchanged.
+
+```bash
+npm install recharts@^3.8.1
+```
+
+```ts
+import { ChartBar, ChartLine, ChartComposed, ChartColor } from '@navanta-ai/design-system/charts'
+```
+
+Defaults reproduce the portal's chart look: 11px ticks in `ChartColor.AxisText`, a
+`ChartColor.AxisLine` baseline, horizontal `ChartColor.Grid` lines, bars with 2px top corners and a
+40px maximum width, no entry animation, and the light tooltip card. Colours are `--chart-*` tokens
+(light and dark) exposed as `ChartColor`. Charts are keyboard-operable as in the portal today:
+the SVG is focusable (`role="application"`, `tabIndex=0`) and the arrow keys move the tooltip. It is
+named by a visually hidden `title` (`aria-labelledby`) and described by a visually hidden
+`description` (`aria-describedby`).
+
+### Shared props (`ChartFrameProps<Row>`)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `data` | `readonly Row[]` | — | One row per category, in axis order. |
+| `categoryKey` | `keyof Row` | — | The row field naming each category (x axis). |
+| `title` | `string` | — | Accessible name. |
+| `description` | `string` | — | Accessible description (visually hidden). |
+| `height` | `number \| string` | `220` | Pixels, or a CSS length such as `'100%'` to fill a sized parent. |
+| `margin` | `ChartMargin` | `{ top: 8, right: 8, bottom: 0, left: 0 }` | Space around the plot; merged over the default. |
+| `showGrid` | `boolean` | `true` | Horizontal grid lines. |
+| `categoryAxis` | `ChartCategoryAxis` | — | `interval`, `tickFormatter`, `renderTick` (e.g. `ChartTwoLineTick`), `height`, `tickMargin`, `tickFontSize` (11), `tickColor`, `showAxisLine` (true). |
+| `valueAxis` | `ChartValueAxis` | — | `domain`, `ticks`, `tickFormatter`, `width`, `allowDecimals`, `tickFontSize` (11), `tickColor`, `showAxisLine` (false). |
+| `tooltip` | `ChartTooltipOptions<Row> \| false` | light tooltip | `variant` (`Light` \| `Dark`), `cursor` (`Band` \| `Line` \| `DashedLine` \| `None`), `cursorColor`, `formatTitle(context)`, `formatEntry(entry)`, `isEntryShown(entry)`, `showSwatches`, `renderContent(context)`. |
+| `referenceLines` | `ChartReferenceLine[]` | — | `{ value }` (horizontal) or `{ category }` (vertical); `color` (`ChartColor.Reference`), `dashPattern` (`'4 4'`), `label { text, position, color, fontSize }`, `renderLabel(viewBox)`, `showValueInAxisGutter` (value printed colour-matched in the axis gutter, nudged clear of its neighbours). |
+| `referenceAreas` | `ChartReferenceArea[]` | — | `fromCategory`/`toCategory` and/or `fromValue`/`toValue`; `fill`, `fillOpacity`, `extendsDomain`, `renderLabel(viewBox)`. |
+| `isAnimated` | `boolean` | `false` | Animates the series in; honours `prefers-reduced-motion`. |
+| `className` | `string` | — | On the sized wrapper. |
+
+### ChartBar
+
+One series, grouped series, or stacked series (series sharing a `stackId`). Default cursor: `Band`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `series` | `ChartBarSeries<Row>[]` | — | `dataKey`, `name`, `fill` (colour or `{ pattern: ChartPattern.DiagonalHatch, color }`), `pointFill(row, index)` (per-bar fill), `stackId`, `radius` (2), `maxBarSize` (40; `null` = none), `barSize`, `valueLabel { format, color, fontWeight, fontSize }`. |
+| `barGap` | `number` | `4` | Space between bars of one category. |
+| `barCategoryGap` | `number \| string` | `'10%'` | Space between categories. |
+
+### ChartLine
+
+Default cursor: a thin `Line`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `series` | `ChartLineSeries<Row>[]` | — | `dataKey`, `name`, `color`, `curve` (`Linear` \| `Monotone`), `strokeWidth` (2), `dot` (`Filled` \| `Hollow` \| `None`), `dotRadius` (3), `activeDotRadius`, `connectNulls` (false). |
+
+### ChartComposed
+
+Bars and lines on one plot. Default cursor: `DashedLine`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `series` | `ChartComposedSeries<Row>[]` | — | `{ kind: ChartSeriesKind.Bar, …ChartBarSeries }` or `{ kind: ChartSeriesKind.Line, …ChartLineSeries }`; later series paint on top. |
+| `barGap` / `barCategoryGap` | as `ChartBar` | | |
+
+### Building blocks
+
+| Export | Use |
+| --- | --- |
+| `ChartLegend` | HTML key beside a chart: `items[{ key, label, fill, shape }]` (`Square` or `Line`; a pattern fill draws its texture), `swatchSize` (10), `itemGap` (14), `justify`. |
+| `ChartTooltipCard` | The tooltip shell (`variant`) to wrap custom `renderContent`. |
+| `ChartTwoLineTick` | A category over a short explanation (`primaryLabel`, `secondaryLabel`, colours); give the axis `height: 40`. |
+| `ChartReferencePill` | A rounded pill on a dashed stem above a vertical reference line (e.g. "Now · 31 Oct"); needs top margin. |
+| `ChartReferenceCaption` | A caption above a reference area (`align` `Start` \| `Middle`); needs top margin. |
+| `ChartColor`, `CHART_SERIES_PALETTE` | Token-backed colours; series without a colour take the palette in order (Blue, Sky, Iris, IrisLight, Orange, Amber). |
+
+---
+
+## Store planner kit — new components
+
+Added for the client portal's store planner screens, which hand-built each of these; every default reproduces the portal's rendering (pixel-compared in the portal page). Category in brackets.
+
+[Tone Icon](#tone-icon) · [Text Link Button](#text-link-button) · [Form Field](#form-field) · [Bulk Action Bar](#bulk-action-bar) · [Pick Select](#pick-select) · [Applied Filter Bar](#applied-filter-bar) · [Swap Button](#swap-button) · [Two Pane Layout](#two-pane-layout) · [Spec Card](#spec-card) · [KPI Figure Tile](#kpi-figure-tile) · [Settings Card](#settings-card) · [Menu Item](#menu-item)
+
+### Tone Icon
+
+<a id="tone-icon"></a>
+**Import:** `import { ToneIcon, ToneIconTile } from '@navanta-ai/design-system'` (Data Display)
+
+A Phosphor glyph in colour: its duotone body in a light-to-deep gloss of three hues at full strength, its outline in a deep shade of the last, a faint drop shadow, no tile. `ToneIconTile` centres one (16px) on a round 32px `--muted` tile. Decorative (`aria-hidden`).
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `icon` | Phosphor `Icon` | — | Drawn with its duotone weight. |
+| `tone` | `'iris' \| 'rose' \| 'blue' \| 'amber' \| 'green'` | — | iris pink→violet, rose amber→rose, blue mint→sky, amber lemon→orange, green lime→green. |
+| `size` | `number` | `18` | Glyph size. `ToneIconTile`: `size` (tile, 32) and `iconSize` (16). |
+
+### Text Link Button
+
+<a id="text-link-button"></a>
+**Import:** `import { TextLinkButton } from '@navanta-ai/design-system'` (Forms)
+
+A `<button>` that reads as a link: `--text-link` text, no box, underline on hover, one truncated line by default (`max-width: 100%`).
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` / `weight` | `number` | `14` / `500` | Font size and weight. |
+| `isTruncated` | `boolean` | `true` | Cut with "…"; pass `title` for the whole text. |
+| `focusIndicator` | `'underline' \| 'outline'` | `'underline'` | Keyboard focus underlines (no ring), or shows the browser's outline. |
+
+### Form Field
+
+<a id="form-field"></a>
+**Import:** `import { FormField } from '@navanta-ai/design-system'` (Forms)
+
+A control with its name: the label 12/18/400 in `--text-secondary`, over the control (4px) or before it (`orientation="horizontal"`, 8px, centred). `isRequired` adds a red `*` (`--form-field-required-color`, `#b91c1c`). Without `htmlFor` a vertical field is a wrapping `<label>` (or a `<div>` with `isLabelWrapper={false}`); with `htmlFor` the label is `<label htmlFor>`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `ReactNode` | — | The name. |
+| `children` | `ReactNode` | — | The control. |
+| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | |
+| `isRequired` | `boolean` | `false` | Red `*` after the label. |
+| `htmlFor` | `string` | — | The control's id. |
+| `isLabelWrapper` | `boolean` | `true` | Vertical, no `htmlFor`: `<label>` or `<div>`. |
+
+### Bulk Action Bar
+
+<a id="bulk-action-bar"></a>
+**Import:** `import { BulkActionBar } from '@navanta-ai/design-system'` (Data Display)
+
+For `DataTable`'s `renderBulkBar`: the selection's count (14/500, tabular) left; a ghost small "Clear" and the actions right; 8/12px padding on `--surface-grey`, a `--border` hairline under it.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `selectedLabel` | `ReactNode` | — | "3 selected · 120 units". |
+| `onClear` | `() => void` | — | Given, the Clear button shows. |
+| `clearLabel` | `string` | `'Clear'` | |
+| `children` | `ReactNode` | — | The actions. |
+
+### Pick Select
+
+<a id="pick-select"></a>
+**Import:** `import { PickSelect } from '@navanta-ai/design-system'` (Forms)
+
+A single-pick `Select` (md trigger, `w-auto`) over a multi-value filter: "All …" when none is picked, the value when one is, "N …" (a disabled row) when several were picked elsewhere. Choosing an option picks it alone; the first clears.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | — | Accessible name. |
+| `everyOptionLabel` / `severalPickedLabel` | `string` / `(count) => string` | — | |
+| `options` | `PickSelectOption<Value>[]` | — | `value`, `label`, `icon?`. |
+| `picked` / `onPickedChange` | `Value[]` / `(Value[]) => void` | — | Controlled. |
+| `minWidth` | `number` | — | Trigger minimum width. |
+
+### Applied Filter Bar
+
+<a id="applied-filter-bar"></a>
+**Import:** `import { AppliedFilterBar } from '@navanta-ai/design-system'` (Data Display)
+
+The filters on, in a band (`role="group"`, name it with `aria-label`); nothing renders with no chips. `'default'` is TableShell's band markup (6px-radius white chips, "Filtered by:", link "Clear All"). `'pill'`: 10/16/12px padding over a `--border-light` hairline, 13/500 "Filtered by", 28px full-round chips (max 280px, `--surface-grey`, `--border`) split into an open part (12/500, truncating) and a 26px cross, each with a `--muted` hover, then a ghost small "Clear all".
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `chips` | `AppliedFilterChip[]` | — | `id`, `label`, `onRemove`, `removeLabel?` ("Remove <label>"); pill: `onOpen?`, `openTitle?`, `openButtonProps?` (e.g. a `data-*` marker). |
+| `onClearAll` | `() => void` | — | |
+| `appearance` | `'default' \| 'pill'` | `'default'` | |
+| `label` / `clearAllLabel` | `string` | per appearance | |
+
+### Swap Button
+
+<a id="swap-button"></a>
+**Import:** `import { SwapButton } from '@navanta-ai/design-system'` (Forms)
+
+30px round white button (`--border`, `0 1px 3px` shadow, `--text-secondary` arrows; hover `--input` edge and primary arrows). Disabled: solid grey (`--muted` fill, `#a1a1ab` arrows, `--swap-button-disabled-color`), tooltip gives the reason. A click turns the arrows half a turn (480ms, `cubic-bezier(0.45,0,0.25,1)`; none under reduced motion) and runs `onSwap` two frames later. `'edge'`: absolute, 13px down, centred 8px past the holding card's right edge; hidden under 1100px and while a TwoPaneLayout list is folded.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `canSwap` | `boolean` | — | |
+| `onSwap` | `() => void` | — | |
+| `label` / `disabledReason` | `string` | — | Accessible name + tooltip / disabled tooltip. |
+| `placement` | `'edge' \| 'inline'` | `'edge'` | |
+
+### Two Pane Layout
+
+<a id="two-pane-layout"></a>
+**Import:** `import { TwoPaneLayout, TwoPaneListBody, TwoPaneCard } from '@navanta-ai/design-system'` (Layout)
+
+A grid of a sticky list card (`<nav>`, 300px, `top: 24px`, `calc(100vh - 96px)` high, 12px radius, soft two-layer shadow) and a detail column (`<section>`, 16px gaps, `isolation: isolate`). Folding: the column closes to 0 (0.24s), the card fades and moves 16px left and goes `inert`/`aria-hidden`. Under 1100px: one column, the list static at 420px, a folded list not drawn. `TwoPaneListBody` is the scrolling body (6px padding, 1px gaps); `TwoPaneCard` a detail card.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `list` / `listLabel` | `ReactNode` / `string` | — | |
+| `detail` / `detailLabel` | `ReactNode` / `string` | — | |
+| `isListOpen` | `boolean` | `true` | |
+| `swap` | `ReactNode` | — | A `SwapButton` (edge). |
+| `listWidth` / `stickyTop` | `number` | `300` / `24` | |
+| `listHeight` | `string` | `'calc(100vh - 48px - 48px)'` | |
+
+### Spec Card
+
+<a id="spec-card"></a>
+**Import:** `import { SpecCard, SpecList } from '@navanta-ai/design-system'` (Data Display)
+
+`SpecCard`: lead · title (14/600) + tag · truncated 12px subtitle, then the body, 10px apart. `SpecList`: a `<dl>` grid (`auto 1fr`, gaps 4/12, 12px tabular), labels `--text-secondary`, values 500 `--text-primary`; null values are left out; `isRuledAbove` adds 10px and an `--input` hairline above.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `lead` / `title` / `tag` / `subtitle` / `children` | `ReactNode` | — | SpecCard. |
+| `rows` | `[label, value \| null][]` | — | SpecList; labels unique. |
+| `isRuledAbove` | `boolean` | `false` | SpecList. |
+
+### KPI Figure Tile
+
+<a id="kpi-figure-tile"></a>
+**Import:** `import { KpiFigureTile } from '@navanta-ai/design-system'` (Data Display)
+
+A 16px-padded tile, 12px radius, `--input` edge, 8px gaps: label 13/600, figure 24/600 tabular, foot 12px (label and foot truncate, whole on hover). `isLead`: iris edge and a 160° iris wash. `onOpen`: `role="button"` named "label: value", Enter/Space, pointer, hover shadow `0 1px 4px`, 2px focus ring offset 2. `isLoading`: "…", no foot, `aria-busy`, no action.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` / `value` / `foot` | `string` | — | |
+| `tone` | `'neutral' \| 'positive' \| 'warning'` | `'neutral'` | Primary / `--text-success-vivid` (#10b981) / `--text-warning-dark` (#92400e). |
+| `isLead` | `boolean` | `false` | |
+| `onOpen` | `() => void` | — | |
+| `isLoading` | `boolean` | `false` | |
+
+### Settings Card
+
+<a id="settings-card"></a>
+**Import:** `import { SettingsCard, SettingsRow, ValueChip } from '@navanta-ai/design-system'` (Data Display)
+
+`SettingsCard`: a `<section>` (12px radius, `--border` edge, no shadow); header 12/14px padding: icon, `<h3>` 14/600/22 over a 12/18 subtitle, `action` at the right; rows; optional `footer` note on a grey band. `SettingsRow`: min 52px, 0/14px padding, 16px gaps: 230px name (14px), description (12/18, secondary), controls (12px apart). `ValueChip`: 32px, min 78px, 8px radius, 13px tabular.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `icon` / `title` / `subtitle` / `action` / `footer` | `ReactNode` | — | SettingsCard. |
+| `name` / `description` / `children` | `ReactNode` | — | SettingsRow. |
+
+Theme hooks: `--settings-card-text-color` (#181a1b), `--settings-card-secondary-text-color` (#52525c), `--settings-card-footer-text-color` (#a1a1ab), `--settings-card-hairline-color` (#f1f3f5), `--settings-card-border-color` (#e4e4e7), `--settings-card-quiet-background` (#fafafa).
+
+### Menu Item
+
+<a id="menu-item"></a>
+**Import:** `import { MenuItem, MenuItemRadio, MenuSeparator } from '@navanta-ai/design-system'` (Feedback)
+
+Rows for a `role="menu"` panel. Full-width buttons, 6px radius, 150ms colour transition. `'default'`: lead · title (14px, 1.5) over description (12/500, 1.5), centred, 10px gaps, 6/8px padding, hover `--sidebar-hover-bg`; a selected radio shows a 14px bold check at the end in iris 700. `'option'`: a 16×20 check column, title 14/20 over description 12/16 (1px apart), top-aligned, 8px gaps, 6/10px padding, pointer, hover `--surface-hover`; the check in `--text-primary`. `MenuSeparator`: 1px `--border`, 6px above and below, `role="separator"`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` / `description` / `leading` / `trailing` | `ReactNode` | — | |
+| `appearance` | `'default' \| 'option'` | `'default'` | |
+| `isSelected` | `boolean` | — | `MenuItemRadio`: `aria-checked` + check. |
+
+## Store planner kit — parameters added to existing components
+
+Every parameter below is optional and defaults to the component's existing look.
+
+| Component | Parameter | Type | Default | What it does |
+| --- | --- | --- | --- | --- |
+| `SelectableListItem` | `hasTabularFigures` | `boolean` | `true` | Both lines in tabular figures; `false` keeps proportional figures. |
+| `SelectableListItem` | `serialNumber` | `number` | — | The row's place: a muted 12px numeral in a 22px column before `leading`. |
+| `SelectableListItem` | `details` / `detailsLabel` | `ReactNode` / `string` | — / `'Details'` | Info button at the row end opening a 300px popover beside the row (portalled, held 8px inside the window, fade-up, closes on Escape / outside press / page scroll; focus returns to the button). |
+| `SelectTrigger` | `appearance` | `'field' \| 'heading' \| 'quiet'` | `'field'` | `heading`: the value as a 14/600 heading with no box, soft fill on hover/open, chevron after the words at 0.6 (pull back with `-ml-1.5` to align the words). `quiet`: 12px secondary text, no box, 26px tall (a sort menu). |
+| `SelectTrigger` | `leadingIcon` | `ReactNode` | — | Fixed icon before the content, 7px from it, in `--text-secondary`. |
+| `Pill` | `variant` | adds `'success'` | `'neutral'` | Green 50 / 800 pair. |
+| `Pill` | `shape` | `'rounded' \| 'full'` | `'rounded'` | Capsule ends (at `sm`: 1px pad around an 18px line, still 20px tall). |
+| `Pill` | `fill` | `'soft' \| 'light'` | `'soft'` | Lighter tint of the same hue (`--pill-<variant>-bg-light`). |
+| `Popover` | `padding` / `zIndex` | `number` | `8` / `50` | Panel padding and stacking order. |
+| `Popover` | `withinPortal` | `boolean` | `false` | Renders the panel into `document.body`. |
+| `Popover` | `viewportPadding` | `number` | — | Keeps a `viewportPosition` panel this far inside the window. |
+| `Popover` | `shouldCloseOnScroll` | `boolean` | `false` | Closes when anything outside the panel scrolls. |
+| `Popover` | `enterAnimation` | `'none' \| 'fade-up'` | `'none'` | Rises 8px as it fades in (0.14s; none under reduced motion). |
+| `Popover` | `initialFocus` | `'first-focusable' \| 'panel'` | `'first-focusable'` | What takes focus on open. |
+| `KpiStatCard` / `KpiBreakdownCard` | `valueUnit` | `string` | — | A unit after the figure (14/22/500 muted, baseline, 6px gap). Default density. |
+| `KpiStatCard` / `KpiBreakdownCard` | `valueNextColor` | `string` | `var(--text-accent)` | Colour of `valueNext`. |
+| `KpiStatCard` / `KpiBreakdownCard` | `nextCaption` / `headerAside` / `valueSlot` | `string` / `ReactNode` / `ReactNode` | — | Compact density: caption under a value → next pair; content at the label row's end; content in place of the value (row ≥ 28px). Compact text now reads `--text-primary` / `--text-secondary`. |
+| `KpiGrid` | `columns` | `number \| { base?, sm?, md?, lg?, xl? }` | `4` | A count per breakpoint sets the layout exactly. |
+| `Card` | `radius` | `'lg' \| 'xl'` | `'xl'` | 8px or 12px corners. |
+| `Card` | `padding` | adds `number` | `'default'` | A px padding on all four sides; sections add no inset, flush content bleeds over it. |
+| `NumberStepper` | `valuePrefix`, `inputWidth`, `height`, `stepGlyphSize`, `decimalPlaces` | `string`, `number`… | —, `56`, `28`, `11`, derived | Prefix before a left-aligned value; field width; control height; glyph size; step formatting. |
+| `NumberStepper` | `decreaseLabel` / `increaseLabel` | `string` | `'Less · <label>'` / `'More · <label>'` | Button names. |
+| `NumberStepper` | `onFieldKeyDown`, `isInvalid`, `autoFocus`, `isFittingContainer` | | —, `false`, `false`, `false` | Field key hook (before arrow stepping), `aria-invalid`, focus on mount, shrink-to-fit. |
+| `SideNav` | `railLabels` | `'none' \| 'words'` | `'none'` | One word under each rail icon (`item.railWord`, else `label`); rail 72px, buttons 56px wide. |
+| `SideNavItem` | `badge` / `railWord` | `number` / `string` | — | A count on the icon (above 0; `--side-nav-badge-background` / `-foreground`); the rail word. |
+| `SideNav` | (markup) | | | Rail and panel carry `data-side-nav="rail"` / `"panel"` as styling hooks. |
+| `Avatar` | `appearance` | `'flat' \| 'plate'` | `'flat'` | Glass-plate finish. |
+| `Avatar` | `tone` | `{ background, foreground }` | — | Disc fill and initials colour. |
+| `Button` | `size` | adds `'icon-sm'` | `'md'` | 28px square icon-only button. |
+| `Popover` | `initialFocus` | adds `'none'` | `'first-focusable'` | Focus stays where it is (a field inside with `autoFocus` keeps it). |
+| `Popover` | `borderColor` | `string` | `--border-default` | Panel border colour. |
+| `Popover` | `dismissExemptSelector` | `string` | `'[role="listbox"],[role="menu"],[role="dialog"]'` | Presses outside the panel inside a match do not close it; `'[role="listbox"]'` lets a press elsewhere in a surrounding dialog close it. |
+| `NumberStepper` | `isSnappedToStep` | `boolean` | `false` | A press (or arrow key) moves to the next multiple of `step`, so a value off the grid lands back on it. |
+| `NumberStepper` | `isValueAccepted` | `boolean` | not given | When given, − and + disable at a bound only while it is `true`, so a value typed past a bound (or rejected by the caller's rule) can still be stepped back. Not given: they disable at a bound as before. |
+
+## Store planner kit — pickers, editors, windows and bands
+
+Built on the kit above and the parameters added to existing components; every default reproduces the client portal's rendering (swapped into the live portal page and pixel-compared).
+
+[Pick Popover](#pick-popover) · [Editable Figure](#editable-figure) · [Filter Builder Window](#filter-builder-window) · [AI Recommendation Band](#ai-recommendation-band)
+
+### Pick Popover
+
+<a id="pick-popover"></a>
+**Import:** `import { PickPopover } from '@navanta-ai/design-system'` (Forms)
+
+A 320×48 bordered box (10px radius, `--border`) naming the current choice — the caller's mark and two lines, then a 14px chevron — opening a `Popover` (start-aligned) with a 360px, max 420px panel: a search field (14px, magnifier, `--border` rule under it) over a `role="listbox"` of options (10px gaps, 6/8px padding, 6px radius, `--surface-hover` on hover; 14/500 label over 12px caption, a 14px `--text-link` check on the current one); "No … matches" when the search finds none. Hover (not open, not focused): `--input` edge and a `0 1px 3px` shadow; open or focused: `--text-primary` edge and a 3px 10% ring (outline reset `!important`); press: scale 0.985 (none under reduced motion). Fewer than two options: a static box, no chevron.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | — | The box's content. |
+| `options` | `PickPopoverOption[]` | — | `value`, `label`, `caption?`, `leading?`. |
+| `value` / `onPick` | `string` / `(value) => void` | — | The current option; called only for a different one. |
+| `label` | `string` | — | Box tooltip and panel name. |
+| `searchLabel` / `listLabel` / `noMatchLabel` | `string` | — | |
+| `isStatic` | `boolean` | `options.length < 2` | |
+
+### Editable Figure
+
+<a id="editable-figure"></a>
+**Import:** `import { EditableFigure } from '@navanta-ai/design-system'` (Forms)
+
+The figure (14px tabular, 600 once adjusted or in danger, `--pill-danger-fg` in danger) and a 13px pencil in a 6px-radius button that takes an `--input` edge on a white fill when hovered or open, over a 12px note. A press opens a controlled `Popover` (portalled, 280px, 10px radius, `--border` edge, `--shadow-dropdown`, no padding, z 110) 6px under the figure, its left edge kept 296px from the window's right; it follows the figure on scroll and resize. Three parts: heading (13/600 title, 12px "Adjusted … · original …" / "Original … · not adjusted"; 10/14px padding); fields (12/14px, 8px gaps: a 32px `NumberStepper` with a 64px field, 12px glyphs, snapped steps and autofocus, "Use original …" in 13px link text once moved; `fieldBeforeReason`; "Reason" + `Select` (+ "Say why" `Input` for the other reason) unless returning to the original; a 12px hint, `#dc2626` with the range or the broken rule when invalid); footer (10/14px on `--surface-grey`, Cancel · Apply small buttons). Opening one closes any other.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` / `value` / `originalValue` / `note` | `string` / `number` / `number` / `ReactNode` | — | |
+| `spec` | `EditableFigureSpec` | — | `figureName`, `decimalPlaces`, `minimum`, `maximum`, `formatValue`, `step?`, `validate?`. |
+| `hint` | `string \| (value) => string` | — | |
+| `reasons` / `otherReason` / `backToOriginalReason` | `string[]` / `string` / `string` | — / `'Other'` / `'Back to the original'` | |
+| `onApply` | `(value \| null, reason) => void` | — | `null`: back to the original. |
+| `isDanger` | `boolean` | `false` | |
+| `fieldBeforeReason` / `onOpen` / `className` | | — | |
+
+Theme hook: `--editable-figure-error-color` (`#dc2626`).
+
+### Filter Builder Window
+
+<a id="filter-builder-window"></a>
+**Import:** `import { FilterBuilderWindow, FILTER_COMPARISON } from '@navanta-ai/design-system'` (Forms)
+
+A non-modal `role="dialog"` portalled to `document.body`: fixed, `min(560px, 100vw − 16px)`, `--input` edge, 16px radius, `--shadow-modal`, z 70, rising 8px as it fades in (0.22s; none under reduced motion), its height capped to the window. Heading (44px, 0/8/0/10px, `--border` rule): grip, 16px duotone funnel, 14/600 title, the loaded saved filter (13px secondary, max 180px) with a warning `Pill` "Edited"; a 28px "Saved" menu button (count badge) opening a 320px list (name over description, a check or "Edited" on the loaded one, a 26px bin on hover); a ghost "Clear all"; a 28px close. Body (14/16px, 10px gaps, scrolls): two pane pickers (13/500 name, 12px note, full-width md `Select`) with a 32px outline switch between, a full-bleed rule; "Where" (+ "Every filter must hold"); with no rows, 28px dashed full-round quick chips; rows on `--surface-grey` (8px radius and padding): field `Select` (150px, grouped, figures last), comparison (124px), value multi-`Select` or a number `Input`, a 28px bin. Two or more rows: 40px indent, a 1px `--input` line from the first row's middle to the last's, a 24px branch to each row, "And" pills on the line. Footer (min 56px, white, `--border` rule): primary "Add filter", outline "Update" (when the loaded filter is edited), ghost "Save filter" / "Save as new" (the name field with Cancel · Save in its place while naming), and the AI way in (secondary, `AiStar`). Dragging the heading moves it (pointer capture, held 8px inside the window); a double-click sends it home; Escape (unless a list inside is open) or a press outside (not in a listbox, not on `triggerSelector`) closes it.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `homePosition` / `onClose` | `{ x, y }` / `() => void` | — | |
+| `fields` / `figures` / `quickFieldKeys` | `FilterField[]` / `FilterFigure[]` / `string[]` | — | A field: `key`, `label`, `icon`, `group`, `options` (`value`, `label`, `note?`, `caption?`), `formatValue?`, `renderValueIcon?`, `renderOptionLeading?`. |
+| `conditions` / `onConditionsChange` | `FilterCondition[]` / `(next) => void` | — | `id`, `field`, `comparison`, `value`, `values`. Id `PLACEHOLDER_FILTER_CONDITION_ID` (0) marks a placeholder row. |
+| `panes` | `FilterBuilderPanes` | — | `list`, `table` (`label`, `note`, `value`, `options`, `onChange`), `onSwap?`, `swapDisabledReason`. |
+| `saved` | `FilterBuilderSaved` | — | `entries`, `loadedId`, `isLoadedEdited`, `canSave`, `suggestName`, `onSave`, `onUpdate`, `onUse`, `onForget`. |
+| `createWithAi` | `{ label, onCreate }` | — | |
+| `title` / `triggerSelector` / `zIndex` | `string` / `string` / `number` | `'Filters'` / `'[data-filter-builder-trigger]'` / `70` | |
+
+### AI Recommendation Band
+
+<a id="ai-recommendation-band"></a>
+**Import:** `import { AiRecommendationBand } from '@navanta-ai/design-system'` (Data Display)
+
+A 12px-radius band on `#f5efff`: a 12px-padded body (8px gaps; `isBare`: no tint, 1/1/12px padding) with the heading (the `leading` mark and 14/500/22 title, `aside` at the right — shown with a `summary` or an `aside`), the summary (14/22, 4px side padding), `belowSummary`, `meta`, `facts`; then, with an `actionLine`, a footer (12px padding, 12px gaps, wrapping) on the lavender gradient: a 12/18 `#59349c` caption ("Recommended action · Confidence N%", or the confidence alone once `isDecided`) over the 14/500/22 action line, and the buttons (8px apart): an outline small 32px override, `secondaryActions`, a christy small 32px confirm. An open override's panel replaces the footer on the base surface.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `leading` / `title` / `summary` / `aside` / `belowSummary` / `meta` / `facts` | `ReactNode` | — | |
+| `isBare` | `boolean` | `false` | |
+| `actionLine` / `confidencePercent` / `isDecided` / `recommendationLabel` | | — / — / `false` / `'Recommended action'` | |
+| `confirmLabel` / `onConfirm` | `string` / `() => void` | — | |
+| `override` | `{ label?, isOpen, onOpen, panel }` | — | |
+| `secondaryActions` | `ReactNode` | — | |
+
+Theme hooks: `--ai-recommendation-band-background` (`#f5efff`), `--ai-recommendation-band-footer-background` (`linear-gradient(90deg, #f3ecfe 0%, #ebdfff 72.227%)`), `--ai-recommendation-band-caption-color` (`#59349c`), `--ai-recommendation-band-heading-color` (`#181a1b`).

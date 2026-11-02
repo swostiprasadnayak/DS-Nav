@@ -221,12 +221,75 @@ const Select: React.FC<SelectProps> & {
   return <SelectContext.Provider value={contextValue}>{children}</SelectContext.Provider>
 }
 
+/**
+ * How the trigger is drawn.
+ *   field   — the bordered form field (default).
+ *   heading — the selected value as a 14px/600 heading: no box, a soft fill on hover
+ *             and while open, the chevron after the words at 0.6 opacity; 28px tall,
+ *             it hugs its words. Its 6px inset can be pulled back (`-ml-1.5`) to line
+ *             the words up with text above or below.
+ *   quiet   — a 12px secondary-text trigger with no box, 26px tall, hugging its
+ *             content, a soft fill and primary text on hover and while open (a sort
+ *             menu above a list).
+ */
+export type SelectTriggerAppearance = 'field' | 'heading' | 'quiet'
+
 export interface SelectTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   size?: 'sm' | 'md' | 'lg'
+  /** How the trigger is drawn. Default `'field'`. */
+  appearance?: SelectTriggerAppearance
+  /**
+   * A fixed icon before the trigger's content (a scope glyph in a toolbar), 7px from
+   * it, in the secondary text colour. Unlike `SelectItem icon`, it does not change with
+   * the selection. Size it yourself (e.g. a 15px duotone Phosphor glyph).
+   */
+  leadingIcon?: React.ReactNode
 }
 
+/** Size utilities of the field trigger — heights match the Input field exactly. */
+const FIELD_TRIGGER_SIZE_CLASSES: Record<'sm' | 'md' | 'lg', string> = {
+  sm: 'h-7 px-2.5 text-xs',
+  md: 'h-8 px-3 text-sm',
+  lg: 'h-9 px-3 text-base md:text-sm',
+}
+
+const HEADING_TRIGGER_CLASSES = cn(
+  'flex w-auto max-w-full flex-none items-center justify-start gap-1 rounded-md border border-transparent bg-transparent outline-none',
+  'h-7 px-1.5 text-[14px] leading-[calc(1/0.75)] font-semibold text-[var(--text-primary)]',
+  'transition-[border-color,color,box-shadow]',
+  'hover:bg-[var(--muted)] aria-expanded:bg-[var(--muted)]',
+  // Important: a host's unlayered global `:focus-visible` outline would otherwise win.
+  'focus-visible:outline-solid! focus-visible:outline-2! focus-visible:outline-offset-1! focus-visible:outline-[var(--text-primary)]!',
+  '[&:focus-visible>svg]:outline-solid! [&:focus-visible>svg]:outline-2! [&:focus-visible>svg]:outline-offset-1! [&:focus-visible>svg]:outline-[var(--text-primary)]!',
+  'disabled:cursor-not-allowed',
+  '[&>span:first-child]:whitespace-nowrap'
+)
+
+const QUIET_TRIGGER_CLASSES = cn(
+  'flex w-auto items-center justify-between gap-1.5 rounded-md border border-transparent bg-transparent outline-none',
+  'h-[26px] px-1.5 text-xs text-[var(--text-secondary)]',
+  'transition-[border-color,color,box-shadow]',
+  'hover:bg-[var(--muted)] hover:text-[var(--text-primary)] aria-expanded:bg-[var(--muted)] aria-expanded:text-[var(--text-primary)]',
+  'focus:ring-ring/50 focus:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-[3px] active:ring-ring/30 active:ring-[2px]',
+  'disabled:cursor-not-allowed',
+  '[&>span]:line-clamp-1'
+)
+
+/** The trigger's chevron per appearance: 16px at half opacity, or 14px at 0.6 four px after a heading's words. */
+const TRIGGER_CHEVRON_CLASSES: Record<SelectTriggerAppearance, string> = {
+  field: 'h-4 w-4 shrink-0 opacity-50',
+  heading: 'h-[14px] w-[14px] shrink-0 ml-1 opacity-60',
+  quiet: 'h-4 w-4 shrink-0 opacity-50',
+}
+
+/** Inline flex row for `leadingIcon` + content: 7px apart, one line. */
+const LEADING_ICON_ROW_STYLE: React.CSSProperties = { display: 'flex', gap: 7, whiteSpace: 'nowrap' }
+
 const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(
-  ({ className, children, onClick, onKeyDown, size: sizeProp, ...props }, ref) => {
+  (
+    { className, children, onClick, onKeyDown, size: sizeProp, appearance = 'field', leadingIcon, ...props },
+    ref
+  ) => {
     const {
       open,
       setOpen,
@@ -268,23 +331,25 @@ const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(
         data-placeholder={isEmpty ? '' : undefined}
         disabled={disabled || props.disabled}
         className={cn(
-          'flex w-full items-center justify-between rounded-md border border-input bg-background transition-[border-color,color,box-shadow] outline-none',
-          // Height sizes match the Input field exactly (sm/md/lg).
-          size === 'sm'
-            ? 'h-7 px-2.5 text-xs'
-            : size === 'lg'
-              ? 'h-9 px-3 text-base md:text-sm'
-              : 'h-8 px-3 text-sm',
-          'data-[placeholder]:text-muted-foreground',
-          'focus:border-[var(--foreground)] focus:ring-ring/50 focus:ring-[3px]',
-          'focus-visible:border-[var(--foreground)] focus-visible:ring-ring/50 focus-visible:ring-[3px]',
-          'active:border-[var(--foreground)] active:ring-ring/30 active:ring-[2px]',
-          // Disabled = defined grey fill + muted text (not a flat 50% fade).
-          'disabled:cursor-not-allowed disabled:bg-[var(--surface-grey,#fafafa)] disabled:text-muted-foreground',
-          // Selected value stays on one line and truncates with an ellipsis when the
-          // trigger is too narrow — the trigger never wraps or grows. (The dropdown
-          // list is where long options are shown in full / wrapped — see SelectContent.)
-          '[&>span]:line-clamp-1',
+          appearance === 'heading'
+            ? HEADING_TRIGGER_CLASSES
+            : appearance === 'quiet'
+              ? QUIET_TRIGGER_CLASSES
+              : [
+                  'flex w-full items-center justify-between rounded-md border border-input bg-background transition-[border-color,color,box-shadow] outline-none',
+                  // Height sizes match the Input field exactly (sm/md/lg).
+                  FIELD_TRIGGER_SIZE_CLASSES[size],
+                  'data-[placeholder]:text-muted-foreground',
+                  'focus:border-[var(--foreground)] focus:ring-ring/50 focus:ring-[3px]',
+                  'focus-visible:border-[var(--foreground)] focus-visible:ring-ring/50 focus-visible:ring-[3px]',
+                  'active:border-[var(--foreground)] active:ring-ring/30 active:ring-[2px]',
+                  // Disabled = defined grey fill + muted text (not a flat 50% fade).
+                  'disabled:cursor-not-allowed disabled:bg-[var(--surface-grey,#fafafa)] disabled:text-muted-foreground',
+                  // Selected value stays on one line and truncates with an ellipsis when the
+                  // trigger is too narrow — the trigger never wraps or grows. (The dropdown
+                  // list is where long options are shown in full / wrapped — see SelectContent.)
+                  '[&>span]:line-clamp-1',
+                ],
           className
         )}
         onClick={(event) => {
@@ -314,7 +379,16 @@ const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(
         }}
         {...props}
       >
-        {children}
+        {leadingIcon != null ? (
+          <span className="min-w-0 items-center" style={LEADING_ICON_ROW_STYLE}>
+            <span className="inline-flex shrink-0 items-center text-[var(--text-secondary)]" aria-hidden="true">
+              {leadingIcon}
+            </span>
+            {children}
+          </span>
+        ) : (
+          children
+        )}
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="16"
@@ -325,7 +399,7 @@ const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="h-4 w-4 shrink-0 opacity-50"
+          className={TRIGGER_CHEVRON_CLASSES[appearance]}
           aria-hidden="true"
         >
           <path d="m6 9 6 6 6-6" />

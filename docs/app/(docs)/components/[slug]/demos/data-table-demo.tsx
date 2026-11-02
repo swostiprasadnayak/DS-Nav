@@ -7,13 +7,17 @@ import {
   Button,
   TableShell,
   ColumnFilterMenu,
+  Table,
+  TwoLineCell,
   type DataTableColumn,
+  type DataTableColumnGroup,
   type DataTableSortState,
   type FilterFacet,
 } from '@navanta-ai/design-system'
-import { CaretRight, PencilSimple, Trash } from '@phosphor-icons/react'
+import { CaretRight, Package, PencilSimple, Trash, Truck } from '@phosphor-icons/react'
 import { ComponentPreview } from '@/app/components/component-preview'
 import type { ComponentMeta } from '@/lib/component-registry'
+import { DataTableLayoutFeatures } from './data-table-layout-demo'
 
 type Order = {
   id: string
@@ -55,6 +59,118 @@ const WAREHOUSE_OPTIONS = [...new Set(ROWS.map((r) => r.warehouse))].map((w) => 
  * bind to the SAME `statusVals` state — so a selection made in the column popover
  * shows as chips in the band above (the existing facet component), and vice versa.
  */
+type StoreShortfall = {
+  store: string
+  region: string
+  shortUnits: number
+  allocatedUnits: number
+  needUnits: number
+  coverWeeks: number
+}
+
+const STORE_SHORTFALLS: StoreShortfall[] = [
+  { store: 'Store 12 · Austin', region: 'South DC', shortUnits: 140, allocatedUnits: 260, needUnits: 400, coverWeeks: 0.8 },
+  { store: 'Store 31 · Denver', region: 'Mountain DC', shortUnits: 48, allocatedUnits: 152, needUnits: 200, coverWeeks: 2.4 },
+]
+
+/** The warning tone a figure takes when cover runs below a week. */
+const LOW_COVER_COLOR = 'var(--warning)'
+const LOW_COVER_WEEKS = 1
+
+const STORE_SHORTFALL_COLUMNS: DataTableColumn<StoreShortfall>[] = [
+  {
+    key: 'store',
+    label: 'Store',
+    cellLayout: 'col',
+    cell: (row) => <TwoLineCell title={row.store} subtitle={row.region} />,
+  },
+  {
+    key: 'short',
+    label: 'Short',
+    align: 'right',
+    width: 170,
+    cell: (row) => (
+      <TwoLineCell
+        align="right"
+        titleWeight="semibold"
+        tabularNumbers
+        title={`${row.shortUnits} units`}
+        subtitle={`gets ${row.allocatedUnits} of ${row.needUnits}`}
+      />
+    ),
+  },
+  {
+    key: 'cover',
+    label: 'Cover',
+    align: 'right',
+    width: 130,
+    cell: (row) => (
+      <TwoLineCell
+        align="right"
+        titleColor={row.coverWeeks < LOW_COVER_WEEKS ? LOW_COVER_COLOR : undefined}
+        title={`${row.coverWeeks.toFixed(1)} wks`}
+        subtitle="protect 2.0 wks"
+      />
+    ),
+  },
+]
+
+type NetRequirementStep = { label: string; value: string; explanation: string; isResult?: boolean }
+
+const NET_REQUIREMENT_STEPS: NetRequirementStep[] = [
+  { label: 'Forecast / week', value: '206.5', explanation: 'From Demand build-up, events included' },
+  { label: 'Target WOS', value: '6.0 wks', explanation: 'SS + LT + RP: 2 + 3 + 1' },
+  { label: 'Target stock', value: '1,239', explanation: 'The forecast over the Target WOS weeks', isResult: true },
+  { label: 'Less on hand', value: '310', explanation: 'In the store now' },
+  { label: 'Net requirement', value: '929', explanation: 'Rounded up to whole units', isResult: true },
+]
+
+const HEADERLESS_TABLES_CODE = `import { DataTable, Table, TwoLineCell, type DataTableColumn } from '@navanta-ai/design-system'
+
+// Two-line cells: value over a muted caption; weight, colour, alignment and figures are parameters.
+const columns: DataTableColumn<StoreShortfall>[] = [
+  { key: 'store', label: 'Store', cellLayout: 'col', cell: (row) => <TwoLineCell title={row.store} subtitle={row.region} /> },
+  {
+    key: 'short', label: 'Short', align: 'right', width: 170,
+    cell: (row) => (
+      <TwoLineCell align="right" titleWeight="semibold" tabularNumbers
+        title={\`\${row.shortUnits} units\`} subtitle={\`gets \${row.allocatedUnits} of \${row.needUnits}\`} />
+    ),
+  },
+  {
+    key: 'cover', label: 'Cover', align: 'right', width: 130,
+    cell: (row) => (
+      <TwoLineCell align="right" titleColor={row.coverWeeks < 1 ? 'var(--warning)' : undefined}
+        title={\`\${row.coverWeeks.toFixed(1)} wks\`} subtitle="protect 2.0 wks" />
+    ),
+  },
+]
+
+// Header-less DataTable with quiet rows.
+<DataTable
+  columns={columns}
+  data={rows}
+  rowKey={(row) => row.store}
+  showHeader={false}
+  ariaLabel="Stores short of stock"
+  rowHeight={52}
+  rowBorderColor="transparent"
+  rowHoverBg="transparent"
+/>
+
+// Compound Table: borderless key/value rows, content-height, row headers for screen readers.
+<Table variant="borderless" rowHeight="auto" compact aria-label="Net requirement">
+  <Table.Body>
+    {steps.map((step) => (
+      <Table.Row key={step.label} style={step.isResult ? { borderTop: '1px solid var(--border)' } : undefined}>
+        <Table.Cell isRowHeader className={step.isResult ? 'font-semibold text-foreground' : 'text-foreground'}>{step.label}</Table.Cell>
+        <Table.Cell align="right" className={step.isResult ? 'font-semibold tabular-nums text-foreground' : 'tabular-nums text-foreground'}>{step.value}</Table.Cell>
+        <Table.Cell align="left" className="text-[13px]">{step.explanation}</Table.Cell>
+      </Table.Row>
+    ))}
+  </Table.Body>
+</Table>`
+
 function ColumnFilterExample() {
   const [statusVals, setStatusVals] = useState<string[]>([])
   const [warehouseVals, setWarehouseVals] = useState<string[]>([])
@@ -170,6 +286,11 @@ function ColumnFilterExample() {
   )
 }
 
+const COLUMN_GROUPS: DataTableColumnGroup[] = [
+  { key: 'shipment', label: 'Shipment', icon: Truck, columnKeys: ['party'] },
+  { key: 'fulfilment', label: 'Fulfilment', icon: Package, columnKeys: ['status', 'qty'] },
+]
+
 export function DataTableDemo({ meta }: { meta: ComponentMeta }) {
   const [sort, setSort] = useState<DataTableSortState>({ field: 'id', dir: 'asc' })
   const [selected, setSelected] = useState<Set<string>>(new Set())
@@ -205,6 +326,7 @@ export function DataTableDemo({ meta }: { meta: ComponentMeta }) {
       meta={meta}
       codeTemplate={(props) => {
         const selectable = props.selectable === true
+        const loading = props.loading === true
         const headerVariant = (props.headerVariant as string) || 'default'
         return `import { DataTable, Pill, type DataTableColumn } from '@navanta-ai/design-system'
 import { useState } from 'react'
@@ -227,7 +349,7 @@ export default function Example() {
       rowKey={(r) => r.id}
       sort={sort}
       onSortChange={setSort}
-      sortMode="client"${headerVariant !== 'default' ? `\n      headerVariant="${headerVariant}"` : ''}${
+      sortMode="client"${headerVariant !== 'default' ? `\n      headerVariant="${headerVariant}"` : ''}${loading ? '\n      isLoading' : ''}${
         selectable
           ? `\n      selection={{
         selected,
@@ -378,6 +500,80 @@ export default function Example() {
       </p>
       <ColumnFilterExample />
     </div>
+
+    {/* Header-less tables · TwoLineCell · borderless compound Table */}
+    <div className="flex flex-col gap-3">
+      <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        Header-less · TwoLineCell · borderless key/value rows
+      </span>
+      <ComponentPreview
+        meta={meta}
+        hideKnobs
+        defaultChildren=""
+        codeTemplate={() => HEADERLESS_TABLES_CODE}
+        renderPreview={() => (
+          <div className="flex w-full max-w-[640px] flex-col gap-8">
+            <DataTable<StoreShortfall>
+              columns={STORE_SHORTFALL_COLUMNS}
+              data={STORE_SHORTFALLS}
+              rowKey={(row) => row.store}
+              showHeader={false}
+              ariaLabel="Stores short of stock"
+              rowHeight={52}
+              rowBorderColor="transparent"
+              rowHoverBg="transparent"
+            />
+            <Table variant="borderless" rowHeight="auto" compact aria-label="Net requirement">
+              <Table.Body>
+                {NET_REQUIREMENT_STEPS.map((step) => (
+                  <Table.Row
+                    key={step.label}
+                    style={step.isResult ? { borderTop: '1px solid var(--border)' } : undefined}
+                  >
+                    <Table.Cell
+                      isRowHeader
+                      className={step.isResult ? 'font-semibold text-foreground' : 'text-foreground'}
+                    >
+                      {step.label}
+                    </Table.Cell>
+                    <Table.Cell
+                      align="right"
+                      className={step.isResult ? 'font-semibold tabular-nums text-foreground' : 'tabular-nums text-foreground'}
+                    >
+                      {step.value}
+                    </Table.Cell>
+                    <Table.Cell align="left" className="text-[13px]">
+                      {step.explanation}
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table>
+          </div>
+        )}
+      />
+    </div>
+
+    {/* Column groups — header bands over runs of columns */}
+    <div className="flex flex-col gap-3">
+      <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        Column groups · header bands
+      </span>
+      <p className="text-sm text-[var(--text-secondary)]">
+        Bands alternate blue and green by default; the Order column belongs to no group, so its heading
+        spans both header rows. A divider runs down each band that starts after the first column.
+      </p>
+      <div className="w-full overflow-x-auto rounded-lg border border-border bg-white p-4 dark:bg-background">
+        <DataTable<Order>
+          columns={columns}
+          data={ROWS.slice(0, 4)}
+          rowKey={(r) => r.id}
+          columnGroups={COLUMN_GROUPS}
+        />
+      </div>
+    </div>
+
+    <DataTableLayoutFeatures meta={meta} />
     </div>
   )
 }
