@@ -49,7 +49,9 @@ CLAUDE.md
 navanta-test/
 *.tgz
 
-# storybook and the UnifyApps blocks
+# storybook and the UnifyApps build
 storybook/storybook-static/
-unifyapps/.build/
-unifyapps/out/
+.unifyapps/
+
+# generated at Storybook startup
+storybook/.storybook/.generated/

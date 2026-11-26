@@ -1,0 +1,175 @@
+name: design-deploy
+
+# The design system's CI/CD after every merge to main (and on demand):
+#   1. build    Storybook (with manifests/components.json: every component's props, from its types) and,
+#               from that manifest, one UnifyApps custom component (zip) per component (scripts/unifyapps),
+#               listing which zips changed since the last run and which components can't be packaged.
+#   2. image    push the Storybook image navantadevacr.azurecr.io/ds-storybook as :<sha>, :main and :latest.
+#   3. deploy   (main only) set that tag on the Argo CD app ds-storybook (Navanta-AI/helm-charts
+#               argocd/design-system) and wait until it's Synced and Healthy, so this run fails if the
+#               rollout does. No sha is kept in Git. Roll back: set an older sha the same way, or re-run an
+#               older run (helm-charts argocd/design-system/README.md).
+#   UnifyApps   the zips are in the run's `unifyapps-blocks` artifact; upload them by hand (UnifyApps →
+#               Custom Components → Move to Production) until the upload API is captured and scripted.
+#
+# One-time setup:
+#   - GitHub environment `acr-dev` with AZURE_CLIENT_ID, AZURE_TENANT_ID and AZURE_SUBSCRIPTION_ID and the
+#     federated credential (done).
+#   - GitHub environment `design-system` with secret ARGOCD_AUTH_TOKEN: a token for the Argo CD account
+#     ci-design-system (helm-charts charts/argocd; allowed only get/update/sync on ds-storybook).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: design-deploy
+  cancel-in-progress: false
+
+env:
+  REGISTRY: navantadevacr.azurecr.io
+  IMAGE: ds-storybook
+
+jobs:
+  build:
+    runs-on: navanta-runners
+    permissions:
+      contents: read
+      packages: read
+      actions: read # to find the last run's blocks.json
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@navanta-ai'
+
+      # The same install as ci.yml and publish.yml (npm 11, no lockfile; see there).
+      - run: npm install -g npm@11
+      - run: rm -f package-lock.json && npm install --include=optional --no-audit --no-fund
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build the package
+        run: npm run build -w packages/design-system
+
+      - name: Build Storybook
+        run: npm run storybook:build
+
+      - name: Build the UnifyApps components
+        run: npm run unifyapps:build
+
+      # Compares with the last successful run's blocks.json, found through the GitHub API (gh isn't on
+      # the runner image).
+      - name: What changed since the last run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous=-
+          api() { curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/$1"; }
+          last_run="$(api 'actions/workflows/design-deploy.yml/runs?branch=main&status=success&per_page=1' \
+            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s).workflow_runs?.[0];process.stdout.write(r?String(r.id):"")})' || true)"
+          if [ -n "$last_run" ]; then
+            artifact="$(api "actions/runs/$last_run/artifacts?name=unifyapps-blocks" \
+              | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s).artifacts?.[0];process.stdout.write(a&&!a.expired?a.archive_download_url:"")})' || true)"
+            if [ -n "$artifact" ] && curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -o previous.zip "$artifact" && unzip -q -o previous.zip -d previous; then
+              previous=previous/blocks.json
+            fi
+          fi
+          [ "$previous" = - ] && echo "No earlier design-deploy run to compare with; every component is listed as new." >&2
+          node scripts/unifyapps/changed.mjs "$previous" .unifyapps/out/blocks.json --list .unifyapps/out/to-upload.txt >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: storybook-static
+          path: storybook/storybook-static
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unifyapps-blocks
+          path: .unifyapps/out
+          include-hidden-files: true
+          retention-days: 90
+
+  image:
+    needs: build
+    runs-on: navanta-runners
+    environment: acr-dev
+    permissions:
+      id-token: write # azure/login swaps GitHub's OIDC token; no stored password
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: storybook-static
+          path: storybook/storybook-static
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - run: az acr login --name navantadevacr
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: storybook
+          file: storybook/Dockerfile
+          platforms: linux/amd64 # the cluster's nodes
+          push: true
+          # <sha> is what helm-charts pins; main and latest move with each merge (as orchestra's).
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE }}:main
+            ${{ env.REGISTRY }}/${{ env.IMAGE }}:latest
+
+      - run: echo "Pushed \`${{ env.REGISTRY }}/${{ env.IMAGE }}:${{ github.sha }}\` (also \`:main\`, \`:latest\`)." >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: image
+    if: github.ref == 'refs/heads/main' # a manual run from another branch builds but doesn't deploy
+    # The in-cluster runners: argocd.priv.navanta.ai resolves to the private gateway only inside the VNet.
+    runs-on: navanta-runners
+    environment:
+      name: design-system
+      url: https://design.priv.navanta.ai
+    permissions:
+      contents: read
+    env:
+      ARGOCD_SERVER: argocd.priv.navanta.ai
+      ARGOCD_AUTH_TOKEN: ${{ secrets.ARGOCD_AUTH_TOKEN }}
+      ARGOCD_OPTS: --grpc-web
+      ARGOCD_VERSION: v3.5.5 # the server's version
+    steps:
+      - uses: actions/setup-node@v4 # reads the previous tag from argocd's JSON
+        with:
+          node-version: '22'
+
+      - name: Install the Argo CD CLI
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL -o "$HOME/.local/bin/argocd" "https://github.com/argoproj/argo-cd/releases/download/${ARGOCD_VERSION}/argocd-linux-amd64"
+          chmod +x "$HOME/.local/bin/argocd"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Deploy ds-storybook:${{ github.sha }}
+        run: |
+          before="$(argocd app get ds-storybook -o json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const p=JSON.parse(s).spec.source.helm?.parameters?.find(x=>x.name==="storybook.image.tag");process.stdout.write(p?p.value:"main (fallback)")})')"
+          argocd app set ds-storybook --helm-set "storybook.image.tag=${GITHUB_SHA}"
+          # Auto-sync rolls it out; wait for that, and fail the run if it doesn't become healthy.
+          argocd app wait ds-storybook --sync --health --timeout 300
+          {
+            echo "### Deployed \`ds-storybook:${GITHUB_SHA::7}\` to https://design.priv.navanta.ai"
+            echo
+            echo "Was \`${before}\`. Argo CD: https://argocd.priv.navanta.ai/applications/argocd/ds-storybook"
+            echo
+            echo "Roll back: \`argocd app set ds-storybook --helm-set storybook.image.tag=${before}\` (as an Argo CD admin)."
+          } >> "$GITHUB_STEP_SUMMARY"

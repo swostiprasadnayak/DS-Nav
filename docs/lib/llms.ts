@@ -9,7 +9,7 @@ import { CATEGORIES, componentRegistry, type ComponentMeta } from './component-r
 const PACKAGE = '@navanta-ai/design-system'
 
 /** Where the deployed Storybook lives (its /manifests/components.json is the machine-readable twin). */
-const STORYBOOK_URL = process.env.NEXT_PUBLIC_STORYBOOK_URL ?? 'https://storybook.priv.navanta.ai'
+const STORYBOOK_URL = process.env.NEXT_PUBLIC_STORYBOOK_URL ?? 'https://design.priv.navanta.ai'
 
 export const componentMarkdownPath = (slug: string) => `/llms/components/${slug}.md`
 

@@ -1,15 +1,25 @@
 /* Storybook's stylesheet: the design system's public styles, compiled from source.
    packages/design-system/src/styles.css scans ../dist for class names (it is the input to the package
    build); here the sources are scanned instead, so Storybook needs no package build. */
+/* Tailwind's reset (preflight), as every app using the design system has through its own Tailwind
+   (the docs site: @import "tailwindcss"). The package's styles.css leaves it out on purpose, and the
+   components are styled on top of it: without it a <button> keeps the browser's border and padding.
+   Scoped to the stories (.ds-story, see main.ts) so it doesn't restyle Storybook's own pages. */
+@layer theme, base, components, utilities;
+@import "./.generated/preflight-scoped.css" layer(base);
 @import "../../packages/design-system/src/styles.css";
 
 @source "../../packages/design-system/src";
 @source "../stories";
 @source "../pages";
-@source "../../unifyapps/blocks";
 
 /* Class-based dark mode, as the docs site and tokens.css (.dark) use. */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* The wrapper preview.tsx puts around every story: it scopes the reset and takes no part in layout. */
+.ds-story {
+  display: contents;
+}
 
 body {
   background: var(--background);

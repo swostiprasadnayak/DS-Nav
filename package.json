@@ -4,8 +4,7 @@
   "workspaces": [
     "docs",
     "packages/*",
-    "storybook",
-    "unifyapps"
+    "storybook"
   ],
   "scripts": {
     "dev": "npm run dev -w docs",
@@ -16,9 +15,14 @@
     "tokens:verify": "npm run tokens:parity && npm run tokens:contrast && npm run tokens:legacy-gate",
     "storybook": "npm run dev -w storybook",
     "storybook:build": "npm run build -w storybook",
-    "unifyapps:build": "npm run build -w unifyapps"
+    "unifyapps:build": "node scripts/unifyapps/build.mjs"
   },
   "dependencies": {
     "@navanta-ai/design-system": "^0.4.30"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "@unifyapps/custom-component-cli": "0.0.4",
+    "jsdom": "31.0.0"
   }
 }

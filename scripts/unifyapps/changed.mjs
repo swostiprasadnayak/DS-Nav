@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Compares two out/blocks.json files and prints a Markdown summary of which UnifyApps components are
+// Compares two .unifyapps/out/blocks.json files and prints a Markdown summary of which UnifyApps components are
 // new, changed, unchanged or removed (for the CI job summary).
 //
 //   node scripts/changed.mjs <previous blocks.json | -> <current blocks.json> [--list <file>]
@@ -45,6 +45,14 @@ const lines = [
   }),
   ...removed.map((type) => `| ${type} | | removed (delete it in UnifyApps if no app uses it) | |`),
   '',
+  ...(current.skipped?.length
+    ? [
+        `**Not packaged (${current.skipped.length}).** These need a JSON-friendly API in the component itself:`,
+        '',
+        ...current.skipped.map((item) => `- ${item.component}: ${item.reason}`),
+        '',
+      ]
+    : []),
 ]
 console.log(lines.join('\n'))
 

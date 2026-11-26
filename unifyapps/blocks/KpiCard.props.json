@@ -1,9 +1,0 @@
-{
-  "title": { "type": "string", "default": "Metric" },
-  "value": { "type": "string", "default": "0", "description": "The figure, already formatted (\"1,284\", \"$48.2k\")." },
-  "subtitle": { "type": "string", "default": "" },
-  "change": { "type": "string", "default": "", "description": "The change badge text, e.g. \"+12%\". Empty hides the badge." },
-  "trend": { "type": "enum", "options": ["up", "down", "neutral"], "default": "neutral" },
-  "density": { "type": "enum", "options": ["default", "compact"], "default": "default" },
-  "isLoading": { "type": "boolean", "default": false }
-}

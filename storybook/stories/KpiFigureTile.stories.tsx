@@ -14,7 +14,8 @@ const meta = {
     isLoading: false,
   },
   argTypes: { tone: { control: 'inline-radio', options: ['neutral', 'positive', 'warning'] } },
-  decorators: [(Story) => <div style={{ width: 300 }}><Story /></div>],
+  // One tile's width; a story showing several sets parameters.frameWidth.
+  decorators: [(Story, { parameters }) => <div style={{ width: parameters.frameWidth ?? 300, maxWidth: '100%' }}><Story /></div>],
 } satisfies Meta<typeof KpiFigureTile>
 
 export default meta
@@ -28,9 +29,9 @@ export const Openable: Story = { args: { onOpen: fn() } }
 export const Loading: Story = { args: { isLoading: true, onOpen: fn() } }
 
 export const Row: Story = {
-  decorators: [(Story) => <div style={{ width: 1040, maxWidth: '100%' }}><Story /></div>],
+  parameters: { frameWidth: 1040 },
   render: () => (
-    <div className="grid grid-cols-4 gap-4">
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 16, width: '100%' }}>
       <KpiFigureTile isLead label="Gap to plan" value="-$1.2M" foot="Both axes, this quarter" tone="warning" />
       <KpiFigureTile label="Auto-released lines" value="1.5K" foot="DC covers every store · no review needed" tone="positive" onOpen={fn()} />
       <KpiFigureTile label="Unmet demand" value="5 units" foot="Carries to next week" onOpen={fn()} />

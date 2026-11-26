@@ -94,11 +94,12 @@ npm run dev
 ```bash
 npm run storybook            # http://localhost:6006, from the component source
 npm run storybook:build      # storybook/storybook-static
-npm run unifyapps:build      # one UnifyApps custom component (zip) per block, see unifyapps/README.md
+npm run unifyapps:build      # one UnifyApps custom component (zip) per component, see scripts/unifyapps/README.md
 ```
 
-Stories live in `storybook/stories/` (the catalogue, "Components/…") and `unifyapps/blocks/` (the
-UnifyApps blocks, "UnifyApps/…", tagged `unifyapps`). After a merge to `main`, the
-`storybook-unifyapps` workflow builds the UnifyApps zips and pushes the Storybook image
-`navantadevacr.azurecr.io/ds-storybook:<sha>`, which is deployed to `storybook.priv.navanta.ai` with
-helm from Navanta-AI/helm-charts `charts/ds-storybook` (the run summary prints the command).
+Stories live in `storybook/stories/` ("Components/…"). The UnifyApps components are generated from the
+components' own types (Storybook's components manifest), with no per-component code. After a merge to `main`, the
+`design-deploy` workflow builds the UnifyApps zips, pushes the Storybook image
+`navantadevacr.azurecr.io/ds-storybook:<sha>`, sets that tag on the Argo CD app `ds-storybook`
+(Navanta-AI/helm-charts `argocd/design-system`) and waits until `design.priv.navanta.ai` runs it. The run
+fails if the rollout does; no sha is kept in Git.

@@ -55,7 +55,7 @@ function ShippingCards({ error, disabled }: { error?: string; disabled?: boolean
 const meta = {
   title: 'Components/Radio',
   component: Radio,
-  args: { name: 'fulfilment-single', label: 'Ship complete', card: false, disabled: false, onChange: fn() },
+  args: { label: 'Ship complete', card: false, disabled: false, onChange: fn() },
   argTypes: {
     card: { control: 'boolean' },
     error: { control: 'text' },

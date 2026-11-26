@@ -9,6 +9,12 @@ const preview: Preview = {
     options: { storySort: { order: ['Foundations', 'Components', 'UnifyApps'] } },
   },
   decorators: [
+    // Scopes Tailwind's reset to the story (preview.css); display: contents, so it doesn't affect layout.
+    (Story) => (
+      <div className="ds-story">
+        <Story />
+      </div>
+    ),
     // tokens.css keys dark mode off a .dark class on an ancestor.
     withThemeByClassName({ themes: { light: '', dark: 'dark' }, defaultTheme: 'light' }),
   ],
