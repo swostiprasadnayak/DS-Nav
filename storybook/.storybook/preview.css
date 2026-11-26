@@ -1,0 +1,18 @@
+/* Storybook's stylesheet: the design system's public styles, compiled from source.
+   packages/design-system/src/styles.css scans ../dist for class names (it is the input to the package
+   build); here the sources are scanned instead, so Storybook needs no package build. */
+@import "../../packages/design-system/src/styles.css";
+
+@source "../../packages/design-system/src";
+@source "../stories";
+@source "../pages";
+@source "../../unifyapps/blocks";
+
+/* Class-based dark mode, as the docs site and tokens.css (.dark) use. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+}

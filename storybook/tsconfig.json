@@ -1,0 +1,21 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["vite/client", "node"],
+    // The package resolves to its source here, as .storybook/main.ts aliases it for Vite: the
+    // components manifest (for agents, via MCP) reads props from these files, and dist has none.
+    "baseUrl": ".",
+    "paths": {
+      "@navanta-ai/design-system": ["../packages/design-system/src/index.ts"],
+      "@navanta-ai/design-system/charts": ["../packages/design-system/src/charts/index.ts"]
+    }
+  },
+  "include": [
+    ".storybook/**/*",
+    "stories/**/*",
+    "pages/**/*",
+    "../unifyapps/blocks/**/*",
+    "../packages/design-system/src/**/*"
+  ]
+}

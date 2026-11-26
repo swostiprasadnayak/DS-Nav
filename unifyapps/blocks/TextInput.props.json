@@ -1,0 +1,10 @@
+{
+  "value": { "type": "string", "default": "", "description": "The text. Updated as the user types." },
+  "label": { "type": "string", "default": "Label" },
+  "placeholder": { "type": "string", "default": "" },
+  "helperText": { "type": "string", "default": "" },
+  "error": { "type": "string", "default": "", "description": "Shown in place of the helper text, and marks the field invalid." },
+  "size": { "type": "enum", "options": ["sm", "md", "lg"], "default": "md" },
+  "clearable": { "type": "boolean", "default": false },
+  "disabled": { "type": "boolean", "default": false }
+}

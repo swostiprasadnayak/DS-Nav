@@ -1,0 +1,15 @@
+{
+  "value": { "type": "string", "default": "", "description": "The chosen option's value. Updated when the user picks one." },
+  "options": {
+    "type": "json",
+    "default": [
+      { "value": "option-1", "label": "Option 1" },
+      { "value": "option-2", "label": "Option 2" }
+    ],
+    "description": "[{ value, label, group? }]. Options with the same group are listed under that heading."
+  },
+  "placeholder": { "type": "string", "default": "Select…" },
+  "size": { "type": "enum", "options": ["sm", "md", "lg"], "default": "md" },
+  "searchable": { "type": "boolean", "default": false },
+  "disabled": { "type": "boolean", "default": false }
+}

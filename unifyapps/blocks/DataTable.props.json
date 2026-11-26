@@ -1,0 +1,20 @@
+{
+  "columns": {
+    "type": "json",
+    "default": [
+      { "key": "id", "label": "ID" },
+      { "key": "name", "label": "Name" }
+    ],
+    "description": "[{ key, label, align?, sortable?, width?, format? }]. format is text (default), number, currency, percent, date or pill; a pill column maps each cell value to a tone, e.g. tones: { \"Open\": \"info\", \"Late\": \"danger\" } (info, success, warning, danger or neutral)."
+  },
+  "rows": {
+    "type": "json",
+    "default": [],
+    "description": "The records, one object per row, keyed by the columns' keys. Each row needs a unique id field."
+  },
+  "rowKey": { "type": "string", "default": "id", "description": "The field that identifies a row." },
+  "currency": { "type": "string", "default": "USD", "description": "ISO currency code for currency columns." },
+  "emptyMessage": { "type": "string", "default": "No records." },
+  "isLoading": { "type": "boolean", "default": false },
+  "value": { "type": "json", "default": null, "description": "The last row clicked. Set by the block when a row is clicked." }
+}

@@ -43,3 +43,11 @@ jobs:
 
       - name: Build the docs site
         run: npm run build -w docs
+
+      # A story that no longer builds, or a block the UnifyApps CLI can't package, fails the PR here
+      # rather than the deploy after the merge (storybook-unifyapps.yml).
+      - name: Build Storybook
+        run: npm run storybook:build
+
+      - name: Build the UnifyApps components
+        run: npm run unifyapps:build

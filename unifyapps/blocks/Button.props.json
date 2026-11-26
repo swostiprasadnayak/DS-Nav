@@ -1,0 +1,11 @@
+{
+  "label": { "type": "string", "default": "Button", "description": "The button text." },
+  "variant": {
+    "type": "enum",
+    "options": ["primary", "secondary", "outline", "ghost", "destructive", "link", "christy"],
+    "default": "primary"
+  },
+  "size": { "type": "enum", "options": ["sm", "md", "lg"], "default": "md" },
+  "disabled": { "type": "boolean", "default": false },
+  "fullWidth": { "type": "boolean", "default": false, "description": "Stretch to the width of the container." }
+}

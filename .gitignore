@@ -48,3 +48,8 @@ CLAUDE.md
 # test apps and builds
 navanta-test/
 *.tgz
+
+# storybook and the UnifyApps blocks
+storybook/storybook-static/
+unifyapps/.build/
+unifyapps/out/

@@ -1,0 +1,6 @@
+{
+  "value": { "type": "boolean", "default": false, "description": "On or off. Updated when the user flips it." },
+  "label": { "type": "string", "default": "Label" },
+  "helperText": { "type": "string", "default": "" },
+  "disabled": { "type": "boolean", "default": false }
+}

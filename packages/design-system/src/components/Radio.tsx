@@ -49,7 +49,7 @@ const Radio = React.forwardRef<HTMLInputElement, RadioProps>(
           aria-invalid={hasError || undefined}
           aria-describedby={displayHelper ? helperId : undefined}
           className={cn(
-            'peer size-4 shrink-0 rounded-full border border-input bg-background ring-offset-background appearance-none transition-colors cursor-pointer',
+            'peer m-0 size-4 shrink-0 rounded-full border border-input bg-background ring-offset-background appearance-none transition-colors cursor-pointer',
             // Selected: fill the whole circle with the neutral primary color (donut style)
             'checked:bg-primary checked:border-primary',
             'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',

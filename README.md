@@ -88,3 +88,17 @@ npm run build
 # Watch mode for iterative local development
 npm run dev
 ```
+
+## Storybook and UnifyApps
+
+```bash
+npm run storybook            # http://localhost:6006, from the component source
+npm run storybook:build      # storybook/storybook-static
+npm run unifyapps:build      # one UnifyApps custom component (zip) per block, see unifyapps/README.md
+```
+
+Stories live in `storybook/stories/` (the catalogue, "Components/…") and `unifyapps/blocks/` (the
+UnifyApps blocks, "UnifyApps/…", tagged `unifyapps`). After a merge to `main`, the
+`storybook-unifyapps` workflow builds the UnifyApps zips and pushes the Storybook image
+`navantadevacr.azurecr.io/ds-storybook:<sha>`, which is deployed to `storybook.priv.navanta.ai` with
+helm from Navanta-AI/helm-charts `charts/ds-storybook` (the run summary prints the command).
