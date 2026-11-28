@@ -7,14 +7,16 @@ import { cn } from '../utils/cn'
  *   neutral  — the primary text colour
  *   positive — a vivid green (`--text-success-vivid`, #10b981)
  *   warning  — a deep amber (`--text-warning-dark`, #92400e)
+ *   critical — the danger red (`--text-danger-vivid`, #dc2626): a figure that is wrong as it stands (unmet need, over a limit)
  */
-export type KpiFigureTileTone = 'neutral' | 'positive' | 'warning'
+export type KpiFigureTileTone = 'neutral' | 'positive' | 'warning' | 'critical'
 
 /** The figure's colour per tone. */
 const KPI_FIGURE_TILE_VALUE_COLOR: Readonly<Record<KpiFigureTileTone, string>> = {
   neutral: 'var(--text-primary)',
   positive: 'var(--text-success-vivid, #10b981)',
   warning: 'var(--text-warning-dark, #92400e)',
+  critical: 'var(--text-danger-vivid, #dc2626)',
 }
 
 /** What a loading tile shows in place of its figure. */

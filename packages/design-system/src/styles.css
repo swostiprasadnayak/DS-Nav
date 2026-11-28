@@ -243,6 +243,10 @@
     border-color: var(--number-stepper-focus-border, #18181b);
     box-shadow: 0 0 0 3px var(--number-stepper-focus-ring, rgba(24, 24, 27, 0.12));
   }
+  /* isInvalid: the edge in the danger red, focused or not. */
+  .ds-number-stepper:has(> input[aria-invalid='true']) {
+    border-color: var(--destructive);
+  }
   .ds-number-stepper > button {
     display: grid;
     place-items: center;

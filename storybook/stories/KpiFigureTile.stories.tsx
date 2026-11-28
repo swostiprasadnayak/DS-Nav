@@ -13,7 +13,7 @@ const meta = {
     isLead: false,
     isLoading: false,
   },
-  argTypes: { tone: { control: 'inline-radio', options: ['neutral', 'positive', 'warning'] } },
+  argTypes: { tone: { control: 'inline-radio', options: ['neutral', 'positive', 'warning', 'critical'] } },
   // One tile's width; a story showing several sets parameters.frameWidth.
   decorators: [(Story, { parameters }) => <div style={{ width: parameters.frameWidth ?? 300, maxWidth: '100%' }}><Story /></div>],
 } satisfies Meta<typeof KpiFigureTile>
@@ -24,6 +24,7 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 export const Positive: Story = { args: { label: 'Auto-released lines', value: '1.5K', foot: 'DC covers every store · no review needed', tone: 'positive' } }
 export const Warning: Story = { args: { label: 'Gap to plan', value: '-$1.2M', foot: 'Both axes, this quarter', tone: 'warning' } }
+export const Critical: Story = { args: { label: 'Unmet', value: '942', foot: 'net − allocated', tone: 'critical' } }
 export const Lead: Story = { args: { isLead: true, label: 'Gap to plan', value: '-$1.2M', foot: 'Both axes, this quarter', tone: 'warning' } }
 export const Openable: Story = { args: { onOpen: fn() } }
 export const Loading: Story = { args: { isLoading: true, onOpen: fn() } }

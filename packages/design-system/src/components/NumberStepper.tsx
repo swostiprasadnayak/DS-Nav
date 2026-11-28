@@ -54,7 +54,12 @@ export interface NumberStepperProps {
    * handling (Enter to apply, Escape to discard). Call `preventDefault()` to skip it.
    */
   onFieldKeyDown?: (event: React.KeyboardEvent<HTMLInputElement>) => void
-  /** Marks the field `aria-invalid`. Default false. */
+  /**
+   * Called when the field loses focus, e.g. to settle a typed value onto the caller's grid (whole cartons) once the person
+   * leaves it. Not called for a press on − or +, which keep focus in the field.
+   */
+  onFieldBlur?: (event: React.FocusEvent<HTMLInputElement>) => void
+  /** Marks the field `aria-invalid` and draws the control's edge in the danger red. Default false. */
   isInvalid?: boolean
   /** Focus the field on mount. Default false. */
   autoFocus?: boolean
@@ -125,6 +130,7 @@ function NumberStepper({
   decreaseLabel = `Less · ${label}`,
   increaseLabel = `More · ${label}`,
   onFieldKeyDown,
+  onFieldBlur,
   isInvalid = false,
   autoFocus,
   isFittingContainer = false,
@@ -203,6 +209,7 @@ function NumberStepper({
           onFocus={(event) => event.currentTarget.select()}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={handleFieldKeyDown}
+          onBlur={onFieldBlur}
           style={{ width: inputWidth }}
         />
         <button

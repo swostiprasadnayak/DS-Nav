@@ -8,6 +8,23 @@ user guidance / suggestions that drove each one. Newest session at the top.
 
 ---
 
+## 2026-11-28 — v0.6.1 · a critical figure, and a stepper that settles on leave
+
+**Suggestion:** "use the design-system component or upgrade it, not one made from scratch." The client portal's Re-Allocate
+window (Inventory planning) hand-built its figure tiles, to colour Unmet and an over-limit total red, and its quantity stepper,
+to snap a typed quantity to whole packs when the planner leaves the field. Both are upgrades here, so the window can use
+`KpiFigureTile` and `NumberStepper`.
+
+- **`KpiFigureTile` `tone: 'critical'`** — the figure in the danger red (`--text-danger-vivid`, #dc2626) for a figure that is
+  wrong as it stands. New member of the union; the other tones and the default are unchanged. Story `Critical`.
+  (`components/KpiFigureTile.tsx`)
+- **`NumberStepper` `onFieldBlur`** — called when the field loses focus, so a caller can settle a typed value onto its grid.
+  Not given, nothing changes. (`components/NumberStepper.tsx`)
+- **`NumberStepper` `isInvalid` draws** — the control's edge turns the danger red while `isInvalid` (it only set
+  `aria-invalid` before). The existing `Invalid` story shows it. (`styles.css`, `.ds-number-stepper:has(> input[aria-invalid='true'])`)
+
+---
+
 ## 2026-10-31 — v0.6.0 · store planner kit: pickers, editors, windows and bands
 
 ### 1. Four new components and three opt-in parameters
