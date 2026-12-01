@@ -8,6 +8,17 @@ user guidance / suggestions that drove each one. Newest session at the top.
 
 ---
 
+## 2026-12-01 — v0.7.0 · a loading state for tab counts
+
+**Suggestion:** tab counts vanished (or showed a false 0) while their data loaded; show the design-system circular loader
+instead.
+
+- **`TabItem.isBadgeLoading`** — renders an indeterminate `CircularProgress` in the count pill in every variant; it wins over
+  `badge`. Not given, nothing changes. The three duplicated pill renders now share one internal `TabBadge`. Story `LoadingCounts`.
+  (`components/Tabs.tsx`)
+
+---
+
 ## 2026-11-28 — v0.6.1 · a critical figure, and a stepper that settles on leave
 
 **Suggestion:** "use the design-system component or upgrade it, not one made from scratch." The client portal's Re-Allocate

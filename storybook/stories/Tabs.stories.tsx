@@ -85,3 +85,6 @@ export const FullWidth: Story = { args: { variant: 'pills', fullWidth: true } }
 export const DisabledTab: Story = {
   args: { tabs: orderTabs.map((tab) => (tab.id === 'cancelled' ? { ...tab, disabled: true } : tab)) },
 }
+export const LoadingCounts: Story = {
+  args: { tabs: orderTabs.map((tab) => (tab.badge === undefined ? tab : { ...tab, badge: undefined, isBadgeLoading: true })) },
+}

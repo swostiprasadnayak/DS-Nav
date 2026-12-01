@@ -483,7 +483,7 @@ A set of layered sections of content—known as tab panels—that are displayed 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `tabs` | `TabItem[]` | — | Array of tabs: { id, label, disabled?, badge?, icon?, tone? }. Pass `icon` (a Phosphor-style icon component) to render a leading icon alongside the label — supported in every variant. |
+| `tabs` | `TabItem[]` | — | Array of tabs: { id, label, disabled?, badge?, isBadgeLoading?, icon?, tone? }. Set `isBadgeLoading` to show a circular loader in the count pill while the count is fetching (wins over `badge`). Pass `icon` (a Phosphor-style icon component) to render a leading icon alongside the label — supported in every variant. |
 | `activeTab` | `string` | — | Id of the controlled active tab. |
 | `onChange` | `(id: string) => void` | — | Callback fired when a tab is clicked. |
 | `variant` | `'underline' \| 'pills' \| 'bordered'` | `'underline'` | Visual style of the tabs. |

@@ -609,7 +609,7 @@ export default function Example() {
     category: 'Data Display',
     importName: 'Tabs',
     props: [
-      { name: 'tabs', type: 'TabItem[]', description: 'Array of tabs: { id, label, disabled?, badge?, icon?, tone? }. Pass `icon` (a Phosphor-style icon component) to render a leading icon alongside the label — supported in every variant.' },
+      { name: 'tabs', type: 'TabItem[]', description: 'Array of tabs: { id, label, disabled?, badge?, isBadgeLoading?, icon?, tone? }. Set `isBadgeLoading` to show a circular loader in the count pill while the count is fetching (wins over `badge`). Pass `icon` (a Phosphor-style icon component) to render a leading icon alongside the label — supported in every variant.' },
       { name: 'activeTab', type: 'string', description: 'Id of the controlled active tab.' },
       { name: 'onChange', type: '(id: string) => void', description: 'Callback fired when a tab is clicked.' },
       { name: 'variant', type: "'underline' | 'pills' | 'bordered'", default: "'underline'", description: 'Visual style of the tabs.' },

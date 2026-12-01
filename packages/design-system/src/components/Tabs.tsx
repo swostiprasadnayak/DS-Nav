@@ -9,6 +9,14 @@ import React, {
   useId,
 } from 'react';
 import { cn } from '../utils/cn';
+import { CircularProgress } from './Progress';
+
+const BADGE_LOADER_SIZE = 12;
+const BADGE_LOADER_STROKE_WIDTH = 2;
+const COUNT_BADGE_CLASS =
+  'inline-flex items-center justify-center min-w-[18px] h-[18px] px-1.5 rounded-full text-[10px] font-semibold leading-none';
+const ACTIVE_COUNT_BADGE_CLASS = 'bg-primary/20 text-primary';
+const INACTIVE_COUNT_BADGE_CLASS = 'bg-muted-foreground/20 text-muted-foreground';
 
 /** Minimal structural type for a Phosphor-style icon component. */
 type TabIconComponent = React.ComponentType<{
@@ -23,6 +31,11 @@ export interface TabItem {
   label: string;
   disabled?: boolean;
   badge?: string | number;
+  /**
+   * Shows a circular loader in the count pill while the count is being fetched, so the
+   * tab neither hides its count nor shows a false `0`. Takes precedence over `badge`.
+   */
+  isBadgeLoading?: boolean;
   /** Leading icon rendered before the label — supported by every variant. */
   icon?: TabIconComponent;
   /** `critical` tints the leading icon red (urgency cue). */
@@ -69,6 +82,25 @@ const offsetLeftWithin = (el: HTMLElement, ancestor: HTMLElement): number => {
     node = node.offsetParent as HTMLElement | null;
   }
   return left;
+};
+
+/** Count pill for a tab: the circular loader while loading, else the badge, else nothing. */
+const TabBadge = ({ tab, className }: { tab: TabItem; className: string }) => {
+  if (!tab.isBadgeLoading && tab.badge === undefined) return null;
+  return (
+    <span className={className}>
+      {tab.isBadgeLoading ? (
+        <CircularProgress
+          indeterminate
+          size={BADGE_LOADER_SIZE}
+          strokeWidth={BADGE_LOADER_STROKE_WIDTH}
+          aria-label={`Loading ${tab.label} count`}
+        />
+      ) : (
+        tab.badge
+      )}
+    </span>
+  );
 };
 
 const tabSizes = {
@@ -234,18 +266,15 @@ const Tabs = forwardRef<HTMLDivElement, TabsProps>(
                         />
                       )}
                       {tab.label}
-                      {tab.badge !== undefined && (
-                        <span
-                          className={cn(
-                            'inline-flex items-center justify-center min-w-[16px] h-[18px] px-1.5 rounded-full text-xs',
-                            isActive
-                              ? 'gradient-badge text-[var(--text-inverse-muted)] font-semibold'
-                              : 'bg-[var(--surface-sunken)] text-[var(--text-secondary)] font-medium',
-                          )}
-                        >
-                          {tab.badge}
-                        </span>
-                      )}
+                      <TabBadge
+                        tab={tab}
+                        className={cn(
+                          'inline-flex items-center justify-center min-w-[16px] h-[18px] px-1.5 rounded-full text-xs',
+                          isActive
+                            ? 'gradient-badge text-[var(--text-inverse-muted)] font-semibold'
+                            : 'bg-[var(--surface-sunken)] text-[var(--text-secondary)] font-medium',
+                        )}
+                      />
                     </span>
                   </button>
                 );
@@ -330,14 +359,7 @@ const Tabs = forwardRef<HTMLDivElement, TabsProps>(
                       />
                     )}
                     {tab.label}
-                    {tab.badge !== undefined && (
-                      <span className={cn(
-                        'inline-flex items-center justify-center min-w-[18px] h-[18px] px-1.5 rounded-full text-[10px] font-semibold leading-none',
-                        isActive ? 'bg-primary/20 text-primary' : 'bg-muted-foreground/20 text-muted-foreground'
-                      )}>
-                        {tab.badge}
-                      </span>
-                    )}
+                    <TabBadge tab={tab} className={cn(COUNT_BADGE_CLASS, isActive ? ACTIVE_COUNT_BADGE_CLASS : INACTIVE_COUNT_BADGE_CLASS)} />
                   </span>
                 ) : (
                   <>
@@ -350,14 +372,7 @@ const Tabs = forwardRef<HTMLDivElement, TabsProps>(
                       />
                     )}
                     {tab.label}
-                    {tab.badge !== undefined && (
-                      <span className={cn(
-                        'inline-flex items-center justify-center min-w-[18px] h-[18px] px-1.5 rounded-full text-[10px] font-semibold leading-none',
-                        isActive ? 'bg-primary/20 text-primary' : 'bg-muted-foreground/20 text-muted-foreground'
-                      )}>
-                        {tab.badge}
-                      </span>
-                    )}
+                    <TabBadge tab={tab} className={cn(COUNT_BADGE_CLASS, isActive ? ACTIVE_COUNT_BADGE_CLASS : INACTIVE_COUNT_BADGE_CLASS)} />
                   </>
                 )}
               </button>
