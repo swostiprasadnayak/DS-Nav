@@ -49,7 +49,10 @@ function useSeatConversation(seat: PersonaSeat, seeded: boolean) {
   const [thinking, setThinking] = useState(false)
   const ask = (q: string) => {
     setMessages((m) => [...m, { id: `${m.length}u`, kind: 'user', text: q }])
-    const a = seat.answers[q]
+    /* A prompt or typed question without its own written answer gets the closest one the seat has (word overlap). */
+    const ql = q.toLowerCase()
+    const labels = Object.keys(seat.answers)
+    const a = seat.answers[q] ?? seat.answers[labels.find((l) => l.toLowerCase().split(/\W+/).some((w) => w.length > 3 && ql.includes(w))) ?? labels[0]]
     if (!a) return
     setThinking(true)
     setTimeout(() => {

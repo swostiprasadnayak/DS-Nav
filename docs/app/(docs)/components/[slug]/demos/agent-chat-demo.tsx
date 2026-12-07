@@ -1,33 +1,46 @@
 'use client'
 
 import { useState } from 'react'
-import { ArrowBendUpRight, ClockCounterClockwise, Gauge, MapPinLine, Package, Swap, Truck } from '@phosphor-icons/react'
-import {
-  AgentAskBar,
-  AgentChatPanel,
-  AgentChatProvider,
-  AgentExplainPopover,
-  AgentMascot,
-  AgentRail,
-  type AgentChatMessage,
-} from '@navanta-ai/design-system'
+import { AGENT_PROFILES, AgentChatPanel, AgentChatProvider, AgentMascot } from '@navanta-ai/design-system'
 import { ComponentPreview } from '@/app/components/component-preview'
 import type { ComponentMeta } from '@/lib/component-registry'
+import { DEMO_SEATS, seatFor, useSeatChat, type DemoSeat } from './agent-seats'
 
-const TOVA_LOGO = '/brand/agents/tova.png'
-const IRIS_LOGO = '/brand/agents/iris.png'
-/* V1 primary example: Iris on Fossil's planner seat (supply-chain portal, src/companies/fossil/data/chat-prompts.ts). */
-const IRIS_SUGGESTIONS = [
-  { label: 'Cover the gap', icon: Package },
-  { label: 'Weeks of supply', icon: Gauge },
-  { label: 'Transfer options', icon: Swap },
-  { label: 'Recent activity', icon: ClockCounterClockwise },
-]
-const SUGGESTIONS = [
-  { label: 'Reconcile ETAs', icon: MapPinLine },
-  { label: 'Dedicated vs bought', icon: Truck },
-  { label: 'Recovery options', icon: ArrowBendUpRight },
-]
+const V2_AGENTS = DEMO_SEATS.filter((s) => s.agent !== 'tova' && s.agent !== 'sawyer')
+
+function SeatSelect({ value, onChange, seats = DEMO_SEATS }: { value: string; onChange: (v: string) => void; seats?: DemoSeat[] }) {
+  return (
+    <label className="flex items-center gap-2 text-sm text-foreground">
+      Agent
+      <select aria-label="Agent" value={value} onChange={(e) => onChange(e.target.value)} className="rounded-md border border-border bg-background px-2 py-1 text-sm">
+        {seats.map((s) => (
+          <option key={s.agent} value={s.agent}>
+            {s.agentName} · {s.userName}, {s.role}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+/** The V2 dock chat as a live page in a frame: the mascot walks, the ask bar sits at the bottom, Explain opens the
+ *  popover, sending opens the floating panel with the seat's real answer. The frame keeps their fixed position inside. */
+function StageFrame({ view, height = 560 }: { view: 'askbar' | 'floating' | 'rail'; height?: number }) {
+  const seats = view === 'rail' ? DEMO_SEATS : V2_AGENTS
+  const [agent, setAgent] = useState(view === 'rail' ? 'iris' : 'atlas')
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <SeatSelect value={agent} onChange={setAgent} seats={seats} />
+      <iframe
+        key={`${agent}-${view}`}
+        title={`AI chat demo, ${agent}`}
+        src={`/demo/ai-chat?agent=${agent}&view=${view}`}
+        className="w-full rounded-lg border border-border bg-muted"
+        style={{ height }}
+      />
+    </div>
+  )
+}
 
 export function AgentMascotDemo({ meta }: { meta: ComponentMeta }) {
   return (
@@ -54,26 +67,39 @@ export function AgentRailDemo({ meta }: { meta: ComponentMeta }) {
       hideKnobs
       defaultChildren=""
       codeTemplate={() => `<AgentRail agentName="Tova" logoSrc="/brand/agents/tova.png" onOpen={openChat} />`}
-      renderPreview={() => (
-        <div className="flex h-[320px] w-full justify-end gap-6 rounded-lg border border-border">
-          <AgentRail agentName="Atlas" mascot="atlas" onOpen={() => undefined} />
-          <AgentRail agentName="Tova" logoSrc={TOVA_LOGO} onOpen={() => undefined} />
-        </div>
-      )}
+      renderPreview={() => <StageFrame view="rail" height={520} />}
     />
   )
 }
 
-function PanelPreview() {
-  const [messages, setMessages] = useState<AgentChatMessage[]>([])
-  const ask = (text: string) =>
-    setMessages((m) => [...m, { id: `${m.length}u`, kind: 'user', text }, { id: `${m.length}a`, kind: 'agent', text: 'Here is what I found. (Sample answer.)' }])
+function SeatPanel({ seat }: { seat: DemoSeat }) {
+  const c = useSeatChat(seat)
   return (
     <AgentChatProvider defaultOpen>
       <div className="flex h-[640px] w-full justify-end overflow-hidden rounded-lg border border-border">
-        <AgentChatPanel agentName="Iris" userName="Britney" logoSrc={IRIS_LOGO} contextLine="13 SKUs need their weeks of supply raised. Ask me:" suggestions={IRIS_SUGGESTIONS} messages={messages} onSend={ask} onNewChat={() => setMessages([])} />
+        <AgentChatPanel
+          agentName={seat.agentName}
+          userName={seat.userName}
+          logoSrc={`/${AGENT_PROFILES[seat.agent].logo}`}
+          contextLine={seat.intro}
+          suggestions={seat.prompts}
+          messages={c.messages}
+          isThinking={c.thinking}
+          onSend={c.ask}
+          onNewChat={c.reset}
+        />
       </div>
     </AgentChatProvider>
+  )
+}
+
+function PanelPreview() {
+  const [agent, setAgent] = useState('iris')
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <SeatSelect value={agent} onChange={setAgent} />
+      <SeatPanel key={agent} seat={seatFor(agent)} />
+    </div>
   )
 }
 
@@ -108,11 +134,7 @@ export function AgentAskBarDemo({ meta }: { meta: ComponentMeta }) {
       hideKnobs
       defaultChildren=""
       codeTemplate={() => `<AgentAskBar agentName="Atlas" mascot="atlas" onSend={ask} onExpand={openChat} />`}
-      renderPreview={() => (
-        <div className="pt-16">
-          <AgentAskBar agentName="Atlas" mascot="atlas" onSend={() => undefined} onExpand={() => undefined} />
-        </div>
-      )}
+      renderPreview={() => <StageFrame view="askbar" />}
     />
   )
 }
@@ -129,11 +151,7 @@ export function AgentExplainPopoverDemo({ meta }: { meta: ComponentMeta }) {
   answer="Open purchase orders: 3 need a decision, all lead-time moves."
   onFollowUp={() => openChat()}
 />`}
-      renderPreview={() => (
-        <div className="flex min-h-[240px] justify-end">
-          <AgentExplainPopover agentName="Atlas" subject="Open purchase orders" answer="Open purchase orders: 3 need a decision, all lead-time moves." onFollowUp={() => undefined} />
-        </div>
-      )}
+      renderPreview={() => <StageFrame view="askbar" />}
     />
   )
 }
@@ -149,11 +167,7 @@ export function FloatingAtlasDemo({ meta }: { meta: ComponentMeta }) {
   <AgentChatPanel agentName="Atlas" mascot="atlas" roams … />
   <FloatingAtlas agentName="Atlas" />
 </AgentChatProvider>`}
-      renderPreview={() => (
-        <p className="text-sm text-muted-foreground">
-          FloatingAtlas takes over the page (fixed to the window), so it is shown in Storybook: Components / AI chat / V2 Dock chat.
-        </p>
-      )}
+      renderPreview={() => <StageFrame view="floating" />}
     />
   )
 }
