@@ -21,6 +21,9 @@ import {
   AgentWaterfallCard,
   type AgentChatMessage,
   type Mascot,
+  AgentDraftWindow,
+  AgentHandOff,
+  ChatHistoryList,
 } from '@navanta-ai/design-system'
 import * as S from './agentResponseSamples'
 
@@ -414,5 +417,72 @@ export const SawyerResponses: Story = {
         card('4', <AgentFormCard variant="override-option" {...S.SAWYER_OVERRIDE} />),
       ]}
     />
+  ),
+}
+
+/* Agent-drafted message window: the portal's SuggestionModal, "Chase a supplier" (draftFor, src/components/chat/SuggestionModal.tsx). */
+const CHASE_DRAFT = `We still need a firm position on PO-4471 from Hoi Fung Housewares.
+
+This has been chased twice with no reply, and the committed date has now passed. Please come back with either a date you will stand behind or a clear statement that the line cannot be met, so we can move the volume rather than keep planning against a guess.
+
+Thanks,
+Target Supply Chain · Target`
+
+function DraftWindowDemo({ read = false }: { read?: boolean }) {
+  const [open, setOpen] = useState(true)
+  return (
+    <div style={{ padding: 24 }}>
+      <button type="button" onClick={() => setOpen(true)} style={{ color: 'var(--foreground)' }}>Open the window</button>
+      {read ? (
+        <AgentDraftWindow open={open} onClose={() => setOpen(false)} title="Lead time impact" agentName="Mercer"
+          answer={{ note: 'What the +10 days actually costs, downstream of you.', rows: [
+            { label: 'Planning', text: 'Six SKUs fall short of cover — safety stock has to rise on all of them' },
+            { label: 'Service', text: 'Four account orders move, two of them against booked crews' },
+            { label: 'Money', text: 'No unit-cost change; the cost is the re-promise and the expedites it triggers' },
+          ] }} />
+      ) : (
+        <AgentDraftWindow open={open} onClose={() => setOpen(false)} title="Chase a supplier" agentName="Mercer" party="Hoi Fung Housewares" reference="PO-4471" draft={CHASE_DRAFT} />
+      )}
+    </div>
+  )
+}
+
+/** The window an agent's drafted message opens in: edit, then Send (SuggestionModal / ContactModal draft). */
+export const DraftWindow: Story = { name: 'Draft window', render: () => <DraftWindowDemo /> }
+/** The same window for a read answer: note and rows, Close only. */
+export const DraftWindowRead: Story = { name: 'Draft window (read answer)', render: () => <DraftWindowDemo read /> }
+
+/** The agent hands the case to a person (escalation text from the portal's "Escalate a level" draft). */
+export const HandOff: Story = {
+  name: 'Hand-off to a person',
+  render: () => (
+    <div style={{ maxWidth: 380, padding: 24 }}>
+      <AgentHandOff
+        agentName="Mercer"
+        to="Marcus"
+        role="Buyer / Commodity Manager"
+        reason="We have chased Hoi Fung Housewares twice with no reply and the promise date is now at risk. This needs someone with scheduling authority."
+        done={['Chased the supplier — no reply (Today 09:12)', 'Chased the supplier — no reply (Yesterday 16:40)', 'Forwarder feed flagged the promise date at risk']}
+        actionLabel="Open PO-4471"
+        undoLabel="Keep it with Mercer"
+      />
+    </div>
+  ),
+}
+
+/** The chat history list (the panel's history menu), on its own. */
+export const HistoryList: Story = {
+  name: 'Chat history list',
+  render: () => (
+    <div style={{ maxWidth: 320, padding: 24 }}>
+      <ChatHistoryList
+        threads={[
+          { id: 11, title: 'Dedicated vs bought', at: Date.now() - 1000 * 60 * 42, path: '/logistics', pageLabel: 'Logistics' },
+          { id: 12, title: 'Warn the customer', at: Date.now() - 1000 * 60 * 60 * 26, path: '/logistics', pageLabel: 'Logistics' },
+        ]}
+        onPick={() => undefined}
+        onRecentActivity={() => undefined}
+      />
+    </div>
   ),
 }

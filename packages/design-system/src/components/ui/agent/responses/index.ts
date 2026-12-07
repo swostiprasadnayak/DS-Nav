@@ -32,3 +32,5 @@ export {
 export { AgentArtifactCard, type AgentArtifact } from "./AgentArtifactCard";
 export { AgentFactCard, type AgentFactCardProps, type AgentFact } from "./AgentFactCard";
 export { AgentSummaryCard, type AgentSummaryCardProps, type AgentSummaryItem } from "./AgentSummaryCard";
+export { AgentDraftWindow, type AgentDraftWindowProps } from "./AgentDraftWindow";
+export { AgentHandOff, type AgentHandOffProps } from "./AgentHandOff";

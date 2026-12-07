@@ -49,7 +49,8 @@ floating panel, ask bar and Explain callout. Its files are copied into the DS wi
 - **Agent responses** (`components/ui/agent/responses/`): the transcript cards from the supply-chain, Allison, W&B,
   Baladna AP and Shaw portals, one component per pattern with variants: bubbles, markdown, citation and follow-up chips,
   answer notices, run record, claim flow, call, waterfall, message / draft, email thread, PO state, override / build
-  forms, artifact, fact and summary cards. Story **AgentResponses** with a real conversation per agent.
+  forms, artifact, fact and summary cards, the hand-off to a person (`AgentHandOff`) and the agent-drafted message window
+  (`AgentDraftWindow`, from SuggestionModal / ContactModal). Story **AgentResponses** with a real conversation per agent.
 
 ---
 

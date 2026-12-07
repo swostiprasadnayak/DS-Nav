@@ -1949,5 +1949,7 @@ render in `AgentChatPanel` as `{ kind: 'card', node }`: `AgentMessageBubble` (+ 
 `AgentCitationChips`, `AgentFollowUpChips`, `AgentAnswerNotice`, `AgentRunCard` (+ `AgentRunOutcomeCard`,
 `AgentAttentionNote`), `AgentClaimFlow`, `AgentCallCard`, `AgentWaterfallCard`, `AgentMessageCard`, `AgentEmailThread`,
 `AgentPoStateCard`, `AgentFormCard` (override value / option, build), `AgentArtifactCard`, `AgentFactCard`,
-`AgentSummaryCard`, plus `AgentStatusChip` and `AgentStepper`. Storybook: **Components / AI chat / AgentResponses**, one
+`AgentSummaryCard`, `AgentHandOff` (the agent passes the case to a person), `AgentDraftWindow` (the agent-drafted
+message window: the portal's SuggestionModal / ContactModal draft), plus `AgentStatusChip` and `AgentStepper`. The chat
+turn, typing dots, history list (`ChatHistoryList`), options menu, edge resizer and AI disclaimer are part of `AgentChatPanel`. Storybook: **Components / AI chat / AgentResponses**, one
 story per card and a real conversation per agent.
