@@ -6,7 +6,7 @@ const preview: Preview = {
   parameters: {
     layout: 'padded',
     controls: { expanded: true, matchers: { color: /(background|color)$/i } },
-    options: { storySort: { order: ['Foundations', 'Components', 'UnifyApps'] } },
+    options: { storySort: { order: ['Foundations', 'Components', ['AI chat', ['V1 Right side panel (primary)', 'V2 Dock chat', '*'], '*'], 'UnifyApps'] } },
   },
   decorators: [
     // Scopes Tailwind's reset to the story (preview.css); display: contents, so it doesn't affect layout.

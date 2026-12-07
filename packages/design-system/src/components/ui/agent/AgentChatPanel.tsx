@@ -709,14 +709,17 @@ export interface AgentChatPanelProps {
   mascot?: Mascot | null;
   /** Where the mascot sprites are served. Default "/mascot". */
   mascotAssetBase?: string;
-  /** The portal's "roaming" agent (its mascot walks the page with FloatingAtlas): no rail, the dock / float toggle and
-   *  the options menu in the header, and the chat can float. Default false: the rail and the docked column. */
+  /** V2 dock chat: the portal's "roaming" agent (its mascot walks the page with FloatingAtlas): no rail, the dock / float
+   *  toggle and the options menu in the header, and the chat can float. Default false: V1, the primary right-side panel
+   *  (the rail and the docked column). */
   roams?: boolean;
   /** The disclaimer. Default "{agentName} is AI and can make mistakes. Please double-check responses." */
   disclaimer?: string;
 }
 
-/** The agent's chat: rail when closed, docked column or floating card when open. State (open, layout) comes from AgentChatProvider. */
+/** The agent's chat. V1 (primary, the default): the right-side panel, docked full height on the right, folding into the rail
+ *  when closed. V2 (dock chat): with `roams` and FloatingAtlas, the bottom ask bar expands into this panel, which can float.
+ *  State (open, layout "right" by default) comes from AgentChatProvider. */
 export interface AgentRailProps {
   agentName: string;
   onOpen: () => void;

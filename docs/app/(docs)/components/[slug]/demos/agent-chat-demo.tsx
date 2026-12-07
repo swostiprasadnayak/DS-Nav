@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ArrowBendUpRight, MapPinLine, Truck } from '@phosphor-icons/react'
+import { ArrowBendUpRight, ClockCounterClockwise, Gauge, MapPinLine, Package, Swap, Truck } from '@phosphor-icons/react'
 import {
   AgentAskBar,
   AgentChatPanel,
@@ -15,6 +15,14 @@ import { ComponentPreview } from '@/app/components/component-preview'
 import type { ComponentMeta } from '@/lib/component-registry'
 
 const TOVA_LOGO = '/brand/agents/tova.png'
+const IRIS_LOGO = '/brand/agents/iris.png'
+/* V1 primary example: Iris on Fossil's planner seat (supply-chain portal, src/companies/fossil/data/chat-prompts.ts). */
+const IRIS_SUGGESTIONS = [
+  { label: 'Cover the gap', icon: Package },
+  { label: 'Weeks of supply', icon: Gauge },
+  { label: 'Transfer options', icon: Swap },
+  { label: 'Recent activity', icon: ClockCounterClockwise },
+]
 const SUGGESTIONS = [
   { label: 'Reconcile ETAs', icon: MapPinLine },
   { label: 'Dedicated vs bought', icon: Truck },
@@ -63,7 +71,7 @@ function PanelPreview() {
   return (
     <AgentChatProvider defaultOpen>
       <div className="flex h-[640px] w-full justify-end overflow-hidden rounded-lg border border-border">
-        <AgentChatPanel agentName="Tova" userName="Terrence" logoSrc={TOVA_LOGO} contextLine="6 loads need you. Ask me:" suggestions={SUGGESTIONS} messages={messages} onSend={ask} onNewChat={() => setMessages([])} />
+        <AgentChatPanel agentName="Iris" userName="Britney" logoSrc={IRIS_LOGO} contextLine="13 SKUs need their weeks of supply raised. Ask me:" suggestions={IRIS_SUGGESTIONS} messages={messages} onSend={ask} onNewChat={() => setMessages([])} />
       </div>
     </AgentChatProvider>
   )
@@ -75,13 +83,14 @@ export function AgentChatPanelDemo({ meta }: { meta: ComponentMeta }) {
       meta={meta}
       hideKnobs
       defaultChildren=""
-      codeTemplate={() => `<AgentChatProvider>
+      codeTemplate={() => `// V1 (primary): the right-side panel, docked full height, opened from the rail
+<AgentChatProvider>
   <AgentChatPanel
-    agentName="Tova"
-    userName="Terrence"
-    logoSrc="/brand/agents/tova.png"
-    contextLine="6 loads need you. Ask me:"
-    suggestions={[{ label: 'Reconcile ETAs', icon: MapPinLine }]}
+    agentName="Iris"
+    userName="Britney"
+    logoSrc="/brand/agents/iris.png"
+    contextLine="13 SKUs need their weeks of supply raised. Ask me:"
+    suggestions={[{ label: 'Cover the gap', icon: Package }, { label: 'Weeks of supply', icon: Gauge }, { label: 'Transfer options', icon: Swap }, { label: 'Recent activity', icon: ClockCounterClockwise }]}
     messages={messages}
     isThinking={isThinking}
     onSend={ask}
@@ -142,7 +151,7 @@ export function FloatingAtlasDemo({ meta }: { meta: ComponentMeta }) {
 </AgentChatProvider>`}
       renderPreview={() => (
         <p className="text-sm text-muted-foreground">
-          FloatingAtlas takes over the page (fixed to the window), so it is shown in Storybook: Components / AI chat / AI chat experience (Atlas).
+          FloatingAtlas takes over the page (fixed to the window), so it is shown in Storybook: Components / AI chat / V2 Dock chat.
         </p>
       )}
     />

@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import {
   AGENT_PROFILES,
   AgentChatPanel,
@@ -20,7 +19,7 @@ import { PERSONA_SEATS, type PersonaSeat } from './agentPersonas'
 /* Every agent from the supply-chain portal (demo @ ff3f33c), on the seat it works, with that seat's real greeting, prompts
    and written answers (agentPersonas.ts). Logos and mascot sprites are served from docs/public (Storybook staticDirs). */
 
-const seatOf = (pack: string, persona: string) => PERSONA_SEATS.find((s) => s.pack === pack && s.persona === persona)!
+export const seatOf = (pack: string, persona: string) => PERSONA_SEATS.find((s) => s.pack === pack && s.persona === persona)!
 /** The seat each agent's story sits on: the base (Navanta) pack, and Greif's plant for Sawyer (the base pack has no plant). */
 const AGENT_SEAT: Record<AgentKey, PersonaSeat> = {
   atlas: seatOf('navanta', 'executive'),
@@ -86,19 +85,32 @@ function Page({ title, explain }: { title: string; explain?: React.ReactNode }) 
   )
 }
 
-type View = 'docked' | 'floating' | 'askbar'
+/** docked: V1 open; rail: V1 closed (the rail); askbar / floating: V2. */
+export type View = 'docked' | 'rail' | 'floating' | 'askbar'
 
-function AgentSeat({ agent, view, seat: seatProp, wearsWatch = false }: { agent: AgentKey; view: View; seat?: PersonaSeat; wearsWatch?: boolean }) {
-  const p = AGENT_PROFILES[agent]
+export function AgentSeat({ agent, view, seat: seatProp, wearsWatch = false, seeded, noMascot = false, offset = 0 }: {
+  agent: AgentKey
+  view: View
+  seat?: PersonaSeat
+  wearsWatch?: boolean
+  /** Open on the seat's first written answer. Default: on the agent's own seat, docked or floating. */
+  seeded?: boolean
+  /** Logo only, as Fossil's Iris (the portal keeps her side chat with her icon there). */
+  noMascot?: boolean
+  /** Room above the page for a control (the persona switcher). */
+  offset?: number
+}) {
+  const base = AGENT_PROFILES[agent]
+  const p = noMascot ? { ...base, mascot: null } : base
   const seat = seatProp ?? AGENT_SEAT[agent]
-  const c = useSeatConversation(seat, view !== 'askbar' && !seatProp)
+  const c = useSeatConversation(seat, seeded ?? ((view === 'docked' || view === 'floating') && !seatProp))
   /* Floating is the roaming agent's sheet in the portal; Tova and Sawyer never roamed there, so theirs is a DS extension. */
-  const roams = view !== 'docked'
+  const roams = view === 'floating' || view === 'askbar'
   const layout: ChatLayout = view === 'floating' ? 'float' : 'right'
   return (
     <AgentMascotAssets.Provider value={{ assetBase: '/mascot', wearsWatch }}>
-      <AgentChatProvider key={`${agent}-${view}-${seat.pack}-${seat.persona}`} defaultOpen={view !== 'askbar'} defaultLayout={layout}>
-        <div style={{ height: seatProp ? 'calc(100vh - 44px)' : '100vh', display: 'flex', background: 'var(--muted)' }}>
+      <AgentChatProvider key={`${agent}-${view}-${seat.pack}-${seat.persona}`} defaultOpen={view === 'docked' || view === 'floating'} defaultLayout={layout}>
+        <div style={{ height: offset ? `calc(100vh - ${offset}px)` : '100vh', display: 'flex', background: 'var(--muted)' }}>
           <Page
             title={`${seat.company} · ${p.name}`}
             explain={
@@ -127,14 +139,14 @@ function AgentSeat({ agent, view, seat: seatProp, wearsWatch = false }: { agent:
             roams={roams}
           />
         </div>
-        {view !== 'docked' && p.mascot && <FloatingAtlas agentName={p.name} mascot={p.mascot} wearsWatch={wearsWatch} />}
+        {roams && p.mascot && <FloatingAtlas agentName={p.name} mascot={p.mascot} wearsWatch={wearsWatch} />}
       </AgentChatProvider>
     </AgentMascotAssets.Provider>
   )
 }
 
 /** Pick any seat on any company pack: the panel loads that seat's own agent, greeting, prompts and answers. */
-function PersonaSwitcher() {
+export function PersonaSwitcher() {
   const [i, setI] = useState(0)
   const seat = PERSONA_SEATS[i]
   const agent = seat.agent.toLowerCase() as AgentKey
@@ -167,52 +179,8 @@ function PersonaSwitcher() {
         </select>
       </label>
       <div style={{ paddingTop: 44 }}>
-        <AgentSeat key={i} agent={agent} view="docked" seat={{ ...seat, answers: seat.answers }} wearsWatch={seat.pack === 'fossil'} />
+        <AgentSeat key={i} agent={agent} view="docked" seat={seat} seeded={false} offset={44} noMascot={seat.pack === 'fossil' && agent === 'iris'} wearsWatch={seat.pack === 'fossil'} />
       </div>
     </div>
   )
 }
-
-const meta = {
-  title: 'Components/AI chat/Agents',
-  parameters: { layout: 'fullscreen', docs: { story: { inline: false, height: '760px' } } },
-} satisfies Meta
-
-export default meta
-type Story = StoryObj<typeof meta>
-
-const story = (agent: AgentKey, view: View, extra: Partial<Story> = {}): Story => ({ render: () => <AgentSeat agent={agent} view={view} />, ...extra })
-
-/** Atlas, the executive agent (Dana): the ringed-globe logo in the rail and header, his mascot in the panel. */
-export const AtlasDocked = story('atlas', 'docked')
-export const AtlasFloating = story('atlas', 'floating')
-/** Atlas roams the page with his ask bar; Explain on a card. */
-export const AtlasAskBar = story('atlas', 'askbar')
-/** Fossil's Atlas wears his watch. */
-export const AtlasWithWatch: Story = { render: () => <AgentSeat agent="atlas" view="askbar" seat={seatOf('fossil', 'executive')} wearsWatch /> }
-
-/** Mercer, the buying agent (Marcus): the blue plush in his cowboy hat. */
-export const MercerDocked = story('mercer', 'docked')
-export const MercerFloating = story('mercer', 'floating')
-export const MercerAskBar = story('mercer', 'askbar')
-
-/** Iris, the planning agent (Priya): the pink plush bunny, typing on her phone while you type. */
-export const IrisDocked = story('iris', 'docked')
-export const IrisFloating = story('iris', 'floating')
-export const IrisAskBar = story('iris', 'askbar')
-
-/** Christy, the service agent (Daniela): the cream plush lamb, with her headset. */
-export const ChristyDocked = story('christy', 'docked')
-export const ChristyFloating = story('christy', 'floating')
-export const ChristyAskBar = story('christy', 'askbar')
-
-/** Tova, the logistics coordinator (Terrence): logo only, no mascot. */
-export const TovaDocked = story('tova', 'docked')
-export const TovaFloating = story('tova', 'floating')
-
-/** Sawyer, the scheduling agent (Rowan, Greif's La Porte plant): logo only, no mascot. */
-export const SawyerDocked = story('sawyer', 'docked')
-export const SawyerFloating = story('sawyer', 'floating')
-
-/** Every persona on every company pack (and Baladna's Plant 3 app), with its real greeting and prompts. */
-export const Personas: Story = { render: () => <PersonaSwitcher /> }

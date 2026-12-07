@@ -69,7 +69,7 @@ your app in its dark context and the DS tokens flip automatically).
 
 **Layout** — [Breadcrumbs](#breadcrumbs) · [Page Heading](#page-heading) · [Side Navigation](#side-nav) · [Detail Panel](#detail-panel)
 
-**AI chat** — [Agent Mascot](#agent-mascot) · [Agent Rail](#agent-rail) · [Agent Chat Panel](#agent-chat-panel) · [Agent Ask Bar](#agent-ask-bar) · [Agent Explain Popover](#agent-explain-popover) · [Floating Atlas](#floating-atlas) · [Agent Profiles](#agent-profiles) · [Agent Responses](#agent-responses)
+**AI chat** — **V1 Right side panel (Primary, default):** [Agent Chat Panel](#agent-chat-panel) · [Agent Rail](#agent-rail) — **V2 Dock chat:** [Floating Atlas](#floating-atlas) · [Agent Ask Bar](#agent-ask-bar) · [Agent Explain Popover](#agent-explain-popover) — shared: [Agent Mascot](#agent-mascot) · [Agent Profiles](#agent-profiles) · [Agent Responses](#agent-responses)
 
 ---
 
@@ -1843,6 +1843,20 @@ Theme hooks: `--ai-recommendation-band-background` (`#f5efff`), `--ai-recommenda
 
 ## AI chat experience
 
+Two versions:
+
+1. **V1 Right side panel — Primary / default.** `AgentChatPanel` docked full height on the right, opened from
+   `AgentRail`. Header: the agent's logo and purple name, history, close. The agent's orb centred, "Hi, {userName}. I'm
+   here to help.", the seat's line, prompt buttons with icons, the composer (attach, send) and the grey disclaimer. The
+   reference is Iris on Fossil (Britney: "13 SKUs need their weeks of supply raised. Ask me:" — Cover the gap, Weeks of
+   supply, Transfer options, Recent activity); Tova on Logistics is the same layout. This is what you get with no
+   options: `AgentChatProvider` defaults to `layout: "right"`, `roams` defaults to false.
+2. **V2 Dock chat.** `FloatingAtlas` puts the mascot in a bottom ask bar (`AgentAskBar`) that expands into the panel
+   (`roams`), which floats and moves or docks left / right; `AgentExplainPopover` explains a card.
+
+Storybook: **Components / AI chat / V1 Right side panel (primary)** (Iris first, then Tova and the others, Personas), then
+**Components / AI chat / V2 Dock chat**.
+
 Ported from the supply-chain portal (Navanta-AI/navanta-supply-chain, `demo` @ `ff3f33c`): `ChatPanel.tsx`,
 `ChatHistoryList.tsx`, `FloatingAtlas.tsx`, `GlobeMascot.tsx`, `ChatPanelContext.tsx` and their CSS. Markup, classes and
 behaviour are the portal's; persona, route, company and data became props. Two agent identities: a **logo** agent
@@ -1852,7 +1866,6 @@ with `FloatingAtlas` and whose chat docks right, left or floats.
 Setup: wrap in `AgentChatProvider`; import `@navanta-ai/design-system/styles.css` (it carries the chat and mascot CSS);
 serve the mascot sprite folders (`atlas-v2`, `atlas-v2-nowatch`, `mercer-v3`, …) under `/mascot` or set `assetBase`
 (or `AgentMascotAssets`); mark the page area with `data-page-area` / `data-page-scroll` for `FloatingAtlas`.
-Storybook: **Components / AI chat**, with "AI chat experience" (Tova) and "AI chat experience (Atlas)".
 
 ```tsx
 <AgentChatProvider>
@@ -1925,8 +1938,8 @@ seat, one line on what it does, logo path (`brand/agents/<key>.png`), mascot (or
 | Sawyer | Scheduling agent · plant | logo only | — |
 
 Serve `brand/agents/*.png` and the sprite folders `atlas-v2`, `atlas-v2-nowatch`, `mercer-v3`, `iris`, `christy` (Iris and
-Christy use AVIF strips). Storybook: **Components / AI chat / Agents** — docked, floating and ask bar per agent, and
-**Personas**, every seat on every company pack (and Baladna's Plant 3 app) with its real greeting and prompts.
+Christy use AVIF strips). Storybook: every agent in **V1 Right side panel (primary)** and **V2 Dock chat**; **Personas** (in V1)
+shows every seat on every company pack (and Baladna's Plant 3 app) with its real greeting and prompts.
 
 ### Agent Responses
 <a id="agent-responses"></a>

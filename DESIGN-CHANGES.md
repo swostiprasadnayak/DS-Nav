@@ -35,11 +35,15 @@ floating panel, ask bar and Explain callout. Its files are copied into the DS wi
   `docs/public`, served to Storybook via `staticDirs`.
 - Stories with the portal's sample data (Tova on Logistics, Atlas on the Executive dashboard), docs registry and demos,
   `COMPONENTS.md`. Replaces the hand-built first pass of these components. No version bump.
+- **Two versions, V1 primary.** V1 Right side panel (`AgentChatPanel` docked right, from the rail) is the primary and
+  default AI chat; V2 Dock chat (`FloatingAtlas` ask bar expanding into a floatable panel) second. Docs registry, docs page
+  demo (now Iris on Fossil), Storybook order and `COMPONENTS.md` list V1 first.
 - **Every agent and persona.** `AGENT_PROFILES` / `agentProfile` (from `persona.ts`, `AgentOrb.tsx`, `atlasAssets.ts`):
   Atlas, Mercer, Iris, Christy, Tova and Sawyer with role, seat, logo, mascot and tint. Iris and Christy sprites and the
   Iris / Christy / Sawyer marks added to `docs/public`. `FloatingAtlas` takes `assetBase` / `wearsWatch`; the panel's
   mascot passes `mascotAssetBase`; a roaming agent without a mascot keeps its logo in the empty state.
-  Stories: **Agents** (docked, floating, ask bar + Explain per agent; Atlas with his watch) and **Personas** (59 seats
+  Stories: **V1 Right side panel (primary)** (Iris on Fossil as the default example, then Tova and the others) and **V2 Dock
+  chat** (ask bar + Explain and floating per agent; Atlas with his watch), and **Personas** (59 seats
   across 12 company packs and Baladna's Plant 3 app, each with its real greeting, prompts and written answers, generated
   from the packs' `chat-prompts.ts`). `AgentMascot` stories for Iris and Christy.
 - **Agent responses** (`components/ui/agent/responses/`): the transcript cards from the supply-chain, Allison, W&B,
