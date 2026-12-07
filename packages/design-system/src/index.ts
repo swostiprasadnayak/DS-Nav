@@ -205,3 +205,6 @@ export {
   type AiRecommendationBandProps,
   type AiRecommendationBandOverride,
 } from './components/AiRecommendationBand'
+
+// AI chat experience: the agent's rail, chat panel (docked / floating), ask bar, explain callout and mascot.
+export * from './components/ui/agent'

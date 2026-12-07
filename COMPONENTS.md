@@ -69,6 +69,8 @@ your app in its dark context and the DS tokens flip automatically).
 
 **Layout** — [Breadcrumbs](#breadcrumbs) · [Page Heading](#page-heading) · [Side Navigation](#side-nav) · [Detail Panel](#detail-panel)
 
+**AI chat** — [Agent Mascot](#agent-mascot) · [Agent Rail](#agent-rail) · [Agent Chat Panel](#agent-chat-panel) · [Agent Ask Bar](#agent-ask-bar) · [Agent Explain Popover](#agent-explain-popover)
+
 ---
 
 ## Forms
@@ -1838,3 +1840,127 @@ A 12px-radius band on `#f5efff`: a 12px-padded body (8px gaps; `isBare`: no tint
 | `secondaryActions` | `ReactNode` | — | |
 
 Theme hooks: `--ai-recommendation-band-background` (`#f5efff`), `--ai-recommendation-band-footer-background` (`linear-gradient(90deg, #f3ecfe 0%, #ebdfff 72.227%)`), `--ai-recommendation-band-caption-color` (`#59349c`), `--ai-recommendation-band-heading-color` (`#181a1b`).
+
+## AI chat experience
+
+Five pieces for an agent's chat, all driven by props (no data or store). Each takes the agent's name and, optionally, a
+mascot image URL (`mascotSrc`); without one the AI star stands in. Colours come from the theme tokens, so light and dark
+both work; the Explain callout uses `--surface-inverse`, so it is dark in light mode and light in dark mode, like Tooltip.
+Storybook: **Components / AI chat**, with a combined "AI chat experience" story.
+
+### Agent Mascot
+
+<a id="agent-mascot"></a>
+**Import:** `import { AgentMascot } from '@navanta-ai/design-system'` (Data Display)
+
+```tsx
+<AgentMascot src="/mascot/atlas.webp" alt="Atlas" size="lg" />
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `src` | `string` | — | Square image. Omit (or a failed load) shows the AI star. |
+| `alt` | `string` | `''` | Empty = decorative. |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| number` | `'md'` | 24 / 32 / 48 / 72 / 112 px, or any px. |
+
+### Agent Rail
+
+<a id="agent-rail"></a>
+**Import:** `import { AgentRail } from '@navanta-ai/design-system'` (Layout)
+
+A 48px right rail: the mark, the vertical name, a chat button. The whole strip opens the chat.
+
+```tsx
+<AgentRail agentName="Atlas" mascotSrc="/mascot/atlas.webp" onOpen={() => setOpen(true)} />
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `agentName` / `onOpen` | `string` / `() => void` | — | |
+| `mascotSrc` / `logo` | `string` / `ReactNode` | — | `logo` wins. |
+| `isOpen` / `isDisabled` | `boolean` | `false` | |
+| `openLabel` | `string` | `"Open {agentName}"` | |
+
+### Agent Chat Panel
+
+<a id="agent-chat-panel"></a>
+**Import:** `import { AgentChatPanel } from '@navanta-ai/design-system'` (Layout)
+
+`mode: 'docked' | 'floating'`. Docked: a full-height column (380px) with a left hairline. Floating: a fixed frosted card
+(400 × 600, 20px radius) with the mascot over its top edge. Header: name, history, dock / float, close. Empty: mascot,
+"Hi, {userName}. I'm here to help.", the context line, suggested-prompt buttons with icons. Then the transcript (user
+bubbles right on the sunken surface, agent answers under its name), the composer (attach, send; Enter sends, Shift+Enter
+breaks the line, send disabled when empty) and the AI disclaimer.
+
+```tsx
+<AgentChatPanel
+  agentName="Atlas"
+  mode={mode}
+  onModeChange={setMode}
+  mascotSrc="/mascot/atlas.webp"
+  userName="Stephanie"
+  contextLine="I can see your open orders, stock and suppliers."
+  suggestions={[{ label: 'Why did fill rate drop this week?', icon: ChartLine }]}
+  onSuggestionSelect={ask}
+  messages={messages}
+  isThinking={isThinking}
+  onSend={ask}
+  onClose={() => setOpen(false)}
+/>
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `agentName` / `onClose` / `onSend` | | — | Required. |
+| `mode` / `onModeChange` | `'docked' \| 'floating'` | `'docked'` | The toggle shows with `onModeChange`. |
+| `onHistory` / `onAttach` | `() => void` | — | Each shows its button. |
+| `mascotSrc` / `userName` / `contextLine` | | — | |
+| `suggestions` / `onSuggestionSelect` | `{ label, icon? }[]` / `(label) => void` | `[]` | |
+| `messages` | `{ id, role: 'user' \| 'agent', content: ReactNode }[]` | `[]` | |
+| `isThinking` / `isDisabled` | `boolean` | `false` | |
+| `error` | `string` | — | Shown over the composer, `role="alert"`. |
+| `placeholder` / `disclaimer` | `string` / `ReactNode` | `"Ask any question..."` / `"{agentName} is AI and can make mistakes. Please double-check responses."` | |
+| `shouldManageFocus` | `boolean` | `true` | Focus the composer on mount; back to the opener on unmount. |
+| `width` / `floatingSize` / `floatingPosition` | | `380` / `{ width: 400, height: 600 }` / `{ right: 24, bottom: 24 }` | |
+
+### Agent Ask Bar
+
+<a id="agent-ask-bar"></a>
+**Import:** `import { AgentAskBar } from '@navanta-ai/design-system'` (Forms)
+
+A floating pill (560px, 16px radius) at the bottom of the page: mascot, a field that grows to five lines, mic, send,
+expand, and a grip that moves it left / centre / right (drag or arrow keys). Cmd / Ctrl + Enter sends; Escape clears.
+
+```tsx
+<AgentAskBar agentName="Atlas" mascotSrc="/mascot/atlas.webp" onSend={ask} onMicToggle={toggleMic} isListening={listening} onExpand={openChat} />
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `agentName` / `onSend` | | — | Required. |
+| `mascotSrc` / `placeholder` | `string` | — / `"Ask {agentName} anything"` | |
+| `onMicToggle` / `isListening` / `listeningText` | | — / `false` / `''` | The mic shows with `onMicToggle`. |
+| `onExpand` / `hasOpenConversation` | | — / `false` | |
+| `placement` / `onPlacementChange` | `'left' \| 'center' \| 'right'` | `'center'` | The grip shows with `onPlacementChange`. |
+| `isFixed` / `isDisabled` / `width` | | `true` / `false` / `560` | |
+
+### Agent Explain Popover
+
+<a id="agent-explain-popover"></a>
+**Import:** `import { AgentExplainPopover } from '@navanta-ai/design-system'` (Feedback)
+
+An outline "Explain" button that opens a dark 272px callout: the agent's name, the explanation (or "Looking at
+{subject}" with dots), close, and "Ask {agentName} a follow-up". Built on Popover: Escape and an outside click close it.
+
+```tsx
+<AgentExplainPopover agentName="Atlas" subject="Fill rate" text="Fill rate fell 3 points this week…" onFollowUp={() => openChat()} />
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `agentName` | `string` | — | |
+| `text` / `isThinking` / `subject` | | — / `false` / — | |
+| `onFollowUp` | `() => void` | — | Shows the action. |
+| `open` / `onOpenChange` | | — | Controlled. |
+| `trigger` / `triggerLabel` | render prop / `string` | — / `"Explain"` | |
+| `align` / `width` | `'start' \| 'end'` / `number` | `'start'` / `272` | |

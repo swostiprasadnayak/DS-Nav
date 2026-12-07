@@ -8,6 +8,34 @@ user guidance / suggestions that drove each one. Newest session at the top.
 
 ---
 
+## Unreleased
+
+### AI chat experience: rail, chat panel, ask bar, explain callout, mascot
+
+**Suggestion:** the supply-chain portal's agent chat (ChatPanel docked / floating, the agent rail, and FloatingAtlas's mascot,
+ask bar and Explain bubble) was hand-built in the portal. Bring it into the design system as prop-driven pieces so any
+portal can use it with its own agent, with no portal data or store.
+
+- **`AgentMascot`**: an image avatar at named sizes (24–112px) or any px; the AI star stands in when there is no image or it
+  fails to load. (`components/ui/agent/AgentMascot.tsx`)
+- **`AgentRail`**: the 48px right rail, mark plus vertical name plus chat button; the whole strip opens the chat.
+  (`components/ui/agent/AgentRail.tsx`)
+- **`AgentChatPanel`** with `mode: 'docked' | 'floating'`: header (name, history, dock / float toggle, close), greeting
+  "Hi, {userName}. I'm here to help." with context line and suggested prompts, transcript (`role="log"`), composer (attach,
+  send disabled when empty, Enter sends), AI disclaimer; floating is a frosted card with the mascot over its top edge.
+  Escape closes; focus returns to the opener. (`components/ui/agent/AgentChatPanel.tsx`)
+- **`AgentAskBar`**: the floating pill, mascot, growing field, mic (`aria-pressed`, pulse while listening), send, expand
+  (dot when a chat is waiting) and a left / centre / right grip (drag or arrow keys). (`components/ui/agent/AgentAskBar.tsx`)
+- **`AgentExplainPopover`**: an "Explain" button and a dark callout on `--surface-inverse`, built on `Popover`, with a
+  thinking line and "Ask {agent} a follow-up". (`components/ui/agent/AgentExplainPopover.tsx`)
+- Styles and keyframes (`.ds-agent-*`) use only theme variables and stop under reduced motion. (`styles.css`)
+- Exports in `index.ts`; stories under Components / AI chat with a combined "AI chat experience" story
+  (`storybook/stories/Agent*.stories.tsx`, `AiChatExperience.stories.tsx`, sample mascot in `storybook/stories/assets/`);
+  docs entries and demos (`docs/lib/component-registry.ts`, `demos/agent-chat-demo.tsx`, `docs/public/mascot/`); `COMPONENTS.md`.
+- New components only; nothing existing changes. No new tokens.
+
+---
+
 ## 2026-12-01 — v0.7.0 · a loading state for tab counts
 
 **Suggestion:** tab counts vanished (or showed a false 0) while their data loaded; show the design-system circular loader
