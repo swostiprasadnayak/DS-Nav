@@ -69,7 +69,7 @@ your app in its dark context and the DS tokens flip automatically).
 
 **Layout** — [Breadcrumbs](#breadcrumbs) · [Page Heading](#page-heading) · [Side Navigation](#side-nav) · [Detail Panel](#detail-panel)
 
-**AI chat** — [Agent Mascot](#agent-mascot) · [Agent Rail](#agent-rail) · [Agent Chat Panel](#agent-chat-panel) · [Agent Ask Bar](#agent-ask-bar) · [Agent Explain Popover](#agent-explain-popover) · [Floating Atlas](#floating-atlas)
+**AI chat** — [Agent Mascot](#agent-mascot) · [Agent Rail](#agent-rail) · [Agent Chat Panel](#agent-chat-panel) · [Agent Ask Bar](#agent-ask-bar) · [Agent Explain Popover](#agent-explain-popover) · [Floating Atlas](#floating-atlas) · [Agent Profiles](#agent-profiles) · [Agent Responses](#agent-responses)
 
 ---
 
@@ -1908,4 +1908,33 @@ Storybook: **Components / AI chat**, with "AI chat experience" (Tova) and "AI ch
 
 ### Floating Atlas
 <a id="floating-atlas"></a>
-**Import:** `import { FloatingAtlas } from '@navanta-ai/design-system'` (Layout) — `agentName`, `mascot`. The roaming mascot with its ask bar; needs `AgentChatProvider`.
+**Import:** `import { FloatingAtlas } from '@navanta-ai/design-system'` (Layout) — `agentName`, `mascot`, `assetBase`, `wearsWatch`. The roaming mascot with its ask bar; needs `AgentChatProvider`.
+
+### Agent Profiles
+<a id="agent-profiles"></a>
+**Import:** `import { AGENT_PROFILES, agentProfile } from '@navanta-ai/design-system'` — the portal's six agents: name, role,
+seat, one line on what it does, logo path (`brand/agents/<key>.png`), mascot (or null) and marble tint.
+
+| Agent | Role · seat | Mark | Mascot wears |
+|---|---|---|---|
+| Atlas | Executive agent · executive | logo + `atlas` mascot | watch on Fossil only (`wearsWatch`) |
+| Mercer | Buying agent · buyer | logo + `mercer` mascot | cowboy hat; binoculars |
+| Iris | Planning agent · planner | logo + `iris` mascot | phone (typing); Fossil keeps the logo |
+| Christy | Service agent · CSR | logo + `christy` mascot | headset |
+| Tova | Logistics coordinator · logistics | logo only | — |
+| Sawyer | Scheduling agent · plant | logo only | — |
+
+Serve `brand/agents/*.png` and the sprite folders `atlas-v2`, `atlas-v2-nowatch`, `mercer-v3`, `iris`, `christy` (Iris and
+Christy use AVIF strips). Storybook: **Components / AI chat / Agents** — docked, floating and ask bar per agent, and
+**Personas**, every seat on every company pack (and Baladna's Plant 3 app) with its real greeting and prompts.
+
+### Agent Responses
+<a id="agent-responses"></a>
+**Import:** `import { AgentMessageBubble, AgentMarkdown, AgentRunCard, … } from '@navanta-ai/design-system'` — the
+transcript pieces the portals' agents answer with (supply chain, Allison, W&B, Baladna AP, Shaw), as prop-driven cards that
+render in `AgentChatPanel` as `{ kind: 'card', node }`: `AgentMessageBubble` (+ `AgentTypingDots`), `AgentMarkdown`,
+`AgentCitationChips`, `AgentFollowUpChips`, `AgentAnswerNotice`, `AgentRunCard` (+ `AgentRunOutcomeCard`,
+`AgentAttentionNote`), `AgentClaimFlow`, `AgentCallCard`, `AgentWaterfallCard`, `AgentMessageCard`, `AgentEmailThread`,
+`AgentPoStateCard`, `AgentFormCard` (override value / option, build), `AgentArtifactCard`, `AgentFactCard`,
+`AgentSummaryCard`, plus `AgentStatusChip` and `AgentStepper`. Storybook: **Components / AI chat / AgentResponses**, one
+story per card and a real conversation per agent.

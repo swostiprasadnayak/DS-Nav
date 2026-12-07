@@ -6,7 +6,7 @@ const meta = {
   component: AgentMascot,
   args: { mascot: 'atlas', variant: 'full', size: 128, interactive: true, alt: 'Atlas. Click to wave hello' },
   argTypes: {
-    mascot: { control: 'inline-radio', options: ['atlas', 'mercer'] },
+    mascot: { control: 'inline-radio', options: ['atlas', 'mercer', 'iris', 'christy'] },
     variant: { control: 'inline-radio', options: ['face', 'full'] },
   },
 } satisfies Meta<typeof AgentMascot>
@@ -24,3 +24,9 @@ export const WithHat: Story = { args: { mascot: 'mercer', alt: 'Mercer' } }
 export const WithWatch: Story = { args: { wearsWatch: true } }
 /** A wrong asset folder: the image is missing. */
 export const Error: Story = { args: { assetBase: '/missing' } }
+/** Iris, the planning agent: the pink plush bunny; inspecting, she types on her phone. */
+export const Iris: Story = { args: { mascot: 'iris', alt: 'Iris' } }
+export const IrisTyping: Story = { args: { mascot: 'iris', alt: 'Iris', inspecting: true } }
+/** Christy, the service agent: the cream plush lamb; inspecting, she puts on her headset. */
+export const Christy: Story = { args: { mascot: 'christy', alt: 'Christy' } }
+export const ChristyHeadset: Story = { args: { mascot: 'christy', alt: 'Christy', inspecting: true } }

@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { AiStar } from "../AiStar";
 import { Button } from "../../Button";
 import { ArrowsOutSimple, ChatCircleDots, ChatText, DotsSixVertical, Microphone, PaperPlaneRight, X, ArrowUUpLeft } from "@phosphor-icons/react";
 import { useChatPanel } from "./AgentChatContext";
-import { GlobeMascot, mascotFor, type Mascot } from "./AgentMascot";
+import { AgentMascotAssets, GlobeMascot, mascotFor, type Mascot } from "./AgentMascot";
 
 /**
  * Atlas out on the page, not inside the chat panel (Ashish, 26 Nov: "the mascot should be movable to any place …
@@ -298,10 +298,22 @@ function recognizer(): (new () => Recognition) | null {
  * explains what it is dropped on) with its ask bar docked at the bottom. The portal read the seat's agent from the
  * persona; here it is `agentName` (and `mascot`, which defaults from the name). Needs an `AgentChatProvider` above it.
  */
-export function FloatingAtlas({ agentName, mascot: mascotProp }: { agentName: string; mascot?: Mascot }) {
+export function FloatingAtlas({ agentName, mascot: mascotProp, assetBase, wearsWatch }: {
+  agentName: string;
+  mascot?: Mascot;
+  /** Where the sprites are served. Default: the AgentMascotAssets context ("/mascot"). */
+  assetBase?: string;
+  /** Atlas with his watch (the portal shows it on Fossil only). Default: the AgentMascotAssets context (false). */
+  wearsWatch?: boolean;
+}) {
   const mascot = mascotProp ?? mascotFor(agentName) ?? "atlas";
+  const assets = useContext(AgentMascotAssets);
   /* Keyed by the mascot, so switching seats starts the other agent afresh at his own spot. */
-  return <RoamingMascot key={mascot} name={agentName} mascot={mascot} />;
+  return (
+    <AgentMascotAssets.Provider value={{ assetBase: assetBase ?? assets.assetBase, wearsWatch: wearsWatch ?? assets.wearsWatch }}>
+      <RoamingMascot key={`${mascot}-${wearsWatch ? "w" : ""}`} name={agentName} mascot={mascot} />
+    </AgentMascotAssets.Provider>
+  );
 }
 
 function RoamingMascot({ name, mascot }: { name: string; mascot: Mascot }) {

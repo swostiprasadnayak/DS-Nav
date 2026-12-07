@@ -35,6 +35,17 @@ floating panel, ask bar and Explain callout. Its files are copied into the DS wi
   `docs/public`, served to Storybook via `staticDirs`.
 - Stories with the portal's sample data (Tova on Logistics, Atlas on the Executive dashboard), docs registry and demos,
   `COMPONENTS.md`. Replaces the hand-built first pass of these components. No version bump.
+- **Every agent and persona.** `AGENT_PROFILES` / `agentProfile` (from `persona.ts`, `AgentOrb.tsx`, `atlasAssets.ts`):
+  Atlas, Mercer, Iris, Christy, Tova and Sawyer with role, seat, logo, mascot and tint. Iris and Christy sprites and the
+  Iris / Christy / Sawyer marks added to `docs/public`. `FloatingAtlas` takes `assetBase` / `wearsWatch`; the panel's
+  mascot passes `mascotAssetBase`; a roaming agent without a mascot keeps its logo in the empty state.
+  Stories: **Agents** (docked, floating, ask bar + Explain per agent; Atlas with his watch) and **Personas** (59 seats
+  across 12 company packs and Baladna's Plant 3 app, each with its real greeting, prompts and written answers, generated
+  from the packs' `chat-prompts.ts`). `AgentMascot` stories for Iris and Christy.
+- **Agent responses** (`components/ui/agent/responses/`): the transcript cards from the supply-chain, Allison, W&B,
+  Baladna AP and Shaw portals, one component per pattern with variants: bubbles, markdown, citation and follow-up chips,
+  answer notices, run record, claim flow, call, waterfall, message / draft, email thread, PO state, override / build
+  forms, artifact, fact and summary cards. Story **AgentResponses** with a real conversation per agent.
 
 ---
 

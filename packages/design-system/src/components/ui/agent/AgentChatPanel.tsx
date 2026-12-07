@@ -1227,7 +1227,7 @@ export function AgentChatPanel({
                 composer below it is open and waiting. */}
             <span className="flex items-center gap-2">
               {/* The agent symbol (Atlas's globe with its ring), not his face: in Fossil Atlas himself is out on the page (Ashish, 26 Nov: "use our agent symbol here … we had an icon earlier with the ring"). */}
-              {agentRoams ? (
+              {agentRoams && mascot ? (
                 /* Atlas himself sits here while the chat is open, in place of his icon: FloatingAtlas teleports him
                    into this seat (Ashish, 27 Nov: "I had meant in place of this icon. like we had put for the center
                    chat"). */
@@ -1393,11 +1393,13 @@ export function AgentChatPanel({
                   {/* A roaming agent stands here, in the middle above the greeting, until the conversation starts (Ashish,
                       29 Nov: "have the agent in center, above the Hi stephanie name until user has started the chat"):
                       FloatingAtlas draws it over this spot, then moves it up to its seat in the header. */}
-                  {agentRoams ? (
+                  {/* DS port: a roaming agent without a mascot (Tova, Sawyer floated) keeps its logo here. */}
+                  {agentRoams && mascot ? (
                     <div data-atlas-hello aria-hidden="true" style={{ width: 120, height: 128, flexShrink: 0 }} />
                   ) : mascot ? (
                     <GlobeMascot
                       mascot={mascot ?? undefined}
+                      assetBase={mascotAssetBase}
                       stayInside='[data-chat-dock="true"]'
                       variant="full"
                       size={128}
