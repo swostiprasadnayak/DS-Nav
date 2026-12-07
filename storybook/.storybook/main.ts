@@ -27,6 +27,8 @@ const INHERITED_PROPS = new Set(['children', 'disabled', 'onClick', 'onChange', 
 const config: StorybookConfig = {
   framework: { name: '@storybook/react-vite', options: {} },
   stories: ['../stories/**/*.stories.@(ts|tsx|mdx)'],
+  // The AI chat stories' mascot sprites and agent marks, kept once in the docs site's public folder.
+  staticDirs: ['../../docs/public'],
   // addon-mcp: `storybook dev` serves an MCP server at /mcp, so coding agents can list the components and
   // read each one's props, variants and story code. componentsManifest writes the same knowledge to
   // manifests/components.json in every build (the deployed Storybook serves it as a static file).

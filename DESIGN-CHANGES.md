@@ -10,29 +10,31 @@ user guidance / suggestions that drove each one. Newest session at the top.
 
 ## Unreleased
 
-### AI chat experience: rail, chat panel, ask bar, explain callout, mascot
+### AI chat experience, ported from the supply-chain portal
 
-**Suggestion:** the supply-chain portal's agent chat (ChatPanel docked / floating, the agent rail, and FloatingAtlas's mascot,
-ask bar and Explain bubble) was hand-built in the portal. Bring it into the design system as prop-driven pieces so any
-portal can use it with its own agent, with no portal data or store.
+**Suggestion:** "don't rebuild from scratch. Port the actual portal code." The agent chat in the supply-chain portal
+(Navanta-AI/navanta-supply-chain, `demo` @ `ff3f33c`, 3 Dec) is the approved design: Tova's rail and docked panel, Atlas's
+floating panel, ask bar and Explain callout. Its files are copied into the DS with only what a library needs changed.
 
-- **`AgentMascot`**: an image avatar at named sizes (24–112px) or any px; the AI star stands in when there is no image or it
-  fails to load. (`components/ui/agent/AgentMascot.tsx`)
-- **`AgentRail`**: the 48px right rail, mark plus vertical name plus chat button; the whole strip opens the chat.
-  (`components/ui/agent/AgentRail.tsx`)
-- **`AgentChatPanel`** with `mode: 'docked' | 'floating'`: header (name, history, dock / float toggle, close), greeting
-  "Hi, {userName}. I'm here to help." with context line and suggested prompts, transcript (`role="log"`), composer (attach,
-  send disabled when empty, Enter sends), AI disclaimer; floating is a frosted card with the mascot over its top edge.
-  Escape closes; focus returns to the opener. (`components/ui/agent/AgentChatPanel.tsx`)
-- **`AgentAskBar`**: the floating pill, mascot, growing field, mic (`aria-pressed`, pulse while listening), send, expand
-  (dot when a chat is waiting) and a left / centre / right grip (drag or arrow keys). (`components/ui/agent/AgentAskBar.tsx`)
-- **`AgentExplainPopover`**: an "Explain" button and a dark callout on `--surface-inverse`, built on `Popover`, with a
-  thinking line and "Ask {agent} a follow-up". (`components/ui/agent/AgentExplainPopover.tsx`)
-- Styles and keyframes (`.ds-agent-*`) use only theme variables and stop under reduced motion. (`styles.css`)
-- Exports in `index.ts`; stories under Components / AI chat with a combined "AI chat experience" story
-  (`storybook/stories/Agent*.stories.tsx`, `AiChatExperience.stories.tsx`, sample mascot in `storybook/stories/assets/`);
-  docs entries and demos (`docs/lib/component-registry.ts`, `demos/agent-chat-demo.tsx`, `docs/public/mascot/`); `COMPONENTS.md`.
-- New components only; nothing existing changes. No new tokens.
+- **`AgentChatPanel`** + **`AgentRail`** + **`ChatHistoryList`** (from `ChatPanel.tsx`, `ChatHistoryList.tsx`): the
+  portal's rail, docked column with its edge resizer, dock left / right, floating frosted card (header drag, edge
+  resizers), options menu and history, greeting, prompt chips, bubbles, typing dots, composer and AI line, verbatim.
+  Persona / route / company became props; the conversation is the caller's (`messages`, `onSend`); a portal card
+  (claims, calls, runs) arrives as `kind: 'card'` with a node. The WebGL `AgentMarble` is replaced by the agent's mark
+  (logo, mascot face or AI orb). Escape-to-close added. (`components/ui/agent/AgentChatPanel.tsx`, `ChatHistoryList.tsx`)
+- **`AgentChatProvider`** / **`useAgentChat`** (from `ChatPanelContext.tsx`): open, layout, thread title; the claim / task /
+  watch / override / build / review flows left in the portal. (`components/ui/agent/AgentChatContext.tsx`)
+- **`FloatingAtlas`**, **`AgentAskBar`**, **`AgentExplainPopover`** (from `FloatingAtlas.tsx`): the roaming mascot (walk,
+  warp portals, drag, explain-what-it-is-dropped-on, mic via browser speech) verbatim; the ask bar (AgentDock) and the
+  callout (AtlasBubble) also exported on their own, with an `inline` / `seat` option added. (`components/ui/agent/FloatingAtlas.tsx`)
+- **`AgentMascot`** (from `GlobeMascot.tsx`): the sprite mascot; `assetBase` / `wearsWatch` props (and `AgentMascotAssets`)
+  replace the portal's per-company switches. (`components/ui/agent/AgentMascot.tsx`)
+- CSS and keyframes copied from the portal's `globals.css`; portal variables point at equal DS tokens, the rest keep the
+  portal values (with dark overrides where contrast needs it). (`components/ui/agent/agent-chat.css`, imported by `styles.css`)
+- Assets: Atlas (`atlas-v2`, `atlas-v2-nowatch`), Mercer (`mercer-v3`) sprites and the Atlas / Tova / Mercer marks in
+  `docs/public`, served to Storybook via `staticDirs`.
+- Stories with the portal's sample data (Tova on Logistics, Atlas on the Executive dashboard), docs registry and demos,
+  `COMPONENTS.md`. Replaces the hand-built first pass of these components. No version bump.
 
 ---
 

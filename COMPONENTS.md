@@ -69,7 +69,7 @@ your app in its dark context and the DS tokens flip automatically).
 
 **Layout** — [Breadcrumbs](#breadcrumbs) · [Page Heading](#page-heading) · [Side Navigation](#side-nav) · [Detail Panel](#detail-panel)
 
-**AI chat** — [Agent Mascot](#agent-mascot) · [Agent Rail](#agent-rail) · [Agent Chat Panel](#agent-chat-panel) · [Agent Ask Bar](#agent-ask-bar) · [Agent Explain Popover](#agent-explain-popover)
+**AI chat** — [Agent Mascot](#agent-mascot) · [Agent Rail](#agent-rail) · [Agent Chat Panel](#agent-chat-panel) · [Agent Ask Bar](#agent-ask-bar) · [Agent Explain Popover](#agent-explain-popover) · [Floating Atlas](#floating-atlas)
 
 ---
 
@@ -1843,124 +1843,69 @@ Theme hooks: `--ai-recommendation-band-background` (`#f5efff`), `--ai-recommenda
 
 ## AI chat experience
 
-Five pieces for an agent's chat, all driven by props (no data or store). Each takes the agent's name and, optionally, a
-mascot image URL (`mascotSrc`); without one the AI star stands in. Colours come from the theme tokens, so light and dark
-both work; the Explain callout uses `--surface-inverse`, so it is dark in light mode and light in dark mode, like Tooltip.
-Storybook: **Components / AI chat**, with a combined "AI chat experience" story.
+Ported from the supply-chain portal (Navanta-AI/navanta-supply-chain, `demo` @ `ff3f33c`): `ChatPanel.tsx`,
+`ChatHistoryList.tsx`, `FloatingAtlas.tsx`, `GlobeMascot.tsx`, `ChatPanelContext.tsx` and their CSS. Markup, classes and
+behaviour are the portal's; persona, route, company and data became props. Two agent identities: a **logo** agent
+(Tova, `logoSrc`) with the rail and docked column, and a **mascot** agent (Atlas, `mascot` + `roams`) that walks the page
+with `FloatingAtlas` and whose chat docks right, left or floats.
 
-### Agent Mascot
-
-<a id="agent-mascot"></a>
-**Import:** `import { AgentMascot } from '@navanta-ai/design-system'` (Data Display)
-
-```tsx
-<AgentMascot src="/mascot/atlas.webp" alt="Atlas" size="lg" />
-```
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `src` | `string` | — | Square image. Omit (or a failed load) shows the AI star. |
-| `alt` | `string` | `''` | Empty = decorative. |
-| `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| number` | `'md'` | 24 / 32 / 48 / 72 / 112 px, or any px. |
-
-### Agent Rail
-
-<a id="agent-rail"></a>
-**Import:** `import { AgentRail } from '@navanta-ai/design-system'` (Layout)
-
-A 48px right rail: the mark, the vertical name, a chat button. The whole strip opens the chat.
+Setup: wrap in `AgentChatProvider`; import `@navanta-ai/design-system/styles.css` (it carries the chat and mascot CSS);
+serve the mascot sprite folders (`atlas-v2`, `atlas-v2-nowatch`, `mercer-v3`, …) under `/mascot` or set `assetBase`
+(or `AgentMascotAssets`); mark the page area with `data-page-area` / `data-page-scroll` for `FloatingAtlas`.
+Storybook: **Components / AI chat**, with "AI chat experience" (Tova) and "AI chat experience (Atlas)".
 
 ```tsx
-<AgentRail agentName="Atlas" mascotSrc="/mascot/atlas.webp" onOpen={() => setOpen(true)} />
+<AgentChatProvider>
+  <main data-page-area data-page-scroll>…</main>
+  <AgentChatPanel
+    agentName="Tova"
+    userName="Terrence"
+    logoSrc="/brand/agents/tova.png"
+    contextLine="6 loads need you. Ask me:"
+    suggestions={[{ label: 'Reconcile ETAs', icon: MapPinLine }]}
+    messages={messages}
+    isThinking={isThinking}
+    onSend={ask}
+  />
+</AgentChatProvider>
 ```
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `agentName` / `onOpen` | `string` / `() => void` | — | |
-| `mascotSrc` / `logo` | `string` / `ReactNode` | — | `logo` wins. |
-| `isOpen` / `isDisabled` | `boolean` | `false` | |
-| `openLabel` | `string` | `"Open {agentName}"` | |
 
 ### Agent Chat Panel
-
 <a id="agent-chat-panel"></a>
-**Import:** `import { AgentChatPanel } from '@navanta-ai/design-system'` (Layout)
-
-`mode: 'docked' | 'floating'`. Docked: a full-height column (380px) with a left hairline. Floating: a fixed frosted card
-(400 × 600, 20px radius) with the mascot over its top edge. Header: name, history, dock / float, close. Empty: mascot,
-"Hi, {userName}. I'm here to help.", the context line, suggested-prompt buttons with icons. Then the transcript (user
-bubbles right on the sunken surface, agent answers under its name), the composer (attach, send; Enter sends, Shift+Enter
-breaks the line, send disabled when empty) and the AI disclaimer.
-
-```tsx
-<AgentChatPanel
-  agentName="Atlas"
-  mode={mode}
-  onModeChange={setMode}
-  mascotSrc="/mascot/atlas.webp"
-  userName="Stephanie"
-  contextLine="I can see your open orders, stock and suppliers."
-  suggestions={[{ label: 'Why did fill rate drop this week?', icon: ChartLine }]}
-  onSuggestionSelect={ask}
-  messages={messages}
-  isThinking={isThinking}
-  onSend={ask}
-  onClose={() => setOpen(false)}
-/>
-```
+**Import:** `import { AgentChatPanel, AgentChatProvider, useAgentChat } from '@navanta-ai/design-system'` (Layout)
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `agentName` / `onClose` / `onSend` | | — | Required. |
-| `mode` / `onModeChange` | `'docked' \| 'floating'` | `'docked'` | The toggle shows with `onModeChange`. |
-| `onHistory` / `onAttach` | `() => void` | — | Each shows its button. |
-| `mascotSrc` / `userName` / `contextLine` | | — | |
-| `suggestions` / `onSuggestionSelect` | `{ label, icon? }[]` / `(label) => void` | `[]` | |
-| `messages` | `{ id, role: 'user' \| 'agent', content: ReactNode }[]` | `[]` | |
-| `isThinking` / `isDisabled` | `boolean` | `false` | |
-| `error` | `string` | — | Shown over the composer, `role="alert"`. |
-| `placeholder` / `disclaimer` | `string` / `ReactNode` | `"Ask any question..."` / `"{agentName} is AI and can make mistakes. Please double-check responses."` | |
-| `shouldManageFocus` | `boolean` | `true` | Focus the composer on mount; back to the opener on unmount. |
-| `width` / `floatingSize` / `floatingPosition` | | `380` / `{ width: 400, height: 600 }` / `{ right: 24, bottom: 24 }` | |
+| `agentName` / `userName` | `string` | — | |
+| `contextLine` | `ReactNode` | — | Under the greeting. |
+| `suggestions` / `onSuggestionSelect` | `{ label, icon }[]` / `(label) => void` | `[]` / sends | |
+| `messages` | `{ id, kind: 'user' \| 'agent', text } \| { id, kind: 'card', node }` | — | |
+| `isThinking` | `boolean` | `false` | |
+| `onSend` | `(text) => void` | — | Composer, prompts, ask bar. |
+| `onNewChat` / `threads` / `onReopen` / `onRecentActivity` | | — | New and the history. |
+| `onAttach` | `(names) => void` | — | |
+| `logoSrc` / `mascot` / `mascotAssetBase` | | — | The agent's mark. |
+| `roams` | `boolean` | `false` | Mascot agent: no rail, dock / float toggle, options menu. |
+| `disclaimer` | `string` | `"{agentName} is AI and can make mistakes…"` | |
+
+`AgentChatProvider`: `defaultOpen` (`false`), `defaultLayout` (`'right'`), `onOpenChange`, `onLayoutChange`.
+
+### Agent Rail
+<a id="agent-rail"></a>
+**Import:** `import { AgentRail } from '@navanta-ai/design-system'` (Layout) — `agentName`, `onOpen`, `logoSrc` / `mascot`, `animate`. The panel renders it while closed.
 
 ### Agent Ask Bar
-
 <a id="agent-ask-bar"></a>
-**Import:** `import { AgentAskBar } from '@navanta-ai/design-system'` (Forms)
-
-A floating pill (560px, 16px radius) at the bottom of the page: mascot, a field that grows to five lines, mic, send,
-expand, and a grip that moves it left / centre / right (drag or arrow keys). Cmd / Ctrl + Enter sends; Escape clears.
-
-```tsx
-<AgentAskBar agentName="Atlas" mascotSrc="/mascot/atlas.webp" onSend={ask} onMicToggle={toggleMic} isListening={listening} onExpand={openChat} />
-```
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `agentName` / `onSend` | | — | Required. |
-| `mascotSrc` / `placeholder` | `string` | — / `"Ask {agentName} anything"` | |
-| `onMicToggle` / `isListening` / `listeningText` | | — / `false` / `''` | The mic shows with `onMicToggle`. |
-| `onExpand` / `hasOpenConversation` | | — / `false` | |
-| `placement` / `onPlacementChange` | `'left' \| 'center' \| 'right'` | `'center'` | The grip shows with `onPlacementChange`. |
-| `isFixed` / `isDisabled` / `width` | | `true` / `false` / `560` | |
+**Import:** `import { AgentAskBar } from '@navanta-ai/design-system'` (Forms) — `agentName`, `onSend`, `onExpand`, `mascot`, `threadTitle`, `placement` / `onPlacementChange` (`'left' | 'centre' | 'right'`), `isFixed` (`false`), `width` (`470`). Mic uses the browser's speech recognition where it exists.
 
 ### Agent Explain Popover
-
 <a id="agent-explain-popover"></a>
-**Import:** `import { AgentExplainPopover } from '@navanta-ai/design-system'` (Feedback)
+**Import:** `import { AgentExplainPopover } from '@navanta-ai/design-system'` (Feedback) — `agentName`, `subject`, `answer`, `thinkMs` (`1500`), `onFollowUp`, `triggerLabel` (`'Explain'`).
 
-An outline "Explain" button that opens a dark 272px callout: the agent's name, the explanation (or "Looking at
-{subject}" with dots), close, and "Ask {agentName} a follow-up". Built on Popover: Escape and an outside click close it.
+### Agent Mascot
+<a id="agent-mascot"></a>
+**Import:** `import { AgentMascot, AgentMascotAssets } from '@navanta-ai/design-system'` (Data Display) — `mascot` (`'atlas' | 'mercer' | 'iris' | 'christy'`), `variant` (`'face' | 'full'`), `size`, `interactive`, `inspecting`, `assetBase` (`'/mascot'`), `wearsWatch`, `alt`.
 
-```tsx
-<AgentExplainPopover agentName="Atlas" subject="Fill rate" text="Fill rate fell 3 points this week…" onFollowUp={() => openChat()} />
-```
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `agentName` | `string` | — | |
-| `text` / `isThinking` / `subject` | | — / `false` / — | |
-| `onFollowUp` | `() => void` | — | Shows the action. |
-| `open` / `onOpenChange` | | — | Controlled. |
-| `trigger` / `triggerLabel` | render prop / `string` | — / `"Explain"` | |
-| `align` / `width` | `'start' \| 'end'` / `number` | `'start'` / `272` | |
+### Floating Atlas
+<a id="floating-atlas"></a>
+**Import:** `import { FloatingAtlas } from '@navanta-ai/design-system'` (Layout) — `agentName`, `mascot`. The roaming mascot with its ask bar; needs `AgentChatProvider`.

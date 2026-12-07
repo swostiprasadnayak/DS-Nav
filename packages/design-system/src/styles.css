@@ -25,6 +25,7 @@
 
 /* Design tokens (raw CSS variables) — inlined into the compiled output. */
 @import "./tokens.css";
+@import "./components/ui/agent/agent-chat.css";
 
 /* Scan the compiled component bundle so Tailwind generates the utility classes
    the components reference (bg-primary, h-8, rounded-lg, inline-flex, …). */
@@ -2066,54 +2067,5 @@
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-/* ── AI chat experience (components/ui/agent) ─────────────────────────────────────────────────
-   Only theme variables here (--background, --foreground, --ring, --primary): both themes follow. */
-@layer components {
-  .ds-agent-chat-panel--docked { animation: ds-agent-panel-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-  .ds-agent-chat-panel--floating {
-    background: color-mix(in srgb, var(--background) 72%, transparent);
-    -webkit-backdrop-filter: blur(22px) saturate(1.5);
-    backdrop-filter: blur(22px) saturate(1.5);
-    animation: ds-agent-float-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  .ds-agent-composer { transition: border-color 120ms ease-out, box-shadow 120ms ease-out; }
-  .ds-agent-composer:focus-within {
-    border-color: var(--foreground);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 45%, transparent);
-  }
-  .ds-agent-typing-dot { animation: ds-agent-typing 1s infinite ease-in-out; }
-  .ds-agent-ask-bar {
-    box-shadow: 0 16px 36px -8px rgb(10 24 48 / 0.3), 0 4px 12px -2px rgb(10 24 48 / 0.16);
-    transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
-    animation: ds-agent-float-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  .ds-agent-ask-bar:has(textarea:focus-visible) {
-    border-color: var(--foreground);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ring) 45%, transparent), 0 16px 36px -8px rgb(10 24 48 / 0.3);
-  }
-  .ds-agent-listening { animation: ds-agent-listening 1.2s ease-out infinite; }
-  .ds-agent-explain-btn:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
-  .ds-agent-explain-followup { background: color-mix(in srgb, currentColor 10%, transparent); }
-
-  @keyframes ds-agent-panel-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
-  @keyframes ds-agent-float-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-  @keyframes ds-agent-typing {
-    0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
-    30% { opacity: 1; transform: translateY(-2px); }
-  }
-  @keyframes ds-agent-listening {
-    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 50%, transparent); }
-    100% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--primary) 0%, transparent); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .ds-agent-chat-panel--docked,
-    .ds-agent-chat-panel--floating,
-    .ds-agent-ask-bar,
-    .ds-agent-typing-dot,
-    .ds-agent-listening { animation: none; }
   }
 }

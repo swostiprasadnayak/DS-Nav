@@ -1,11 +1,5 @@
-export { AgentMascot, type AgentMascotProps, type AgentMascotSize } from "./AgentMascot";
-export { AgentRail, type AgentRailProps } from "./AgentRail";
-export {
-  AgentChatPanel,
-  type AgentChatPanelProps,
-  type AgentChatPanelMode,
-  type AgentChatMessage,
-  type AgentChatSuggestion,
-} from "./AgentChatPanel";
-export { AgentAskBar, type AgentAskBarProps, type AgentAskBarPlacement } from "./AgentAskBar";
-export { AgentExplainPopover, type AgentExplainPopoverProps } from "./AgentExplainPopover";
+export { AgentMascot, GlobeMascot, AgentMascotAssets, mascotFor, type Mascot } from "./AgentMascot";
+export { AgentChatProvider, useAgentChat, type AgentChatProviderProps, type AgentChatContextValue, type ChatLayout, type ChatSubject } from "./AgentChatContext";
+export { AgentChatPanel, AgentRail, type AgentChatPanelProps, type AgentRailProps, type AgentChatMessage, type ChatPrompt, type ChatThreadInfo } from "./AgentChatPanel";
+export { ChatHistoryList } from "./ChatHistoryList";
+export { FloatingAtlas, AgentAskBar, AgentExplainPopover, type AgentAskBarProps, type AgentExplainPopoverProps } from "./FloatingAtlas";

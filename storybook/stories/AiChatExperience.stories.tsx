@@ -1,116 +1,114 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, userEvent, within } from 'storybook/test'
 import {
-  AgentAskBar,
   AgentChatPanel,
+  AgentChatProvider,
   AgentExplainPopover,
-  AgentRail,
+  Card,
+  FloatingAtlas,
+  KpiGrid,
   KpiStatCard,
   type AgentChatMessage,
-  type AgentChatPanelMode,
 } from '@navanta-ai/design-system'
-import mascot from './assets/agent-mascot.webp'
-import { sampleSuggestions } from './agentSamples'
+import { ASSETS, ATLAS, THREADS, TOVA, sampleAnswer } from './agentSamples'
 
-const AGENT = 'Atlas'
-
-/**
- * The pieces together: the rail opens the docked panel; its toggle floats it (the mascot over its top edge) and docks it
- * again; closing it returns to the rail. The ask bar opens the chat with a question, and the Explain callout hands its
- * follow-up to the chat.
- */
-function Experience() {
-  const [open, setOpen] = useState(false)
-  const [mode, setMode] = useState<AgentChatPanelMode>('docked')
+function useConversation() {
   const [messages, setMessages] = useState<AgentChatMessage[]>([])
   const [thinking, setThinking] = useState(false)
-
-  const ask = (text: string) => {
-    setOpen(true)
-    setMessages((m) => [...m, { id: `${m.length}-u`, role: 'user', content: text }])
+  const ask = (q: string) => {
+    setMessages((m) => [...m, { id: `${m.length}u`, kind: 'user', text: q }])
     setThinking(true)
-    window.setTimeout(() => {
+    setTimeout(() => {
       setThinking(false)
-      setMessages((m) => [...m, { id: `${m.length}-a`, role: 'agent', content: 'Here is what I found. (Sample answer.)' }])
+      setMessages((m) => [...m, { id: `${m.length}a`, kind: 'agent', text: sampleAnswer(q) }])
     }, 900)
   }
+  return { messages, thinking, ask, reset: () => setMessages([]) }
+}
 
-  const docked = open && mode === 'docked'
-
+/** The page: KPI cards on a grid of four that wraps when the docked panel takes its width (container query, not viewport). */
+function Page({ title, explain }: { title: string; explain?: React.ReactNode }) {
   return (
-    <div style={{ height: '100vh', display: 'flex', background: 'var(--muted)' }}>
-      <main style={{ flex: 1, minWidth: 0, padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <h1 style={{ fontSize: 20, fontWeight: 600, color: 'var(--foreground)' }}>Supply overview</h1>
-          <AgentExplainPopover
-            agentName={AGENT}
-            subject="Fill rate"
-            align="end"
-            text="Fill rate fell 3 points this week because two suppliers shipped late. Both orders land on Thursday."
-            onFollowUp={() => ask('Tell me more about the fill rate drop')}
-          />
+    <main data-page-area data-page-scroll style={{ flex: 1, minWidth: 0, padding: 24, overflow: 'auto', containerType: 'inline-size' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+        <h1 style={{ fontSize: 20, fontWeight: 600, color: 'var(--foreground)' }}>{title}</h1>
+      </div>
+      <KpiGrid columns={{ base: 2, md: 4 }} className="ai-chat-kpis">
+        <KpiStatCard title="Loads in transit" value="128" />
+        <KpiStatCard title="Need a decision" value="6" />
+        <KpiStatCard title="On-time delivery" value="94.2%" />
+        <KpiStatCard title="Detention this week" value="$18.4K" />
+      </KpiGrid>
+      {explain && (
+        <div style={{ marginTop: 16, maxWidth: 420 }}>
+          <Card>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 16 }}>
+              <strong>Open purchase orders</strong>
+              {explain}
+            </div>
+          </Card>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 16 }}>
-          <KpiStatCard title="Fill rate" value="93.0%" />
-          <KpiStatCard title="Late orders" value="14" />
-          <KpiStatCard title="Below safety stock" value="38" />
-          <KpiStatCard title="Open orders" value="1,204" />
-        </div>
-      </main>
-
-      {docked ? (
-        <AgentChatPanel
-          agentName={AGENT}
-          mode="docked"
-          mascotSrc={mascot}
-          userName="Stephanie"
-          contextLine="I can see your open orders, stock and suppliers."
-          suggestions={sampleSuggestions}
-          onSuggestionSelect={ask}
-          messages={messages}
-          isThinking={thinking}
-          onSend={ask}
-          onAttach={() => {}}
-          onHistory={() => {}}
-          onModeChange={setMode}
-          onClose={() => setOpen(false)}
-        />
-      ) : (
-        <AgentRail agentName={AGENT} mascotSrc={mascot} isOpen={open} onOpen={() => { setMode('docked'); setOpen(true) }} />
       )}
+      {/* Grid of four that wraps to two when the page area (not the window) gets narrow. */}
+      <style>{`@container (max-width: 960px) { .ai-chat-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }`}</style>
+    </main>
+  )
+}
 
-      {open && mode === 'floating' && (
-        <AgentChatPanel
-          agentName={AGENT}
-          mode="floating"
-          mascotSrc={mascot}
-          userName="Stephanie"
-          contextLine="I can see your open orders, stock and suppliers."
-          suggestions={sampleSuggestions}
-          onSuggestionSelect={ask}
-          messages={messages}
-          isThinking={thinking}
-          onSend={ask}
-          onAttach={() => {}}
-          onHistory={() => {}}
-          onModeChange={setMode}
-          onClose={() => setOpen(false)}
-          floatingPosition={{ right: 72, bottom: 24 }}
+/** Tova: the rail opens the docked panel; the panel's own markup from the portal. */
+function TovaExperience() {
+  const c = useConversation()
+  return (
+    <AgentChatProvider>
+      <div style={{ height: '100vh', display: 'flex', background: 'var(--muted)' }}>
+        <Page title="Logistics" />
+        <AgentChatPanel {...TOVA} logoSrc={ASSETS.tovaLogo} messages={c.messages} isThinking={c.thinking} onSend={c.ask} onNewChat={c.reset} threads={THREADS} />
+      </div>
+    </AgentChatProvider>
+  )
+}
+
+/** Atlas: he walks the page with his ask bar; the chat docks right or left or floats (header toggle / options menu). */
+function AtlasExperience() {
+  const c = useConversation()
+  return (
+    <AgentChatProvider>
+      <div style={{ height: '100vh', display: 'flex', background: 'var(--muted)' }}>
+        <Page
+          title="Executive dashboard"
+          explain={<AgentExplainPopover agentName="Atlas" subject="Open purchase orders" answer="Open purchase orders: 3 need a decision, all lead-time moves." onFollowUp={() => c.ask('Tell me more about the open purchase orders')} />}
         />
-      )}
-
-      {!open && <AgentAskBar agentName={AGENT} mascotSrc={mascot} onSend={ask} onExpand={() => setOpen(true)} hasOpenConversation={messages.length > 0} />}
-    </div>
+        <AgentChatPanel {...ATLAS} mascot="atlas" roams messages={c.messages} isThinking={c.thinking} onSend={c.ask} onNewChat={c.reset} threads={THREADS} />
+      </div>
+      <FloatingAtlas agentName="Atlas" />
+    </AgentChatProvider>
   )
 }
 
 const meta = {
   title: 'Components/AI chat/AI chat experience',
-  parameters: { layout: 'fullscreen' },
-  render: () => <Experience />,
+  parameters: { layout: 'fullscreen', docs: { story: { inline: false, height: '760px' } } },
 } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Combined: Story = { name: 'AI chat experience' }
+/** Tova (logo): rail, then the docked panel. */
+export const Combined: Story = { name: 'AI chat experience', render: () => <TovaExperience /> }
+
+/** Atlas (mascot): roaming mascot and ask bar; expand opens the docked chat, whose toggle floats it. */
+export const Atlas: Story = { name: 'AI chat experience (Atlas)', render: () => <AtlasExperience /> }
+
+/** Plays the flow: the rail opens the docked panel; Escape closes it. */
+export const Walkthrough: Story = {
+  name: 'Walkthrough (rail, docked)',
+  render: () => <TovaExperience />,
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement)
+    await step('Open from the rail', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Open Tova' }))
+      await expect(await canvas.findByLabelText('Tova chat')).toBeInTheDocument()
+    })
+  },
+}

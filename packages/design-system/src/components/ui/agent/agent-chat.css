@@ -1,0 +1,294 @@
+/* AI chat experience — DS port of the portal's chat and mascot CSS (Navanta-AI/navanta-supply-chain, demo @ ff3f33c,
+   src/app/globals.css and src/app/tokens.css). Rules and keyframes are copied as written; only the variables below
+   are new. Where the DS has an equal token, the portal's variable points at it; where it does not, the portal's value
+   is kept here, under the portal's name. */
+:root {
+  /* Equal DS tokens */
+  --surface-chrome: var(--surface-base);
+  --ds-border-default: var(--border-default);
+  --ds-border-strong: var(--border-strong);
+  --ds-text-primary: var(--text-primary);
+  --ds-text-secondary: var(--text-secondary);
+  --sidebar-hover-bg: var(--surface-hover);
+  --color-iris-50: var(--chart-series-iris-wash);
+  --color-iris-300: var(--chart-series-iris-light);
+  --color-iris-500: var(--chart-series-iris-medium);
+  --color-iris-600: var(--chart-series-iris);
+  --color-iris-700: var(--chart-series-iris-dark);
+  /* Portal values with no DS equal */
+  --color-iris-100: #f1e6ff;
+  --color-iris-200: #decdff;
+  --color-iris-400: #ab83fb;
+  --color-iris-800: #492a7e;
+  --color-iris-950: #2a1650;
+  --color-blue-600: #2563eb;
+  --color-neutral-200: #e4e4e7;
+  --ds-text-placeholder: #a1a1ab;
+  --text-muted: #a1a1ab;
+  --chat-panel-w: 360px;
+  --chat-panel-overlay-w: 360px;
+  --chat-panel-inset: 16px;
+}
+/* Dark: the agent's name (iris-800) and the wash would fail contrast on a dark surface, so they lift. */
+.dark {
+  --color-iris-800: #c8abff;
+  --color-iris-950: #e9ddff;
+  --color-iris-100: #2a1d45;
+  --color-neutral-200: #3f3f46;
+}
+
+@keyframes chat-overlay-in {
+  from { transform: translateX(calc(100% + var(--chat-panel-inset, 0px))); }
+  to   { transform: translateX(0); }
+}
+
+@keyframes chat-overlay-out {
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(100% + var(--chat-panel-inset, 0px))); }
+}
+
+@keyframes chat-sheet-in {
+  from { transform: translateY(calc(100% + var(--chat-panel-inset, 0px))); }
+  to   { transform: translateY(0); }
+}
+
+@keyframes chat-sheet-out {
+  from { transform: translateY(0); }
+  to   { transform: translateY(calc(100% + var(--chat-panel-inset, 0px))); }
+}
+
+@keyframes atlas-portal-out {
+  0%   { transform: scale(0.2, 0.2); opacity: 0; }
+  18%  { transform: scale(1, 1); opacity: 1; }
+  80%  { transform: scale(1, 1); opacity: 1; }
+  100% { transform: scale(0.3, 0.4); opacity: 0; }
+}
+
+@keyframes atlas-portal-in {
+  0%   { transform: scale(0.2, 0.2); opacity: 0; }
+  16%  { transform: scale(1, 1); opacity: 1; }
+  74%  { transform: scale(1, 1); opacity: 1; }
+  100% { transform: scale(0.3, 0.4); opacity: 0; }
+}
+
+@keyframes atlas-warp-sink {
+  0%, 12% { transform: translateY(0); }
+  100%    { transform: translateY(96%); }
+}
+
+@keyframes atlas-warp-rise {
+  0%, 10% { transform: translateY(96%); }
+  100%    { transform: translateY(0); }
+}
+
+@keyframes atlas-portal-spin { to { transform: rotate(360deg); } }
+
+@keyframes atlas-portal-churn { from { transform: rotate(0deg) scale(1); } 50% { transform: rotate(-90deg) scale(1.06); } to { transform: rotate(-180deg) scale(1); } }
+
+@keyframes atlas-fog-rise {
+  0%   { transform: translate(0, 0) scale(0.5); opacity: 0; }
+  25%  { opacity: 0.9; }
+  100% { transform: translate(var(--dx, 0px), -58px) scale(1.8); opacity: 0; }
+}
+
+@keyframes atlas-hole-out {
+  0%   { transform: scale(0); opacity: 0; }
+  22%  { transform: scale(1); opacity: 1; }
+  80%  { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0); opacity: 0; }
+}
+
+@keyframes atlas-hole-in {
+  0%   { transform: scale(0); opacity: 0; }
+  20%  { transform: scale(1); opacity: 1; }
+  70%  { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0); opacity: 0; }
+}
+
+@keyframes atlas-hole-swirl {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes atlas-hole-pull {
+  0%, 20% { transform: scale(1) rotate(0deg); opacity: 1; }
+  30%     { transform: scale(1.06, 0.94) rotate(-8deg); opacity: 1; }
+  88%     { transform: scale(0.08) rotate(720deg); opacity: 1; }
+  100%    { transform: scale(0) rotate(800deg); opacity: 0; }
+}
+
+@keyframes atlas-hole-throw {
+  0%, 18% { transform: scale(0) rotate(-720deg); opacity: 0; }
+  24%     { opacity: 1; }
+  72%     { transform: scale(1.12) rotate(8deg); opacity: 1; }
+  86%     { transform: scale(0.96) rotate(-2deg); }
+  100%    { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes atlas-bubble-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes atlas-dock-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes atlas-listening {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-iris-400) 60%, transparent); }
+  100% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--color-iris-400) 0%, transparent); }
+}
+
+@keyframes chat-rail-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes chat-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes chat-dock-in {
+  from { width: 0; }
+  to { width: var(--chat-panel-w); }
+}
+
+@keyframes chat-dock-out {
+  from { width: var(--chat-panel-w); }
+  to { width: 0; }
+}
+
+@keyframes chat-panel-in {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes chat-panel-out {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(12px); }
+}
+
+@keyframes chat-panel-in-left {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes chat-panel-out-left {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(-12px); }
+}
+
+@keyframes chat-typing {
+  0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+  30%           { opacity: 1;   transform: translateY(-2px); }
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.chat-overlay-in {
+  animation: chat-overlay-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.chat-overlay-out {
+  animation: chat-overlay-out 220ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+.chat-sheet-in {
+  animation: chat-sheet-in 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.chat-sheet-out {
+  animation: chat-sheet-out 220ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+.atlas-portal-out { animation: atlas-portal-out 220ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+.atlas-portal-in { animation: atlas-portal-in 280ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+.atlas-warp-sink { transform-origin: 50% 91%; animation: atlas-warp-sink 220ms cubic-bezier(0.55, 0, 0.6, 1) both; }
+.atlas-warp-rise { transform-origin: 50% 91%; animation: atlas-warp-rise 280ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.atlas-portal-swirl { animation: atlas-portal-spin 900ms linear infinite; }
+.atlas-portal-fogdisc { animation: atlas-portal-churn 2.4s linear infinite; transform-origin: 50% 50%; }
+.atlas-fog-puff { animation: atlas-fog-rise 320ms cubic-bezier(0.2, 0.6, 0.3, 1) both; }
+.atlas-hole-out { animation: atlas-hole-out 900ms cubic-bezier(0.3, 0.7, 0.4, 1) both; }
+.atlas-hole-in { animation: atlas-hole-in 1000ms cubic-bezier(0.3, 0.7, 0.4, 1) both; }
+.atlas-hole-swirl { animation: atlas-hole-swirl 650ms linear infinite; }
+.atlas-hole-pull { transform-origin: 50% 50%; animation: atlas-hole-pull 900ms cubic-bezier(0.5, 0, 0.75, 0.3) both; }
+.atlas-hole-throw { transform-origin: 50% 50%; animation: atlas-hole-throw 1000ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.atlas-bubble-in {
+  animation: atlas-bubble-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.atlas-dock-in {
+  animation: atlas-dock-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.atlas-listening {
+  animation: atlas-listening 1.2s ease-out infinite;
+}
+.chat-rail-in {
+  animation: chat-rail-in 180ms ease-out both;
+}
+.chat-transcript > * {
+  flex-shrink: 0;
+}
+.chat-transcript > * {
+  animation: chat-card-in 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-transcript > * {
+    animation: none;
+  }
+  .chat-sheet-in,
+  .chat-sheet-out,
+  .atlas-portal-out,
+  .atlas-portal-in,
+  .atlas-portal-swirl,
+  .atlas-portal-fogdisc,
+  .atlas-fog-puff,
+  .atlas-warp-sink,
+  .atlas-warp-rise,
+  .atlas-hole-out,
+  .atlas-hole-in,
+  .atlas-hole-swirl,
+  .atlas-hole-pull,
+  .atlas-hole-throw,
+  .atlas-bubble-in,
+  .atlas-dock-in,
+  .atlas-listening {
+    animation: none;
+  }
+}
+.chat-composer {
+  border: 1px solid var(--ds-border-default);
+  transition: border-color 120ms ease-out, box-shadow 120ms ease-out;
+}
+.chat-composer:focus-within {
+  /* Neutral. Iris is the agent's colour in this app — on the panel, the star,
+     the settled outcome — and spending it on a focus ring would make a cursor
+     landing in a text box look like the agent doing something. */
+  border-color: var(--ds-text-primary);
+  box-shadow: 0 0 0 3px var(--color-neutral-200, #e4e4e7);
+}
+.chat-dock-in {
+  animation: chat-dock-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.chat-dock-out {
+  animation: chat-dock-out 200ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+.chat-panel-in {
+  animation: chat-panel-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.chat-panel-out {
+  animation: chat-panel-out 160ms ease-in both;
+}
+.chat-panel-in-left {
+  animation: chat-panel-in-left 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.chat-panel-out-left {
+  animation: chat-panel-out-left 160ms ease-in both;
+}

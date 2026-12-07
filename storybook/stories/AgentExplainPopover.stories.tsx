@@ -1,20 +1,24 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { AgentExplainPopover } from '@navanta-ai/design-system'
+import { AgentExplainPopover, Card } from '@navanta-ai/design-system'
 
 const meta = {
   title: 'Components/AI chat/AgentExplainPopover',
   component: AgentExplainPopover,
   args: {
     agentName: 'Atlas',
-    subject: 'Fill rate',
-    text: 'Fill rate fell 3 points this week because two suppliers shipped late. Both orders land on Thursday.',
+    subject: 'Open purchase orders',
+    answer: 'Open purchase orders: 3 need a decision, all lead-time moves.',
     onFollowUp: fn(),
-    isThinking: false,
   },
   render: (args) => (
-    <div style={{ minHeight: 260 }}>
-      <AgentExplainPopover {...args} />
+    <div style={{ minHeight: 280, maxWidth: 360 }}>
+      <Card>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 16 }}>
+          <strong>Open purchase orders</strong>
+          <AgentExplainPopover {...args} />
+        </div>
+      </Card>
     </div>
   ),
 } satisfies Meta<typeof AgentExplainPopover>
@@ -22,22 +26,9 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
+/** Thinks for a moment ("Looking at …"), then answers. */
 export const Default: Story = {}
-export const OpenByDefault: Story = { args: { open: true } }
-export const Loading: Story = { args: { open: true, isThinking: true } }
-/** No follow-up action. */
-export const Empty: Story = { args: { open: true, onFollowUp: undefined, text: 'No change since yesterday.' } }
+export const Instant: Story = { args: { thinkMs: 0 } }
 export const LongText: Story = {
-  args: {
-    open: true,
-    text: 'Fill rate fell 3 points this week. Two suppliers shipped late, one carrier missed a pickup on Tuesday, and demand for the top ten lines ran 12% over forecast. The late orders land on Thursday; the carrier has rebooked for Friday morning.',
-  },
-}
-export const AlignEnd: Story = {
-  args: { open: true, align: 'end' },
-  render: (args) => (
-    <div style={{ minHeight: 260, display: 'flex', justifyContent: 'flex-end' }}>
-      <AgentExplainPopover {...args} />
-    </div>
-  ),
+  args: { thinkMs: 0, answer: 'Open purchase orders: 3 need a decision. All three are lead-time moves on the same supplier, and the largest rests on paper we already hold, so approving it costs nothing extra this month.' },
 }

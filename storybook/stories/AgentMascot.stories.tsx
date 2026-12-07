@@ -1,29 +1,26 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { AgentMascot } from '@navanta-ai/design-system'
-import mascot from './assets/agent-mascot.webp'
 
 const meta = {
   title: 'Components/AI chat/AgentMascot',
   component: AgentMascot,
-  args: { src: mascot, alt: 'Atlas', size: 'md' },
-  argTypes: { size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'] } },
+  args: { mascot: 'atlas', variant: 'full', size: 128, interactive: true, alt: 'Atlas. Click to wave hello' },
+  argTypes: {
+    mascot: { control: 'inline-radio', options: ['atlas', 'mercer'] },
+    variant: { control: 'inline-radio', options: ['face', 'full'] },
+  },
 } satisfies Meta<typeof AgentMascot>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
+/** Click to wave, drag to pick him up and drop him. */
 export const Default: Story = {}
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: 'flex', alignItems: 'end', gap: 16 }}>
-      {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((s) => (
-        <AgentMascot key={s} {...args} size={s} />
-      ))}
-    </div>
-  ),
-}
-/** No image: the AI star stands in. */
-export const Empty: Story = { args: { src: undefined } }
-/** A broken image falls back to the AI star. */
-export const Error: Story = { args: { src: '/missing-mascot.webp' } }
-export const CustomPixelSize: Story = { args: { size: 128 } }
+export const Face: Story = { args: { variant: 'face', size: 48, interactive: false } }
+/** Holds up his glass to read what is typed. */
+export const Inspecting: Story = { args: { inspecting: true } }
+/** Mercer, with his hat. */
+export const WithHat: Story = { args: { mascot: 'mercer', alt: 'Mercer' } }
+export const WithWatch: Story = { args: { wearsWatch: true } }
+/** A wrong asset folder: the image is missing. */
+export const Error: Story = { args: { assetBase: '/missing' } }

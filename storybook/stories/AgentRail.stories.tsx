@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { AgentRail } from '@navanta-ai/design-system'
-import mascot from './assets/agent-mascot.webp'
+import { ASSETS } from './agentSamples'
 
 const meta = {
   title: 'Components/AI chat/AgentRail',
   component: AgentRail,
-  args: { agentName: 'Atlas', mascotSrc: mascot, onOpen: fn(), isOpen: false, isDisabled: false },
+  args: { agentName: 'Tova', logoSrc: ASSETS.tovaLogo, onOpen: fn() },
   render: (args) => (
-    <div style={{ height: 420, display: 'flex', justifyContent: 'flex-end', border: '1px dashed #d4d4d8' }}>
+    <div style={{ height: 420, display: 'flex', justifyContent: 'flex-end' }}>
       <AgentRail {...args} />
     </div>
   ),
@@ -17,10 +17,10 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Default: Story = {}
-/** No mascot image: the AI star. */
-export const Empty: Story = { args: { mascotSrc: undefined } }
-export const Open: Story = { args: { isOpen: true } }
-export const Disabled: Story = { args: { isDisabled: true } }
-/** A long name is cut at 160px. */
-export const LongText: Story = { args: { agentName: 'Replenishment planning assistant' } }
+/** Tova: her red infinity mark. */
+export const Tova: Story = {}
+/** Atlas: his mascot's face. */
+export const Atlas: Story = { args: { agentName: 'Atlas', logoSrc: undefined, mascot: 'atlas' } }
+/** No mark given: the AI orb. */
+export const Empty: Story = { args: { logoSrc: undefined } }
+export const LongText: Story = { args: { agentName: 'Replenishment planner' } }

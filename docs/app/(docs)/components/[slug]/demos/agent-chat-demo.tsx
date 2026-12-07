@@ -1,10 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { ChartLine, Truck } from '@phosphor-icons/react'
+import { ArrowBendUpRight, MapPinLine, Truck } from '@phosphor-icons/react'
 import {
   AgentAskBar,
   AgentChatPanel,
+  AgentChatProvider,
   AgentExplainPopover,
   AgentMascot,
   AgentRail,
@@ -13,10 +14,11 @@ import {
 import { ComponentPreview } from '@/app/components/component-preview'
 import type { ComponentMeta } from '@/lib/component-registry'
 
-const MASCOT = '/mascot/agent-mascot.webp'
+const TOVA_LOGO = '/brand/agents/tova.png'
 const SUGGESTIONS = [
-  { label: 'Why did fill rate drop this week?', icon: ChartLine },
-  { label: 'Which orders are at risk of arriving late?', icon: Truck },
+  { label: 'Reconcile ETAs', icon: MapPinLine },
+  { label: 'Dedicated vs bought', icon: Truck },
+  { label: 'Recovery options', icon: ArrowBendUpRight },
 ]
 
 export function AgentMascotDemo({ meta }: { meta: ComponentMeta }) {
@@ -25,13 +27,12 @@ export function AgentMascotDemo({ meta }: { meta: ComponentMeta }) {
       meta={meta}
       hideKnobs
       defaultChildren=""
-      codeTemplate={() => `<AgentMascot src="/mascot/atlas.webp" alt="Atlas" size="lg" />`}
+      codeTemplate={() => `<AgentMascot mascot="atlas" variant="full" size={128} interactive alt="Atlas. Click to wave hello" />`}
       renderPreview={() => (
-        <div className="flex items-end gap-4">
-          {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((s) => (
-            <AgentMascot key={s} src={MASCOT} size={s} />
-          ))}
-          <AgentMascot size="lg" />
+        <div className="flex items-end gap-6">
+          <AgentMascot mascot="atlas" variant="full" size={128} interactive alt="Atlas. Click to wave hello" />
+          <AgentMascot mascot="mercer" variant="full" size={128} interactive alt="Mercer" />
+          <AgentMascot mascot="atlas" size={48} />
         </div>
       )}
     />
@@ -44,10 +45,11 @@ export function AgentRailDemo({ meta }: { meta: ComponentMeta }) {
       meta={meta}
       hideKnobs
       defaultChildren=""
-      codeTemplate={() => `<AgentRail agentName="Atlas" mascotSrc="/mascot/atlas.webp" onOpen={openChat} />`}
+      codeTemplate={() => `<AgentRail agentName="Tova" logoSrc="/brand/agents/tova.png" onOpen={openChat} />`}
       renderPreview={() => (
-        <div className="flex h-[320px] w-full justify-end rounded-lg border border-border">
-          <AgentRail agentName="Atlas" mascotSrc={MASCOT} onOpen={() => undefined} />
+        <div className="flex h-[320px] w-full justify-end gap-6 rounded-lg border border-border">
+          <AgentRail agentName="Atlas" mascot="atlas" onOpen={() => undefined} />
+          <AgentRail agentName="Tova" logoSrc={TOVA_LOGO} onOpen={() => undefined} />
         </div>
       )}
     />
@@ -57,28 +59,13 @@ export function AgentRailDemo({ meta }: { meta: ComponentMeta }) {
 function PanelPreview() {
   const [messages, setMessages] = useState<AgentChatMessage[]>([])
   const ask = (text: string) =>
-    setMessages((m) => [
-      ...m,
-      { id: `${m.length}-u`, role: 'user', content: text },
-      { id: `${m.length}-a`, role: 'agent', content: 'Here is what I found. (Sample answer.)' },
-    ])
+    setMessages((m) => [...m, { id: `${m.length}u`, kind: 'user', text }, { id: `${m.length}a`, kind: 'agent', text: 'Here is what I found. (Sample answer.)' }])
   return (
-    <div className="flex h-[640px] w-full justify-end rounded-lg border border-border">
-      <AgentChatPanel
-        agentName="Atlas"
-        mascotSrc={MASCOT}
-        userName="Stephanie"
-        contextLine="I can see your open orders, stock and suppliers."
-        suggestions={SUGGESTIONS}
-        onSuggestionSelect={ask}
-        messages={messages}
-        onSend={ask}
-        onAttach={() => undefined}
-        onHistory={() => undefined}
-        onClose={() => setMessages([])}
-        shouldManageFocus={false}
-      />
-    </div>
+    <AgentChatProvider defaultOpen>
+      <div className="flex h-[640px] w-full justify-end overflow-hidden rounded-lg border border-border">
+        <AgentChatPanel agentName="Tova" userName="Terrence" logoSrc={TOVA_LOGO} contextLine="6 loads need you. Ask me:" suggestions={SUGGESTIONS} messages={messages} onSend={ask} onNewChat={() => setMessages([])} />
+      </div>
+    </AgentChatProvider>
   )
 }
 
@@ -88,20 +75,18 @@ export function AgentChatPanelDemo({ meta }: { meta: ComponentMeta }) {
       meta={meta}
       hideKnobs
       defaultChildren=""
-      codeTemplate={() => `<AgentChatPanel
-  agentName="Atlas"
-  mode={mode}
-  onModeChange={setMode}
-  mascotSrc="/mascot/atlas.webp"
-  userName="Stephanie"
-  contextLine="I can see your open orders, stock and suppliers."
-  suggestions={[{ label: 'Why did fill rate drop this week?', icon: ChartLine }]}
-  onSuggestionSelect={ask}
-  messages={messages}
-  isThinking={isThinking}
-  onSend={ask}
-  onClose={close}
-/>`}
+      codeTemplate={() => `<AgentChatProvider>
+  <AgentChatPanel
+    agentName="Tova"
+    userName="Terrence"
+    logoSrc="/brand/agents/tova.png"
+    contextLine="6 loads need you. Ask me:"
+    suggestions={[{ label: 'Reconcile ETAs', icon: MapPinLine }]}
+    messages={messages}
+    isThinking={isThinking}
+    onSend={ask}
+  />
+</AgentChatProvider>`}
       renderPreview={() => <PanelPreview />}
     />
   )
@@ -113,9 +98,11 @@ export function AgentAskBarDemo({ meta }: { meta: ComponentMeta }) {
       meta={meta}
       hideKnobs
       defaultChildren=""
-      codeTemplate={() => `<AgentAskBar agentName="Atlas" mascotSrc="/mascot/atlas.webp" onSend={ask} onMicToggle={toggleMic} onExpand={openChat} />`}
+      codeTemplate={() => `<AgentAskBar agentName="Atlas" mascot="atlas" onSend={ask} onExpand={openChat} />`}
       renderPreview={() => (
-        <AgentAskBar agentName="Atlas" mascotSrc={MASCOT} isFixed={false} onSend={() => undefined} onMicToggle={() => undefined} onExpand={() => undefined} />
+        <div className="pt-16">
+          <AgentAskBar agentName="Atlas" mascot="atlas" onSend={() => undefined} onExpand={() => undefined} />
+        </div>
       )}
     />
   )
@@ -129,19 +116,34 @@ export function AgentExplainPopoverDemo({ meta }: { meta: ComponentMeta }) {
       defaultChildren=""
       codeTemplate={() => `<AgentExplainPopover
   agentName="Atlas"
-  subject="Fill rate"
-  text="Fill rate fell 3 points this week because two suppliers shipped late."
-  onFollowUp={() => openChat('Tell me more about the fill rate drop')}
+  subject="Open purchase orders"
+  answer="Open purchase orders: 3 need a decision, all lead-time moves."
+  onFollowUp={() => openChat()}
 />`}
       renderPreview={() => (
-        <div className="min-h-[220px]">
-          <AgentExplainPopover
-            agentName="Atlas"
-            subject="Fill rate"
-            text="Fill rate fell 3 points this week because two suppliers shipped late. Both orders land on Thursday."
-            onFollowUp={() => undefined}
-          />
+        <div className="flex min-h-[240px] justify-end">
+          <AgentExplainPopover agentName="Atlas" subject="Open purchase orders" answer="Open purchase orders: 3 need a decision, all lead-time moves." onFollowUp={() => undefined} />
         </div>
+      )}
+    />
+  )
+}
+
+export function FloatingAtlasDemo({ meta }: { meta: ComponentMeta }) {
+  return (
+    <ComponentPreview
+      meta={meta}
+      hideKnobs
+      defaultChildren=""
+      codeTemplate={() => `<AgentChatProvider>
+  <main data-page-area data-page-scroll>…</main>
+  <AgentChatPanel agentName="Atlas" mascot="atlas" roams … />
+  <FloatingAtlas agentName="Atlas" />
+</AgentChatProvider>`}
+      renderPreview={() => (
+        <p className="text-sm text-muted-foreground">
+          FloatingAtlas takes over the page (fixed to the window), so it is shown in Storybook: Components / AI chat / AI chat experience (Atlas).
+        </p>
       )}
     />
   )

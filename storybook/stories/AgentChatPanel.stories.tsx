@@ -1,107 +1,62 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { fn } from 'storybook/test'
-import { ChartLine } from '@phosphor-icons/react'
-import {
-  AgentChatPanel,
-  type AgentChatMessage,
-  type AgentChatPanelMode,
-  type AgentChatPanelProps,
-} from '@navanta-ai/design-system'
-import mascot from './assets/agent-mascot.webp'
-import { sampleSuggestions } from './agentSamples'
+import { AgentChatPanel, AgentChatProvider, FloatingAtlas, type AgentChatMessage, type AgentChatPanelProps, type ChatLayout } from '@navanta-ai/design-system'
+import { ASSETS, ATLAS, THREADS, TOVA, TOVA_CONVERSATION, sampleAnswer } from './agentSamples'
 
+type Args = AgentChatPanelProps & { open?: boolean; layout?: ChatLayout }
 
-const sampleMessages: AgentChatMessage[] = [
-  { id: '1', role: 'user', content: 'Why did fill rate drop this week?' },
-  { id: '2', role: 'agent', content: 'Two suppliers shipped late, so 14 lines ran short. Both orders land on Thursday.' },
-]
-
-/** Keeps the conversation in local state so the stories can be typed into. */
-function StatefulPanel(props: AgentChatPanelProps) {
-  const [messages, setMessages] = useState<AgentChatMessage[]>(props.messages ?? [])
-  const [mode, setMode] = useState<AgentChatPanelMode>(props.mode ?? 'docked')
-  const ask = (text: string) => {
-    props.onSend(text)
-    setMessages((m) => [
-      ...m,
-      { id: `${m.length}-u`, role: 'user', content: text },
-      { id: `${m.length}-a`, role: 'agent', content: 'Here is what I found. (Sample answer.)' },
-    ])
+function Live({ open = true, layout = 'right', ...props }: Args) {
+  const [messages, setMessages] = useState<AgentChatMessage[]>(props.messages)
+  const [thinking, setThinking] = useState(props.isThinking ?? false)
+  const ask = (q: string) => {
+    setMessages((m) => [...m, { id: `${m.length}u`, kind: 'user', text: q }])
+    setThinking(true)
+    setTimeout(() => {
+      setThinking(false)
+      setMessages((m) => [...m, { id: `${m.length}a`, kind: 'agent', text: sampleAnswer(q) }])
+    }, 900)
   }
   return (
-    <AgentChatPanel
-      {...props}
-      mode={mode}
-      onModeChange={(m) => {
-        setMode(m)
-        props.onModeChange?.(m)
-      }}
-      messages={messages}
-      onSend={ask}
-      onSuggestionSelect={ask}
-    />
+    <AgentChatProvider defaultOpen={open} defaultLayout={layout}>
+      <div style={{ height: '100vh', display: 'flex', background: 'var(--muted)' }}>
+        <div style={{ flex: 1 }} />
+        <AgentChatPanel {...props} messages={messages} isThinking={thinking} onSend={ask} onNewChat={() => setMessages([])} />
+      </div>
+      {/* A roaming agent's mascot stands in the panel (and walks the page): FloatingAtlas draws him. */}
+      {props.roams && <FloatingAtlas agentName={props.agentName} mascot={props.mascot ?? undefined} />}
+    </AgentChatProvider>
   )
 }
 
 const meta = {
   title: 'Components/AI chat/AgentChatPanel',
   component: AgentChatPanel,
-  parameters: { layout: 'fullscreen' },
-  args: {
-    agentName: 'Atlas',
-    mascotSrc: mascot,
-    userName: 'Stephanie',
-    contextLine: 'I can see your open orders, stock and suppliers.',
-    suggestions: sampleSuggestions,
-    mode: 'docked',
-    onClose: fn(),
-    onHistory: fn(),
-    onModeChange: fn(),
-    onSend: fn(),
-    onAttach: fn(),
-    isThinking: false,
-    isDisabled: false,
-  },
-  argTypes: { mode: { control: 'inline-radio', options: ['docked', 'floating'] } },
-  render: (args) => (
-    <div style={{ height: 720, display: 'flex', justifyContent: 'flex-end', background: 'var(--muted)' }}>
-      <StatefulPanel key={args.mode} {...args} />
-    </div>
-  ),
+  parameters: { layout: 'fullscreen', docs: { story: { inline: false, height: '720px' } } },
+  args: { ...TOVA, logoSrc: ASSETS.tovaLogo, messages: [], threads: THREADS, onSend: () => {} },
+  render: (args) => <Live {...(args as Args)} />,
 } satisfies Meta<typeof AgentChatPanel>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Default: Story = {}
-export const Floating: Story = { args: { mode: 'floating' } }
-export const Conversation: Story = { args: { messages: sampleMessages } }
-export const Loading: Story = { args: { messages: sampleMessages.slice(0, 1), isThinking: true } }
-/** No suggestions and no context line. */
-export const Empty: Story = { args: { suggestions: [], contextLine: undefined, userName: undefined } }
-export const Error: Story = { args: { messages: sampleMessages.slice(0, 1), error: 'Atlas could not answer just now. Try again.' } }
-export const Disabled: Story = { args: { isDisabled: true } }
+/** Docked, Tova: purple name, history and close, her logo centred, the prompts, the composer at the bottom. */
+export const Docked: Story = {}
+/** Atlas, roaming: his header has the dock / float toggle and the options menu (dock left, dock right, float, history). */
+export const AtlasDocked: Story = { args: { ...ATLAS, logoSrc: undefined, mascot: 'atlas', roams: true } }
+/** Floating: the frosted card (drag the header, resize from the edges). */
+export const Floating: Story = { args: { ...ATLAS, logoSrc: undefined, mascot: 'atlas', roams: true }, render: (a) => <Live {...(a as Args)} layout="float" /> }
+export const DockedLeft: Story = { args: { ...ATLAS, logoSrc: undefined, mascot: 'atlas', roams: true }, render: (a) => <Live {...(a as Args)} layout="left" /> }
+export const Conversation: Story = { args: { messages: TOVA_CONVERSATION } }
+export const Loading: Story = { args: { messages: TOVA_CONVERSATION.slice(0, 1), isThinking: true } }
+/** No prompts, no context line. */
+export const Empty: Story = { args: { suggestions: [], contextLine: undefined } }
+/** Closed: the rail. */
+export const Collapsed: Story = { render: (a) => <Live {...(a as Args)} open={false} /> }
 export const LongText: Story = {
   args: {
-    agentName: 'Replenishment planning assistant',
-    suggestions: [
-      { label: 'Compare every distribution centre this week against last week and list the worst ten lines', icon: ChartLine },
-      ...sampleSuggestions.slice(1),
-    ],
     messages: [
-      {
-        id: '1',
-        role: 'user',
-        content:
-          'Compare this week with last week for every distribution centre, show me which suppliers caused the late orders, and draft a note to the buying team about the three worst lines.',
-      },
-      {
-        id: '2',
-        role: 'agent',
-        content:
-          'Fill rate fell from 96.1% to 93.0%. Most of the drop is at the north centre, where two suppliers shipped late and one carrier missed a pickup. The three worst lines are all from the same supplier; I have drafted a note to the buying team asking them to chase before Friday.',
-      },
+      { id: 1, kind: 'user', text: 'Compare own truck against purchased on every lane this week and tell me where the fleet should take the backhaul instead of the hired carrier.' },
+      { id: 2, kind: 'agent', text: 'Own truck against purchased, on real cost rather than habit: driver hours, fuel and the backhaul it gives up, against the lane rate plus detention and accessorials that surface at audit. The fleet wins where a backhaul exists; hired wins on a one-way spike.' },
     ],
   },
 }
