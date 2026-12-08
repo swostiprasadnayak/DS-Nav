@@ -772,51 +772,6 @@ export default function Example() {
     ],
   },
   {
-    slug: 'stacked-bar-chart',
-    name: 'Stacked Bar Chart',
-    description: 'A segmented bar graph to show part-to-whole composition inside each category.',
-    category: 'Data Display',
-    importName: 'StackedBarChart',
-    usageExample: `import { StackedBarChart } from '@navanta-ai/design-system'
-
-const data = [
-  {
-    label: 'Claims Requested',
-    segments: [
-      { label: 'Damage', value: 3, color: 'var(--chart-1)' },
-      { label: 'Warranty', value: 4, color: 'var(--chart-2)' },
-      { label: 'Missing Items', value: 6, color: 'var(--chart-3)' },
-    ],
-  },
-]
-
-export default function Example() {
-  return (
-    <StackedBarChart
-      data={data}
-      showLegend
-      showTotals
-      accessibilityMode="colorblind-safe"
-    />
-  )
-}`,
-    props: [
-      { name: 'data', type: 'StackedChartDatum[]', description: 'Array of bars; each bar has multiple labeled segments.' },
-      { name: 'height', type: 'number', default: '240', description: 'Chart height in pixels.' },
-      { name: 'showLegend', type: 'boolean', default: 'true', description: 'Shows segment legend below chart.' },
-      { name: 'showTotals', type: 'boolean', default: 'false', description: 'Shows total value above each stacked bar.' },
-      { name: 'showGrid', type: 'boolean', default: 'true', description: 'Shows horizontal grid lines.' },
-      { name: 'accessibilityMode', type: "'default' | 'colorblind-safe'", default: "'default'", description: 'Applies patterns and outlines for color-blind-safe reading.' },
-    ],
-    knobs: [
-      { name: 'dataset', type: 'select', options: ['claims', 'operations'], default: 'claims' },
-      { name: 'showLegend', type: 'boolean', default: true },
-      { name: 'showTotals', type: 'boolean', default: true },
-      { name: 'showGrid', type: 'boolean', default: true },
-      { name: 'accessibilityMode', type: 'select', options: ['default', 'colorblind-safe'], default: 'default' },
-    ],
-  },
-  {
     slug: 'breadcrumbs',
     name: 'Breadcrumbs',
     description: 'Displays the path to the current resource using a hierarchy of links.',
@@ -1593,58 +1548,6 @@ export function DeliveryProgress({ stepIndex, caption }) {
     ],
     knobs: [{ name: 'appearance', type: 'select', options: ['divided', 'inset'], default: 'divided' }],
     accessibility: 'Rows are buttons in a list, all in the Tab order; ArrowUp / ArrowDown / Home / End move focus between them and Enter / Space selects. The selected row carries aria-current="true". Name the list with a surrounding <nav aria-label> or aria-label.',
-  },
-  {
-    slug: 'chart-bar',
-    name: 'Chart Bar',
-    description:
-      'Recharts-based bars from the @navanta-ai/design-system/charts entry: one series, grouped or stacked series, per-bar colours, hatched fills, value labels, reference lines and areas, and a styled tooltip.',
-    category: 'Data Display',
-    importName: 'ChartBar',
-    usageExample: `import { ChartBar, ChartColor } from '@navanta-ai/design-system/charts'
-
-// recharts is an optional peer dependency: npm install recharts@^3.8.1
-
-const weeks = [
-  { weekLabel: 'Wk 41', unmetUnits: 18.9, isLastFourWeeks: false },
-  { weekLabel: 'Wk 42', unmetUnits: 16.4, isLastFourWeeks: true },
-]
-
-export default function Example() {
-  return (
-    <ChartBar
-      title="Unmet demand by week, in units"
-      data={weeks}
-      categoryKey="weekLabel"
-      series={[{
-        dataKey: 'unmetUnits',
-        name: 'Unmet units',
-        fill: ChartColor.BlueLight,
-        pointFill: (week) => (week.isLastFourWeeks ? ChartColor.Blue : undefined),
-      }]}
-    />
-  )
-}`,
-    props: [
-      { name: 'data', type: 'readonly Row[]', description: 'One row per category, in axis order.' },
-      { name: 'categoryKey', type: 'keyof Row', description: 'The row field naming each category (x axis).' },
-      { name: 'series', type: 'ChartBarSeries<Row>[]', description: 'dataKey, name, fill (colour or { pattern, color }), pointFill(row, index), stackId, radius (2), maxBarSize (40, null = none), barSize, valueLabel { format, color, fontWeight, fontSize, dataKey (field to print, e.g. a waterfall step) }.' },
-      { name: 'title', type: 'string', description: 'Accessible name of the focusable chart SVG (visually hidden, aria-labelledby).' },
-      { name: 'description', type: 'string', description: 'Accessible description (visually hidden).' },
-      { name: 'height', type: 'number | string', default: '220', description: "Pixels, or a CSS length such as '100%' to fill a sized parent." },
-      { name: 'margin', type: 'ChartMargin', default: '{ top: 8, right: 8, bottom: 0, left: 0 }', description: 'Space around the plot; merged over the default.' },
-      { name: 'barGap / barCategoryGap', type: 'number, number | string', default: "4, '10%'", description: 'Space between bars of a group, and between categories.' },
-      { name: 'categoryAxis', type: 'ChartCategoryAxis', description: 'interval, tickFormatter, renderTick (e.g. ChartTwoLineTick), height, tickMargin, tickFontSize (11), tickColor, showAxisLine (true).' },
-      { name: 'valueAxis', type: 'ChartValueAxis', description: 'domain, ticks, tickFormatter, width, allowDecimals, tickFontSize (11), tickColor, showAxisLine (false).' },
-      { name: 'tooltip', type: 'ChartTooltipOptions<Row> | false', default: 'light tooltip', description: 'variant (light | dark), cursor (band default), cursorColor, formatTitle, formatEntry, isEntryShown, showSwatches, renderContent.' },
-      { name: 'referenceLines', type: 'ChartReferenceLine[]', description: '{ value } (horizontal) or { category } (vertical); color, dashPattern (4 4), label { text, position }, renderLabel, showValueInAxisGutter.' },
-      { name: 'referenceAreas', type: 'ChartReferenceArea[]', description: 'fromCategory/toCategory and/or fromValue/toValue; fill, fillOpacity, extendsDomain, renderLabel.' },
-      { name: 'showGrid', type: 'boolean', default: 'true', description: 'Horizontal grid lines.' },
-      { name: 'isAnimated', type: 'boolean', default: 'false', description: 'Animates the bars in; honours prefers-reduced-motion.' },
-    ],
-    knobs: [],
-    accessibility:
-      'The chart SVG is focusable (role="application", tabIndex 0): Tab to it and use the arrow keys to move the tooltip across categories. It is named by title and described by description, both visually hidden and referenced with aria-labelledby / aria-describedby. Pair it with a table or text carrying the same figures when readers need exact values. Use a hatched fill (ChartPattern.DiagonalHatch) so paired series are separable without colour.',
   },
   {
     slug: 'tone-icon',

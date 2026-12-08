@@ -51,7 +51,8 @@ function printValue(value: unknown, indent: number, ctx: Ctx): string {
   if (typeof value === 'function') {
     const code = (value as unknown as Record<symbol, string>)[CODE]
     if (!code) throw new Error('usageCode: wrap function props in withCode()')
-    return code
+    // Later lines of a multi-line function line up under the line it starts on.
+    return code.replace(/\n/g, '\n' + space(indent))
   }
   if (React.isValidElement(value)) return printElement(value, indent, ctx)
   if (Array.isArray(value)) {

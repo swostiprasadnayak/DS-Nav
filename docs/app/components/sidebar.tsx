@@ -105,7 +105,6 @@ const componentIconMap: Record<string, NavIcon> = {
   tooltip:    Question,
   'bar-chart': ChartBar,
   'line-chart': ChartLineUp,
-  'stacked-bar-chart': ChartBar,
   'page-heading': Article,
   'side-nav': SidebarIcon,
   'table-shell': Table,
