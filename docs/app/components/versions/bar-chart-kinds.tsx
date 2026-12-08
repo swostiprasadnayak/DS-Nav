@@ -91,16 +91,21 @@ const pastVsRecent = (
     yTicks={[0, 0.5, 1, 1.5, 2]}
     barRadius={2}
     formatValue={withCode((v: number) => `$${v}M`, '(v) => `$${v}M`')}
+    showLegend
+    legend={[
+      { name: 'Prior 12 months', color: '#d4d4d8' },
+      { name: 'Last 12 months', color: PURPLE },
+    ]}
   />
 )
 
 /* Waterfall: each step starts where the last ended; the total runs from zero. */
 const cashData = [
-  { label: 'AR in', value: 292 },
-  { label: 'Vendor', value: -636 },
-  { label: 'BMO', value: -282 },
-  { label: 'Curtail', value: -4 },
-  { label: 'Net', total: true },
+  { label: 'AR in', value: 292, color: '#24a148' },
+  { label: 'Vendor', value: -636, color: '#ffa4a9' },
+  { label: 'BMO', value: -282, color: '#fa4d56' },
+  { label: 'Curtail', value: -4, color: '#fa4d56' },
+  { label: 'Net', total: true, color: '#da1e28' },
 ]
 const waterfall = (
   <BarChart

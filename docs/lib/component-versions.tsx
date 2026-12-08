@@ -122,6 +122,7 @@ export const COMPONENT_VERSIONS: Record<string, ComponentVersion[]> = {
       props: [
         { name: 'data[].color', type: 'string', description: 'Fill for one bar; beats color' },
         { name: 'color', type: 'string', description: 'Fill for the rest' },
+        { name: 'legend', type: '{ name, color, pattern? }[]', description: 'Legend entries with showLegend' },
       ],
     },
     {
@@ -134,7 +135,7 @@ export const COMPONENT_VERSIONS: Record<string, ComponentVersion[]> = {
       props: [
         { name: 'waterfall', type: 'boolean', description: 'Each bar starts where the last ended' },
         { name: 'data[].total', type: 'boolean', description: 'Bar runs from zero to the running total' },
-        { name: 'data[].color', type: 'string', description: 'Default: green up, red down, dark total' },
+        { name: 'data[].color', type: 'string', description: 'Bar fill. Default: green up, red down, dark total' },
       ],
     },
   ],

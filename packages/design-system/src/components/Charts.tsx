@@ -205,6 +205,8 @@ export interface BarChartProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Each bar starts where the last ended; rows with `total` run from zero. */
   waterfall?: boolean
   showLegend?: boolean
+  /** Legend entries when showLegend; default lists the series. Use with per-bar colours. */
+  legend?: { name: string; color: string; pattern?: 'diagonal-hatch' }[]
   accessibilityMode?: 'default' | 'colorblind-safe'
   formatValue?: (value: number) => string
 }
@@ -241,6 +243,7 @@ export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
       series,
       waterfall = false,
       showLegend = false,
+      legend,
       accessibilityMode = 'default',
       formatValue = (value) => value.toString(),
       ...props
@@ -315,11 +318,9 @@ export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
     const zeroY = yOf(Math.min(Math.max(0, lo), hi))
     const ticks = resolveTicks(lo, hi, yTickCount, yTicks)
     const legendItems: LegendItem[] = showLegend
-      ? keys.map((key) => ({
-          name: key.name,
-          color: key.color ?? color,
-          shape: key.pattern === 'diagonal-hatch' ? 'hatch' : 'box',
-        }))
+      ? (legend ?? keys.map((key) => ({ name: key.name, color: key.color ?? color, pattern: key.pattern }))).map(
+          (item) => ({ name: item.name, color: item.color, shape: item.pattern === 'diagonal-hatch' ? 'hatch' : 'box' })
+        )
       : []
 
     return (
