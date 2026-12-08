@@ -3,6 +3,8 @@
 import { Avatar } from '@navanta-ai/design-system'
 import { ComponentPreview } from '@/app/components/component-preview'
 import type { ComponentMeta } from '@/lib/component-registry'
+import { AvatarProductTile, AvatarCornerBadge, AvatarIconTile } from '@/app/components/versions/avatar-versions'
+import { Watch, Hourglass } from '@phosphor-icons/react'
 
 /** Disc colours per store: a light fill (two shades mixed) and the dark initials. */
 const STORE_TONES = [
@@ -27,33 +29,29 @@ export function AvatarDemo({ meta }: { meta: ComponentMeta }) {
     <ComponentPreview
       meta={meta}
       renderPreview={(props) => (
-        <div className="flex flex-col items-center gap-6">
-          <div className="flex items-center gap-4">
-            <Avatar 
-              src="https://i.pravatar.cc/150?u=a042581f4e29026024d" 
-              size={props.size as any} 
-              shape={props.shape as any}
-              status={props.status as any}
-            />
-            <Avatar 
-              initials="JD" 
-              size={props.size as any} 
-              shape={props.shape as any}
-              status={props.status as any}
-            />
-            <Avatar 
-              size={props.size as any} 
-              shape={props.shape as any}
-              status={props.status as any}
-            />
-          </div>
-          <Avatar.Group max={3} size={props.size as any}>
-            <Avatar src="https://i.pravatar.cc/150?u=a042581f4e29026024d" />
-            <Avatar src="https://i.pravatar.cc/150?u=a042581f4e29026704d" />
-            <Avatar src="https://i.pravatar.cc/150?u=a04258114e29026702d" />
-            <Avatar initials="JD" />
-            <Avatar />
-          </Avatar.Group>
+        <div className="flex flex-wrap items-end justify-center gap-8">
+          {[
+            ['Photo', <Avatar key="p" src="https://i.pravatar.cc/150?u=a042581f4e29026024d" size={props.size as any} shape={props.shape as any} status={props.status as any} />],
+            ['Initials', <Avatar key="i" initials="JD" size={props.size as any} shape={props.shape as any} status={props.status as any} />],
+            ['Empty', <Avatar key="e" size={props.size as any} shape={props.shape as any} status={props.status as any} />],
+            ['Group', (
+              <Avatar.Group key="g" max={3} size={props.size as any}>
+                <Avatar src="https://i.pravatar.cc/150?u=a042581f4e29026024d" />
+                <Avatar src="https://i.pravatar.cc/150?u=a042581f4e29026704d" />
+                <Avatar src="https://i.pravatar.cc/150?u=a04258114e29026702d" />
+                <Avatar initials="JD" />
+                <Avatar />
+              </Avatar.Group>
+            )],
+            ['Product', <AvatarProductTile key="pt" icon={Watch} />],
+            ['Badge', <AvatarCornerBadge key="b" badge="🇨🇳"><Avatar initials="HF" size="lg" /></AvatarCornerBadge>],
+            ['Icon', <AvatarIconTile key="it" icon={Hourglass} />],
+          ].map(([label, el]) => (
+            <div key={label as string} className="flex flex-col items-center gap-2">
+              {el}
+              <span className="text-xs text-muted-foreground">{label}</span>
+            </div>
+          ))}
         </div>
       )}
     />
