@@ -277,6 +277,7 @@ const barsAndLine = (
     />
     <ChartComposed
       title="Demand, forecast and projected inventory"
+      description="Projected inventory falls to zero by 14 Nov, recovers to the order-up-to level when the order lands, and runs out again by 19 Dec."
       data={trajectoryWeeks}
       categoryKey="weekLabel"
       height={320}
