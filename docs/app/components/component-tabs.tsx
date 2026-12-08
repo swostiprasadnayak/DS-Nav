@@ -186,7 +186,7 @@ export function ComponentTabs({ component, children }: ComponentTabsProps) {
                     </div>
                     <div className="space-y-4">
                       <h3 className={h2}>Installation</h3>
-                      <CodeTabs tabs={[{ label: 'CLI', code: `npx @navanta-ai/design-system add ${component.slug}`, lang: 'bash' }]} />
+                      <CodeTabs tabs={[{ label: 'CLI', code: v.install ?? `npx @navanta-ai/design-system add ${component.slug}`, lang: 'bash' }]} />
                     </div>
                     <div className="space-y-4">
                       <h3 className={h2}>Usage</h3>

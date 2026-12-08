@@ -21,7 +21,12 @@ const space = (n: number) => ' '.repeat(n)
 const quote = (s: string) => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
 const isIdentifier = (k: string) => /^[A-Za-z_$][\w$]*$/.test(k)
 
-type Ctx = { values: Map<unknown, string>; components: Map<unknown, string>; names: Set<string> }
+type Ctx = {
+  values: Map<unknown, string>
+  keyed: Map<string, Map<unknown, string>>
+  components: Map<unknown, string>
+  names: Set<string>
+}
 
 function nameOf(type: unknown, ctx: Ctx): string {
   if (typeof type === 'string') return type
@@ -29,6 +34,11 @@ function nameOf(type: unknown, ctx: Ctx): string {
   if (known) return known
   const t = type as { displayName?: string; name?: string }
   return t.displayName ?? t.name ?? 'Component'
+}
+
+/** A value under `key`: a ref scoped to that key wins over a global one. */
+function printEntry(key: string, value: unknown, indent: number, ctx: Ctx): string {
+  return ctx.keyed.get(key)?.get(value) ?? printValue(value, indent, ctx)
 }
 
 function printValue(value: unknown, indent: number, ctx: Ctx): string {
@@ -53,7 +63,7 @@ function printValue(value: unknown, indent: number, ctx: Ctx): string {
   if (typeof value === 'object') {
     const entries = Object.entries(value as Record<string, unknown>)
       .filter(([, v]) => v !== undefined)
-      .map(([k, v]) => `${isIdentifier(k) ? k : quote(k)}: ${printValue(v, indent + 2, ctx)}`)
+      .map(([k, v]) => `${isIdentifier(k) ? k : quote(k)}: ${printEntry(k, v, indent + 2, ctx)}`)
     const inline = `{ ${entries.join(', ')} }`
     if (!inline.includes('\n') && indent + inline.length <= MAX_LINE) return inline
     return `{\n${entries.map((entry) => space(indent + 2) + entry).join(',\n')},\n${space(indent)}}`
@@ -79,8 +89,8 @@ function printElement(element: React.ReactElement, indent: number, ctx: Ctx): st
     .filter(([, v]) => v !== undefined)
     .map(([k, v]) => {
       if (v === true) return k
-      if (typeof v === 'string' && !ctx.values.has(v)) return `${k}=${JSON.stringify(v)}`
-      return `${k}={${printValue(v, indent + 2, ctx)}}`
+      if (typeof v === 'string' && !ctx.values.has(v) && !ctx.keyed.get(k)?.has(v)) return `${k}=${JSON.stringify(v)}`
+      return `${k}={${printEntry(k, v, indent + 2, ctx)}}`
     })
   const body = typeof children === 'string' ? children : children == null ? '' : printChildren(children, indent + 2, ctx).join('\n' + space(indent + 2))
   const inlineOpen = `<${name}${attrs.length ? ' ' + attrs.join(' ') : ''}`
@@ -97,6 +107,8 @@ export interface UsageOptions {
   imports?: Record<string, string[]>
   /** expression → value, printed as the expression wherever the value appears (e.g. colour tokens). */
   refs?: Record<string, unknown>
+  /** key → refs that apply only under that key, for tokens that share a value (e.g. 'line' under `kind`). */
+  keyRefs?: Record<string, Record<string, unknown>>
   /** name → component, for components without a displayName. */
   components?: Record<string, unknown>
 }
@@ -105,13 +117,16 @@ export interface UsageOptions {
 export function usageCode(
   element: React.ReactElement,
   consts: Record<string, unknown> = {},
-  { bare = false, imports, refs = {}, components = {} }: UsageOptions = {}
+  { bare = false, imports, refs = {}, keyRefs = {}, components = {} }: UsageOptions = {}
 ): string {
   const ctx: Ctx = {
     values: new Map([
       ...Object.entries(refs).map(([code, value]) => [value, code] as const),
       ...Object.entries(consts).map(([name, value]) => [value, name] as const),
     ]),
+    keyed: new Map(
+      Object.entries(keyRefs).map(([key, list]) => [key, new Map(Object.entries(list).map(([code, value]) => [value, code]))])
+    ),
     components: new Map(Object.entries(components).map(([name, component]) => [component, name])),
     names: new Set(),
   }

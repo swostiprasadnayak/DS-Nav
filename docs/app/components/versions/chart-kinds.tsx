@@ -4,36 +4,92 @@ import React from 'react'
 import {
   ChartBar,
   ChartColor,
+  ChartComposed,
   ChartLegend,
   ChartLegendShape,
   ChartLine,
+  ChartLineCurve,
   ChartLineDot,
+  ChartReferenceCaption,
+  ChartReferenceCaptionAlign,
   ChartReferenceLabelPosition,
+  ChartReferencePill,
+  ChartSeriesKind,
+  ChartTooltipVariant,
+  type ChartTooltipContext,
   type ChartTooltipEntry,
+  type ChartViewBox,
 } from '@navanta-ai/design-system/charts'
 import { usageCode, withCode, type UsageOptions } from '@/lib/usage-code'
 
 /**
- * Portal chart kinds the Recharts pages did not show yet. Each element is both the live
- * demo and the source of its usage code.
+ * Chart kinds from the portals, shown as Versions. Each element is both the live demo and
+ * the source of its usage code.
  */
 
 const CHARTS = '@navanta-ai/design-system/charts'
 const GREEN = '#24a148'
-const components = { ChartBar, ChartLegend, ChartLine }
+const components = { ChartBar, ChartComposed, ChartLegend, ChartLine }
 const refs = {
   'ChartColor.Iris': ChartColor.Iris,
+  'ChartColor.IrisDark': ChartColor.IrisDark,
+  'ChartColor.IrisMedium': ChartColor.IrisMedium,
+  'ChartColor.IrisLight': ChartColor.IrisLight,
+  'ChartColor.IrisWash': ChartColor.IrisWash,
+  'ChartColor.Red': ChartColor.Red,
+  'ChartColor.Amber': ChartColor.Amber,
   'ChartColor.Blue': ChartColor.Blue,
   'ChartColor.Orange': ChartColor.Orange,
   'ChartColor.Reference': ChartColor.Reference,
   'ChartColor.AxisLine': ChartColor.AxisLine,
   'ChartColor.Cursor': ChartColor.Cursor,
   'ChartLineDot.None': ChartLineDot.None,
+  'ChartLineDot.Hollow': ChartLineDot.Hollow,
+  'ChartLineCurve.Monotone': ChartLineCurve.Monotone,
   'ChartLegendShape.Line': ChartLegendShape.Line,
+  'ChartLegendShape.Square': ChartLegendShape.Square,
+  'ChartReferenceLabelPosition.InsideTopLeft': ChartReferenceLabelPosition.InsideTopLeft,
   'ChartReferenceLabelPosition.InsideTopRight': ChartReferenceLabelPosition.InsideTopRight,
+  'ChartTooltipVariant.Dark': ChartTooltipVariant.Dark,
 }
-const options = (names: string[]): UsageOptions => ({ imports: { [CHARTS]: names }, refs, components })
+/* 'line' is both a series kind and a legend shape, so series kinds print only under `kind`. */
+const keyRefs = { kind: { 'ChartSeriesKind.Bar': ChartSeriesKind.Bar, 'ChartSeriesKind.Line': ChartSeriesKind.Line } }
+const options = (names: string[]): UsageOptions => ({ imports: { [CHARTS]: names }, refs, keyRefs, components })
 const percent = withCode((value: number) => `${value}%`, '(value) => `${value}%`')
+
+/* Target line: one line against a dashed target (store planner · pilot executive dashboard). */
+const availabilityWeeks = [
+  { weekLabel: 'W1', onShelfAvailability: 91.2 },
+  { weekLabel: 'W2', onShelfAvailability: 92.8 },
+  { weekLabel: 'W3', onShelfAvailability: 94.1 },
+  { weekLabel: 'W4', onShelfAvailability: 95.6 },
+  { weekLabel: 'W5', onShelfAvailability: 96.4 },
+  { weekLabel: 'W6', onShelfAvailability: 97.5 },
+]
+type AvailabilityWeek = (typeof availabilityWeeks)[number]
+const targetLine = (
+  <>
+    <ChartLegend
+      items={[
+        { key: 'availability', label: 'On-shelf availability', fill: ChartColor.Blue },
+        { key: 'target', label: 'Target OSA 97%', fill: ChartColor.Reference, shape: ChartLegendShape.Square },
+      ]}
+    />
+    <ChartLine
+      title="On-shelf availability against the 97% target"
+      data={availabilityWeeks}
+      categoryKey="weekLabel"
+      height={240}
+      margin={{ top: 12, right: 12, left: 0, bottom: 0 }}
+      series={[
+        { dataKey: 'onShelfAvailability', name: 'On-shelf availability', color: ChartColor.Blue, curve: ChartLineCurve.Monotone },
+      ]}
+      valueAxis={{ domain: [85, 100], ticks: [85, 90, 95, 100], tickFormatter: percent, width: 44 }}
+      tooltip={{ formatEntry: withCode((entry: ChartTooltipEntry<AvailabilityWeek>) => `${entry.name} ${entry.value}%`, '(entry) => `${entry.name} ${entry.value}%`') }}
+      referenceLines={[{ value: 97, label: { text: 'Target OSA 97%', position: ChartReferenceLabelPosition.InsideTopLeft } }]}
+    />
+  </>
+)
 
 /* Vs last period: this week solid, last week dashed grey (LPS pricing · Overview). */
 const marginDays = [
@@ -186,12 +242,120 @@ const waterfall = (
   />
 )
 
+/* Bars and a line: demand bars, projected stock as a line, thresholds, regions and a "now" pill (store planner · inventory trajectory). */
+const ACTUAL_DEMAND = [168, 181, 159, 174, 190, 166, 172, 185, 161, 177, 183, 170]
+const FORECAST_DEMAND = [175, 179, 172, 181, 176, 174, 180, 178]
+const PROJECTED_STOCK = [512, 337, 158, 0, 640, 466, 286, 106, 0]
+const trajectoryWeeks = [
+  '8 Aug', '15 Aug', '22 Aug', '29 Aug', '5 Sep', '12 Sep', '19 Sep', '26 Sep', '3 Oct', '10 Oct',
+  '17 Oct', '24 Oct', '31 Oct', '7 Nov', '14 Nov', '21 Nov', '28 Nov', '5 Dec', '12 Dec', '19 Dec',
+].map((weekLabel, index) => {
+  const forecastIndex = index - ACTUAL_DEMAND.length
+  const projectedIndex = index - (ACTUAL_DEMAND.length - 1)
+  return {
+    weekLabel,
+    actual: forecastIndex < 0 ? ACTUAL_DEMAND[index] : null,
+    forecast: forecastIndex >= 0 ? FORECAST_DEMAND[forecastIndex] : null,
+    projected: projectedIndex >= 0 ? PROJECTED_STOCK[projectedIndex] : null,
+  }
+})
+type TrajectoryWeek = (typeof trajectoryWeeks)[number]
+const barsAndLine = (
+  <>
+    <ChartLegend
+      items={[
+        { key: 'actual', label: 'Actual demand', fill: ChartColor.IrisDark },
+        { key: 'forecast', label: 'Forecast demand', fill: ChartColor.IrisLight },
+        { key: 'projected', label: 'Projected inventory', fill: ChartColor.Orange, shape: ChartLegendShape.Line },
+        { key: 'orderUpTo', label: 'Order-Up-To', fill: ChartColor.IrisMedium, shape: ChartLegendShape.Line },
+        { key: 'reorderPoint', label: 'ROP', fill: ChartColor.Red, shape: ChartLegendShape.Line },
+        { key: 'safetyStock', label: 'Safety Stock', fill: ChartColor.Amber, shape: ChartLegendShape.Line },
+      ]}
+      swatchSize={12}
+      itemGap={16}
+      justify="flex-end"
+    />
+    <ChartComposed
+      title="Demand, forecast and projected inventory"
+      data={trajectoryWeeks}
+      categoryKey="weekLabel"
+      height={320}
+      margin={{ top: 44, right: 4, bottom: 4, left: 4 }}
+      series={[
+        { kind: ChartSeriesKind.Bar, dataKey: 'actual', name: 'Actual demand', fill: ChartColor.IrisDark, stackId: 'demand', barSize: 12 },
+        { kind: ChartSeriesKind.Bar, dataKey: 'forecast', name: 'Forecast demand', fill: ChartColor.IrisLight, stackId: 'demand', barSize: 12 },
+        { kind: ChartSeriesKind.Line, dataKey: 'projected', name: 'Projected inventory', color: ChartColor.Orange, dot: ChartLineDot.Hollow, activeDotRadius: 4 },
+      ]}
+      categoryAxis={{ interval: 1, tickFontSize: 12, tickMargin: 8 }}
+      valueAxis={{ domain: [0, 700], ticks: [0, 50, 100, 200, 250, 300, 350, 400, 450, 600, 700], width: 36, tickFontSize: 12 }}
+      referenceAreas={[
+        {
+          fromCategory: '31 Oct',
+          toCategory: '19 Dec',
+          fill: ChartColor.IrisWash,
+          fillOpacity: 0.6,
+          extendsDomain: true,
+          renderLabel: withCode(
+            (viewBox: ChartViewBox) => <ChartReferenceCaption viewBox={viewBox} text="Forecast (8 wk)" align={ChartReferenceCaptionAlign.Middle} />,
+            '(viewBox) => <ChartReferenceCaption viewBox={viewBox} text="Forecast (8 wk)" align={ChartReferenceCaptionAlign.Middle} />'
+          ),
+        },
+        {
+          fromCategory: '8 Aug',
+          toCategory: '24 Oct',
+          renderLabel: withCode(
+            (viewBox: ChartViewBox) => <ChartReferenceCaption viewBox={viewBox} text="Actuals (12 wk)" />,
+            '(viewBox) => <ChartReferenceCaption viewBox={viewBox} text="Actuals (12 wk)" />'
+          ),
+        },
+      ]}
+      referenceLines={[
+        { value: 640, color: ChartColor.IrisMedium, showValueInAxisGutter: true },
+        { value: 525, color: ChartColor.Red, showValueInAxisGutter: true },
+        { value: 163, color: ChartColor.Amber, showValueInAxisGutter: true },
+        {
+          category: '31 Oct',
+          color: ChartColor.AxisLine,
+          renderLabel: withCode(
+            (viewBox: ChartViewBox) => <ChartReferencePill viewBox={viewBox} text="Now · 31 Oct" />,
+            '(viewBox) => <ChartReferencePill viewBox={viewBox} text="Now · 31 Oct" />'
+          ),
+        },
+      ]}
+      tooltip={{
+        variant: ChartTooltipVariant.Dark,
+        formatTitle: withCode(({ category }: ChartTooltipContext<TrajectoryWeek>) => `Wk of ${category}`, '({ category }) => `Wk of ${category}`'),
+        formatEntry: withCode((entry: ChartTooltipEntry<TrajectoryWeek>) => `${entry.name}: ${entry.value}`, '(entry) => `${entry.name}: ${entry.value}`'),
+        isEntryShown: withCode(
+          (entry: ChartTooltipEntry<TrajectoryWeek>) => entry.value != null && entry.value !== 0,
+          '(entry) => entry.value != null && entry.value !== 0'
+        ),
+      }}
+    />
+  </>
+)
+
+export const TargetLineChart = () => targetLine
+export const BarsAndLineChart = () => barsAndLine
 export const VsLastPeriodChart = () => vsLastPeriod
 export const ActualToScenarioChart = () => actualToScenario
 export const BelowZeroChart = () => belowZero
 export const WaterfallChart = () => waterfall
 
 export const CHART_KIND_USAGE = {
+  targetLine: usageCode(
+    targetLine,
+    { data: availabilityWeeks },
+    options(['ChartColor', 'ChartLegend', 'ChartLegendShape', 'ChartLine', 'ChartLineCurve', 'ChartReferenceLabelPosition'])
+  ),
+  barsAndLine: usageCode(
+    barsAndLine,
+    { data: trajectoryWeeks },
+    options([
+      'ChartColor', 'ChartComposed', 'ChartLegend', 'ChartLegendShape', 'ChartLineDot', 'ChartReferenceCaption',
+      'ChartReferenceCaptionAlign', 'ChartReferencePill', 'ChartSeriesKind', 'ChartTooltipVariant',
+    ])
+  ),
   vsLastPeriod: usageCode(
     vsLastPeriod,
     { data: marginDays },

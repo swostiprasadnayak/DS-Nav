@@ -5,7 +5,15 @@ import { AiRecommendationBandV7Demo } from '@/app/components/versions/ai-recomme
 import { AiRecommendationBandV6Demo } from '@/app/components/versions/ai-recommendation-band-v6'
 import { AiRecommendationBandV5Demo } from '@/app/components/versions/ai-recommendation-band-v5'
 import { AiRecommendationBandV3Demo, AiRecommendationBandV4Demo } from '@/app/components/versions/ai-recommendation-band-v3'
-import { VsLastPeriodChart, ActualToScenarioChart, BelowZeroChart, WaterfallChart, CHART_KIND_USAGE } from '@/app/components/versions/chart-kinds'
+import {
+  ActualToScenarioChart,
+  BarsAndLineChart,
+  BelowZeroChart,
+  CHART_KIND_USAGE,
+  TargetLineChart,
+  VsLastPeriodChart,
+  WaterfallChart,
+} from '@/app/components/versions/chart-kinds'
 
 export interface VersionProp { name: string; type: string; description: string }
 export interface ComponentVersion {
@@ -17,19 +25,40 @@ export interface ComponentVersion {
   whatsNew: string
   Demo: React.ComponentType
   usage: string
+  /** Install command. Default: the CLI `add` for the page's component. */
+  install?: string
   props: VersionProp[]
 }
 
+/** The Recharts set lives in its own entry, with recharts as a peer. */
+const CHARTS_INSTALL = 'npm install @navanta-ai/design-system recharts'
+
 /** Extra versions per component slug. Version 1 is the component's Overview. */
 export const COMPONENT_VERSIONS: Record<string, ComponentVersion[]> = {
-  'chart-line': [
+  'line-chart': [
     {
       id: 'v2',
       label: 'Version 2',
+      source: 'Store planner · Pilot executive dashboard',
+      whatsNew: 'Target line',
+      Demo: TargetLineChart,
+      usage: CHART_KIND_USAGE.targetLine,
+      install: CHARTS_INSTALL,
+      props: [
+        { name: 'series', type: 'ChartLineSeries[]', description: 'dataKey, name, color, curve, dot, dashPattern, area' },
+        { name: 'referenceLines', type: '{ value, label }[]', description: 'Dashed target with its label' },
+        { name: 'valueAxis', type: '{ domain, ticks, tickFormatter }', description: 'Range and tick text' },
+        { name: 'tooltip', type: '{ formatEntry, isEntryShown }', description: 'Tooltip text per line' },
+      ],
+    },
+    {
+      id: 'v3',
+      label: 'Version 3',
       source: 'LPS pricing · Pricing owner · Overview',
       whatsNew: 'Vs last period',
       Demo: VsLastPeriodChart,
       usage: CHART_KIND_USAGE.vsLastPeriod,
+      install: CHARTS_INSTALL,
       props: [
         { name: 'series[].dashPattern', type: 'string', description: "Dashed line, e.g. '6 4'" },
         { name: 'series[].dot', type: 'ChartLineDot', description: 'None hides the points' },
@@ -37,17 +66,34 @@ export const COMPONENT_VERSIONS: Record<string, ComponentVersion[]> = {
       ],
     },
     {
-      id: 'v3',
-      label: 'Version 3',
+      id: 'v4',
+      label: 'Version 4',
       source: 'Allison procurement · Pricing › Scenario Analysis',
       whatsNew: 'Actual → scenario',
       Demo: ActualToScenarioChart,
       usage: CHART_KIND_USAGE.actualToScenario,
+      install: CHARTS_INSTALL,
       props: [
         { name: 'series[].area', type: 'boolean', description: 'Fill under the line' },
         { name: 'data[key]', type: 'number | undefined', description: 'Leave out to end or start a line' },
         { name: 'referenceAreas', type: '{ fromCategory, toCategory, fill }[]', description: 'Grey future zone' },
         { name: 'referenceLines[].category', type: 'string', description: 'Vertical line, e.g. "Buy by"' },
+      ],
+    },
+    {
+      id: 'v5',
+      label: 'Version 5',
+      source: 'Store planner · Inventory trajectory',
+      whatsNew: 'Bars + line',
+      Demo: BarsAndLineChart,
+      usage: CHART_KIND_USAGE.barsAndLine,
+      install: CHARTS_INSTALL,
+      props: [
+        { name: 'ChartComposed series[].kind', type: 'ChartSeriesKind', description: 'Bar or Line; later series paint on top' },
+        { name: 'series[].stackId', type: 'string', description: 'Stack bars in one column' },
+        { name: 'referenceLines[].showValueInAxisGutter', type: 'boolean', description: 'Threshold value by the axis' },
+        { name: 'renderLabel', type: '(viewBox) => node', description: 'ChartReferencePill or ChartReferenceCaption' },
+        { name: 'tooltip.variant', type: 'ChartTooltipVariant', description: 'Dark card' },
       ],
     },
   ],

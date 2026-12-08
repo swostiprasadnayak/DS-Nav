@@ -1647,65 +1647,6 @@ export default function Example() {
       'The chart SVG is focusable (role="application", tabIndex 0): Tab to it and use the arrow keys to move the tooltip across categories. It is named by title and described by description, both visually hidden and referenced with aria-labelledby / aria-describedby. Pair it with a table or text carrying the same figures when readers need exact values. Use a hatched fill (ChartPattern.DiagonalHatch) so paired series are separable without colour.',
   },
   {
-    slug: 'chart-line',
-    name: 'Chart Line',
-    description:
-      'Recharts-based lines from the @navanta-ai/design-system/charts entry, with targets as reference lines and a styled tooltip.',
-    category: 'Data Display',
-    importName: 'ChartLine',
-    usageExample: `import { ChartLine, ChartLineCurve } from '@navanta-ai/design-system/charts'
-
-export default function Example() {
-  return (
-    <ChartLine
-      title="On-shelf availability against the 97% target"
-      data={trend}
-      categoryKey="weekLabel"
-      series={[{ dataKey: 'onShelfAvailability', name: 'On-shelf availability', curve: ChartLineCurve.Monotone }]}
-      referenceLines={[{ value: 97 }]}
-    />
-  )
-}`,
-    props: [
-      { name: 'series', type: 'ChartLineSeries<Row>[]', description: 'dataKey, name, color, curve (linear | monotone), strokeWidth (2), dot (filled | hollow | none), dotRadius (3), activeDotRadius, connectNulls (false), dashPattern (e.g. 6 4), area (fill under the line).' },
-      { name: 'data / categoryKey / title / description / height / margin', type: '—', description: 'As on Chart Bar.' },
-      { name: 'categoryAxis / valueAxis / tooltip / referenceLines / referenceAreas / showGrid / isAnimated', type: '—', description: 'As on Chart Bar. The default cursor is a thin line.' },
-    ],
-    knobs: [],
-  },
-  {
-    slug: 'chart-composed',
-    name: 'Chart Composed',
-    description:
-      'Bars and lines on one plot from the @navanta-ai/design-system/charts entry — e.g. weekly demand as bars with projected stock as a line against its thresholds.',
-    category: 'Data Display',
-    importName: 'ChartComposed',
-    usageExample: `import { ChartComposed, ChartSeriesKind } from '@navanta-ai/design-system/charts'
-
-export default function Example() {
-  return (
-    <ChartComposed
-      title="Demand and projected inventory"
-      data={weeks}
-      categoryKey="weekLabel"
-      series={[
-        { kind: ChartSeriesKind.Bar, dataKey: 'demand', name: 'Demand' },
-        { kind: ChartSeriesKind.Line, dataKey: 'projected', name: 'Projected inventory' },
-      ]}
-    />
-  )
-}`,
-    props: [
-      { name: 'series', type: 'ChartComposedSeries<Row>[]', description: "Each entry is a bar series ({ kind: 'bar', … }) or a line series ({ kind: 'line', … }); later series paint on top." },
-      { name: 'barGap / barCategoryGap', type: 'number, number | string', default: "4, '10%'", description: 'As on Chart Bar.' },
-      { name: 'data / categoryKey / title / description / height / margin', type: '—', description: 'As on Chart Bar.' },
-      { name: 'categoryAxis / valueAxis / tooltip / referenceLines / referenceAreas / showGrid / isAnimated', type: '—', description: 'As on Chart Bar. The default cursor is a dashed line.' },
-    ],
-    knobs: [],
-    guidelines:
-      'Building blocks for labels: ChartReferencePill (a pill on a dashed stem above a vertical line, e.g. "Now"), ChartReferenceCaption (a caption above a reference area), ChartTwoLineTick (a category over a short explanation), ChartLegend (HTML key with square, line and hatched swatches) and ChartTooltipCard (the tooltip shell for custom content).',
-  },
-  {
     slug: 'tone-icon',
     name: 'Tone Icon',
     description:

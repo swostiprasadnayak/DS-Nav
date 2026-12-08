@@ -60,8 +60,6 @@ const demoMap: Record<string, DemoComponent> = {
   'number-stepper': dynamic(() => import('./demos/number-stepper-demo').then((m) => m.NumberStepperDemo)),
   'selectable-list': dynamic(() => import('./demos/selectable-list-demo').then((m) => m.SelectableListDemo)),
   'chart-bar': dynamic(() => import('./demos/chart-bar-demo').then((m) => m.ChartBarDemo)),
-  'chart-line': dynamic(() => import('./demos/chart-line-demo').then((m) => m.ChartLineDemo)),
-  'chart-composed': dynamic(() => import('./demos/chart-composed-demo').then((m) => m.ChartComposedDemo)),
   'tone-icon': dynamic(() => import('./demos/tone-icon-demo').then((m) => m.ToneIconDemo)),
   'text-link-button': dynamic(() => import('./demos/text-link-button-demo').then((m) => m.TextLinkButtonDemo)),
   'form-field': dynamic(() => import('./demos/form-field-demo').then((m) => m.FormFieldDemo)),
