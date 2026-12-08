@@ -3,6 +3,7 @@
 import { LineChart, type ChartDatum } from '@navanta-ai/design-system'
 import { ComponentPreview } from '@/app/components/component-preview'
 import type { ComponentMeta } from '@/lib/component-registry'
+import { ForecastWindowLine, TargetLine, VsLastPeriodLine, ScenarioLine } from '@/app/components/versions/line-chart-kinds'
 
 const LINE_DATASETS: Record<string, ChartDatum[]> = {
   weekly: [
@@ -26,6 +27,7 @@ const LINE_DATASETS: Record<string, ChartDatum[]> = {
 
 export function LineChartDemo({ meta }: { meta: ComponentMeta }) {
   return (
+    <div className="space-y-12">
     <ComponentPreview
       meta={meta}
       codeTemplate={(props) => {
@@ -75,5 +77,22 @@ export default function Example() {
         )
       }}
     />
+      <div className="space-y-4">
+        <h3 className="font-semibold text-lg border-b border-border pb-2">Kinds in the portals</h3>
+        <div className="grid grid-cols-1 gap-8 rounded-lg border border-border bg-white p-8 md:grid-cols-2">
+          {([
+            ['Forecast window', ForecastWindowLine],
+            ['Target + baseline', TargetLine],
+            ['Vs last period', VsLastPeriodLine],
+            ['Actual → scenario', ScenarioLine],
+          ] as const).map(([label, Kind]) => (
+            <div key={label} className="flex min-w-0 flex-col items-center gap-2">
+              <Kind />
+              <span className="text-xs text-muted-foreground">{label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   )
 }

@@ -6,6 +6,7 @@ import type { ComponentMeta } from '@/lib/component-registry'
 import { CodeTabs } from './code-tabs'
 import { DynamicCodeBlock } from './dynamic-code-block'
 import { PropsTable } from './props-table'
+import { COMPONENT_VERSIONS } from '@/lib/component-versions'
 
 interface ComponentTabsProps {
   component: ComponentMeta
@@ -14,12 +15,16 @@ interface ComponentTabsProps {
 
 export function ComponentTabs({ component, children }: ComponentTabsProps) {
   const [activeTab, setActiveTab] = useState('overview')
+  const [openVersion, setOpenVersion] = useState<string | null>(null)
 
   const TABS = [
     { id: 'overview', label: 'Overview' },
     { id: 'guidelines', label: 'Guidelines' },
     { id: 'accessibility', label: 'Accessibility' },
   ]
+  const versions = COMPONENT_VERSIONS[component.slug] ?? []
+  if (versions.length) TABS.push({ id: 'versions', label: `Versions (${versions.length})` })
+  const h2 = 'text-[16px] font-medium text-[#161616] dark:text-foreground'
 
   return (
     <div className="space-y-8">
@@ -120,6 +125,82 @@ export function ComponentTabs({ component, children }: ComponentTabsProps) {
               </p>
             )}
           </div>
+        </div>
+      )}
+      {/* ── Tab 4: Versions ── */}
+      {activeTab === 'versions' && (
+        <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {versions.map((v) => (
+              <div
+                key={v.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => setOpenVersion(v.id)}
+                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setOpenVersion(v.id)}
+                className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-white text-left transition hover:border-[#161616]/30 hover:shadow-md dark:bg-background"
+              >
+                <div className="pointer-events-none relative h-[170px] overflow-hidden border-b border-border bg-[#fafafa] dark:bg-muted">
+                  <div className="absolute left-4 top-4 w-[200%] origin-top-left scale-50" aria-hidden inert><v.Demo /></div>
+                </div>
+                <div className="space-y-0.5 px-4 py-3">
+                  <div className="text-[14px] font-medium text-[#161616] dark:text-foreground">{v.label}</div>
+                  <div className="text-[13px] text-muted-foreground">{v.whatsNew}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+          {(() => {
+            const v = versions.find((x) => x.id === openVersion)
+            if (!v) return null
+            return (
+              <div
+                className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6"
+                onClick={() => setOpenVersion(null)}
+                onKeyDown={(e) => e.key === 'Escape' && setOpenVersion(null)}
+                role="dialog"
+                aria-modal="true"
+                aria-label={v.label}
+              >
+                <div
+                  className="relative max-h-[90vh] w-full max-w-[960px] overflow-y-auto rounded-2xl bg-white p-8 shadow-2xl"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    autoFocus
+                    onClick={() => setOpenVersion(null)}
+                    aria-label="Close"
+                    className="absolute right-4 top-4 rounded-md px-2 py-1 text-[18px] text-muted-foreground hover:bg-[#f4f4f4]"
+                  >
+                    ×
+                  </button>
+                  <div className="space-y-8 text-[#161616]">
+                    <div>
+                      <h2 className="text-[18px] font-semibold">{v.label}</h2>
+                      <p className="text-[13px] text-muted-foreground">{v.whatsNew} · {v.source}</p>
+                    </div>
+                    <div className="space-y-4">
+                      <h3 className={h2}>Example</h3>
+                      <div className="rounded-lg border border-border bg-white p-8"><v.Demo /></div>
+                    </div>
+                    <div className="space-y-4">
+                      <h3 className={h2}>Installation</h3>
+                      <CodeTabs tabs={[{ label: 'CLI', code: `npx @navanta-ai/design-system add ${component.slug}`, lang: 'bash' }]} />
+                    </div>
+                    <div className="space-y-4">
+                      <h3 className={h2}>Usage</h3>
+                      <DynamicCodeBlock code={v.usage} />
+                    </div>
+                    <div className="space-y-4">
+                      <h3 className={h2}>API Reference</h3>
+                      <PropsTable props={v.props as never} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )
+          })()}
         </div>
       )}
     </div>

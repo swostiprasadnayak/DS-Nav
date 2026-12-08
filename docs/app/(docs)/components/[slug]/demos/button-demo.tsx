@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Button, Checkbox, Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@navanta-ai/design-system'
 import { ArrowRight, Envelope, Check, Eye, X } from '@phosphor-icons/react'
+import { BUTTON_KINDS, type ButtonKindId } from '@/app/components/versions/button-kinds'
 import { DynamicCodeBlock } from '@/app/components/dynamic-code-block'
 import type { ComponentMeta } from '@/lib/component-registry'
 
@@ -10,6 +11,7 @@ import type { ComponentMeta } from '@/lib/component-registry'
 type Variant      = 'primary' | 'secondary' | 'ghost' | 'outline' | 'destructive' | 'link' | 'christy'
 type IconOption   = 'none' | 'prefix-icon' | 'suffix-icon' | 'icon-only'
 type SizeOption   = 'default' | 'sm' | 'lg'
+type KindOption   = 'any' | ButtonKindId
 
 const ICON_SMALL_BUTTON_CODE = `import { Button } from '@navanta-ai/design-system'
 import { X } from '@phosphor-icons/react'
@@ -61,6 +63,15 @@ export function ButtonDemo({ meta: _ }: ButtonDemoProps) {
   const [size, setSize]         = useState<SizeOption>('default')
   const [icon, setIcon]         = useState<IconOption>('none')
   const [disabled, setDisabled] = useState(false)
+  // A kind from the portals fills the preview and code; any other control clears it.
+  const [kindId, setKindId]     = useState<KindOption>('any')
+  const kind = BUTTON_KINDS.find((k) => k.id === kindId)
+  const pickKind = (id: KindOption) => {
+    setKindId(id)
+    const picked = BUTTON_KINDS.find((k) => k.id === id)
+    if (picked) { setVariant(picked.variant); setSize('default'); setIcon('none'); setDisabled(false) }
+  }
+  const clearKind = () => setKindId('any')
 
   const VARIANTS: { label: string; value: Variant }[] = [
     { label: 'Primary',     value: 'primary'     },
@@ -87,6 +98,7 @@ export function ButtonDemo({ meta: _ }: ButtonDemoProps) {
 
   // ── Live preview ──────────────────────────────────────
   function renderPreview() {
+    if (kind) return kind.element
     const resolvedSize = icon === 'icon-only' ? 'icon' : (size !== 'default' ? size : undefined)
 
     return (
@@ -126,7 +138,7 @@ export function ButtonDemo({ meta: _ }: ButtonDemoProps) {
     return lines.join('\n')
   }
 
-  const code = getCode()
+  const code = kind ? kind.code : getCode()
 
   return (
     <div className="space-y-6">
@@ -135,12 +147,28 @@ export function ButtonDemo({ meta: _ }: ButtonDemoProps) {
       <div className="overflow-hidden rounded-xl border border-[#e4e4e7] dark:border-border">
 
         {/* Controls bar — Shadcn pill style */}
-        <div className="grid grid-cols-1 gap-4 px-4 py-3 border-b border-[#e4e4e7] dark:border-border bg-[#fafafa] dark:bg-muted/10 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 px-4 py-3 border-b border-[#e4e4e7] dark:border-border bg-[#fafafa] dark:bg-muted/10 md:grid-cols-4">
+
+          {/* Kind — looks found in the portals */}
+          <div className="flex w-full flex-col items-start gap-1.5">
+            <ControlLabel>Kind</ControlLabel>
+            <Select value={kindId} onValueChange={(v: string) => pickKind(v as KindOption)}>
+              <SelectTrigger size="md" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="any">Any</SelectItem>
+                {BUTTON_KINDS.map(k => (
+                  <SelectItem key={k.id} value={k.id}>{k.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
           {/* Size — navanta Select */}
           <div className="flex w-full flex-col items-start gap-1.5">
             <ControlLabel>Size</ControlLabel>
-            <Select value={size} onValueChange={(v: string) => setSize(v as SizeOption)}>
+            <Select value={size} onValueChange={(v: string) => { setSize(v as SizeOption); clearKind() }}>
               <SelectTrigger size="md" className="w-full">
                 <SelectValue />
               </SelectTrigger>
@@ -155,7 +183,7 @@ export function ButtonDemo({ meta: _ }: ButtonDemoProps) {
           {/* Icon — navanta Select */}
           <div className="flex w-full flex-col items-start gap-1.5">
             <ControlLabel>Icon</ControlLabel>
-            <Select value={icon} onValueChange={(v: string) => setIcon(v as IconOption)}>
+            <Select value={icon} onValueChange={(v: string) => { setIcon(v as IconOption); clearKind() }}>
               <SelectTrigger size="md" className="w-full">
                 <SelectValue />
               </SelectTrigger>
@@ -173,16 +201,16 @@ export function ButtonDemo({ meta: _ }: ButtonDemoProps) {
             <Checkbox
               label="Disabled"
               checked={disabled}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDisabled(e.target.checked)}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setDisabled(e.target.checked); clearKind() }}
             />
           </div>
 
           {/* Variant — Shadcn pill strip */}
-          <div className="flex w-full flex-col items-start gap-1.5 md:col-span-3">
+          <div className="flex w-full flex-col items-start gap-1.5 md:col-span-4">
             <ControlLabel>Variant</ControlLabel>
             <div className="inline-flex flex-wrap items-center gap-0.5 rounded-lg bg-[#f4f4f5] dark:bg-muted p-1">
               {VARIANTS.map(v => (
-                <PillOption key={v.value} label={v.label} checked={variant === v.value} onChange={() => setVariant(v.value)} />
+                <PillOption key={v.value} label={v.label} checked={variant === v.value} onChange={() => { setVariant(v.value); clearKind() }} />
               ))}
             </div>
           </div>
