@@ -1,9 +1,10 @@
 import React from 'react'
 
 /**
- * Prints a live demo element as copyable code, so the Version tabs show exactly what renders.
+ * Prints a live demo element as copyable code, so the docs show exactly what renders.
  * Functions print the source given through `withCode`; values listed in `consts` print as
- * named constants above the component.
+ * named constants above the component; values in `refs` print as the given expression
+ * (e.g. `ChartColor.Blue`).
  */
 const CODE = Symbol.for('navanta.usage-code')
 
@@ -20,16 +21,18 @@ const space = (n: number) => ' '.repeat(n)
 const quote = (s: string) => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
 const isIdentifier = (k: string) => /^[A-Za-z_$][\w$]*$/.test(k)
 
-function nameOf(type: unknown): string {
+type Ctx = { values: Map<unknown, string>; components: Map<unknown, string>; names: Set<string> }
+
+function nameOf(type: unknown, ctx: Ctx): string {
   if (typeof type === 'string') return type
+  const known = ctx.components.get(type)
+  if (known) return known
   const t = type as { displayName?: string; name?: string }
   return t.displayName ?? t.name ?? 'Component'
 }
 
-type Ctx = { consts: Map<unknown, string>; names: Set<string> }
-
 function printValue(value: unknown, indent: number, ctx: Ctx): string {
-  const named = ctx.consts.get(value)
+  const named = ctx.values.get(value)
   if (named) return named
   if (value === null) return 'null'
   if (value === undefined) return 'undefined'
@@ -58,18 +61,28 @@ function printValue(value: unknown, indent: number, ctx: Ctx): string {
   return String(value)
 }
 
+function printChildren(children: unknown, indent: number, ctx: Ctx): string[] {
+  return React.Children.toArray(children as React.ReactNode).map((child) =>
+    typeof child === 'string' || typeof child === 'number' ? String(child) : printValue(child, indent, ctx)
+  )
+}
+
 function printElement(element: React.ReactElement, indent: number, ctx: Ctx): string {
-  const name = nameOf(element.type)
-  ctx.names.add(name)
   const { children, ...rest } = element.props as Record<string, unknown>
+  if (element.type === React.Fragment) {
+    const lines = printChildren(children, indent + 2, ctx)
+    return `<>\n${lines.map((line) => space(indent + 2) + line).join('\n')}\n${space(indent)}</>`
+  }
+  const name = nameOf(element.type, ctx)
+  ctx.names.add(name)
   const attrs = Object.entries(rest)
     .filter(([, v]) => v !== undefined)
     .map(([k, v]) => {
       if (v === true) return k
-      if (typeof v === 'string' && !ctx.consts.has(v)) return `${k}=${JSON.stringify(v)}`
+      if (typeof v === 'string' && !ctx.values.has(v)) return `${k}=${JSON.stringify(v)}`
       return `${k}={${printValue(v, indent + 2, ctx)}}`
     })
-  const body = typeof children === 'string' ? children : children == null ? '' : printValue(children, indent + 2, ctx)
+  const body = typeof children === 'string' ? children : children == null ? '' : printChildren(children, indent + 2, ctx).join('\n' + space(indent + 2))
   const inlineOpen = `<${name}${attrs.length ? ' ' + attrs.join(' ') : ''}`
   const inline = body ? `${inlineOpen}>${body}</${name}>` : `${inlineOpen} />`
   if (!inline.includes('\n') && indent + inline.length <= MAX_LINE) return inline
@@ -77,33 +90,50 @@ function printElement(element: React.ReactElement, indent: number, ctx: Ctx): st
   return body ? `${open}>\n${space(indent + 2)}${body}\n${space(indent)}</${name}>` : `${open}/>`
 }
 
-/**
- * A complete, pasteable example for `element`. Icons (names ending in "Icon") import from Phosphor.
- * `bare` prints imports and the element only, as the playground snippets do.
- */
+export interface UsageOptions {
+  /** Imports and the elements only, as the playground snippets do. */
+  bare?: boolean
+  /** module → names. Default: icons (names ending in "Icon") from Phosphor, the rest from the design system. */
+  imports?: Record<string, string[]>
+  /** expression → value, printed as the expression wherever the value appears (e.g. colour tokens). */
+  refs?: Record<string, unknown>
+  /** name → component, for components without a displayName. */
+  components?: Record<string, unknown>
+}
+
+/** A complete, pasteable example for `element`. */
 export function usageCode(
   element: React.ReactElement,
   consts: Record<string, unknown> = {},
-  { bare = false }: { bare?: boolean } = {}
+  { bare = false, imports, refs = {}, components = {} }: UsageOptions = {}
 ): string {
-  const ctx: Ctx = { consts: new Map(Object.entries(consts).map(([k, v]) => [v, k])), names: new Set() }
+  const ctx: Ctx = {
+    values: new Map([
+      ...Object.entries(refs).map(([code, value]) => [value, code] as const),
+      ...Object.entries(consts).map(([name, value]) => [value, name] as const),
+    ]),
+    components: new Map(Object.entries(components).map(([name, component]) => [component, name])),
+    names: new Set(),
+  }
   const jsx = printElement(element, bare ? 0 : 4, ctx)
-  const constLines = Object.entries(consts).map(([k, v]) => {
-    ctx.consts.delete(v)
-    const code = `const ${k} = ${printValue(v, 0, ctx)}`
-    ctx.consts.set(v, k)
+  const constLines = Object.entries(consts).map(([name, value]) => {
+    ctx.values.delete(value)
+    const code = `const ${name} = ${printValue(value, 0, ctx)}`
+    ctx.values.set(value, name)
     return code
   })
   const names = [...ctx.names]
-  const icons = names.filter((n) => n.endsWith('Icon')).sort()
-  const ds = names.filter((n) => !n.endsWith('Icon')).sort()
-  const imports = [
-    `import { ${ds.join(', ')} } from '${DS}'`,
-    ...(icons.length ? [`import { ${icons.join(', ')} } from '${ICONS}'`] : []),
-  ]
-  if (bare) return [imports.join('\n'), ...constLines, jsx].join('\n\n')
+  const importLines = imports
+    ? Object.entries(imports).map(([from, list]) => `import { ${list.join(', ')} } from '${from}'`)
+    : [
+        `import { ${names.filter((n) => !n.endsWith('Icon')).sort().join(', ')} } from '${DS}'`,
+        ...(names.some((n) => n.endsWith('Icon'))
+          ? [`import { ${names.filter((n) => n.endsWith('Icon')).sort().join(', ')} } from '${ICONS}'`]
+          : []),
+      ]
+  if (bare) return [importLines.join('\n'), ...constLines, jsx].join('\n\n')
   return [
-    imports.join('\n'),
+    importLines.join('\n'),
     ...constLines,
     `export default function Example() {\n  return (\n    ${jsx}\n  )\n}`,
   ].join('\n\n')

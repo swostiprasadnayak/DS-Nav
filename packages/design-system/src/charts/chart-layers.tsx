@@ -1,5 +1,6 @@
 import { useId, useMemo, type ComponentProps, type CSSProperties, type ReactElement, type ReactNode } from 'react'
 import {
+  Area,
   Bar,
   CartesianGrid,
   Cell,
@@ -47,6 +48,7 @@ const DEFAULT_LINE_STROKE_WIDTH = 2
 const DEFAULT_DOT_RADIUS = 3
 const HOLLOW_DOT_STROKE_WIDTH = 1.5
 const DEFAULT_DASH_PATTERN = '4 4'
+const AREA_FILL_OPACITY = 0.15
 const DEFAULT_REFERENCE_LABEL_FONT_SIZE = 11
 
 const VISUALLY_HIDDEN: CSSProperties = {
@@ -181,7 +183,7 @@ export function renderBarSeries<Row>(
         ))}
       {valueLabel && (
         <LabelList
-          dataKey={series.dataKey}
+          dataKey={valueLabel.dataKey ?? series.dataKey}
           position="top"
           formatter={(value: unknown) => formatValueLabel(valueLabel.format, value)}
           style={{
@@ -208,20 +210,20 @@ function lineDot(dot: ChartLineDot, color: string, radius: number) {
 
 export function renderLineSeries<Row>(series: ChartLineSeries<Row>, seriesIndex: number, isAnimated: boolean): ReactElement {
   const color = resolveLineColor(series, seriesIndex)
-  return (
-    <Line
-      key={`line-${series.dataKey}`}
-      type={series.curve ?? ChartLineCurve.Linear}
-      dataKey={series.dataKey}
-      name={series.name}
-      stroke={color}
-      strokeWidth={series.strokeWidth ?? DEFAULT_LINE_STROKE_WIDTH}
-      dot={lineDot(series.dot ?? ChartLineDot.Filled, color, series.dotRadius ?? DEFAULT_DOT_RADIUS)}
-      activeDot={series.activeDotRadius == null ? true : { r: series.activeDotRadius }}
-      connectNulls={series.connectNulls ?? false}
-      isAnimationActive={toAnimationSetting(isAnimated)}
-    />
-  )
+  const lineProps = {
+    type: series.curve ?? ChartLineCurve.Linear,
+    dataKey: series.dataKey,
+    name: series.name,
+    stroke: color,
+    strokeWidth: series.strokeWidth ?? DEFAULT_LINE_STROKE_WIDTH,
+    strokeDasharray: series.dashPattern,
+    dot: lineDot(series.dot ?? ChartLineDot.Filled, color, series.dotRadius ?? DEFAULT_DOT_RADIUS),
+    activeDot: series.activeDotRadius == null ? true : { r: series.activeDotRadius },
+    connectNulls: series.connectNulls ?? false,
+    isAnimationActive: toAnimationSetting(isAnimated),
+  }
+  if (series.area) return <Area key={`line-${series.dataKey}`} {...lineProps} fill={color} fillOpacity={AREA_FILL_OPACITY} />
+  return <Line key={`line-${series.dataKey}`} {...lineProps} />
 }
 
 /* ─── Tooltip ────────────────────────────────────────────────────── */

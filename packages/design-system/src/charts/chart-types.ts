@@ -36,6 +36,8 @@ export type ChartValueLabel = {
   fontWeight?: number
   /** Default: 11. */
   fontSize?: number
+  /** A row field to print instead of the bar's own value, e.g. the step of a waterfall bar drawn as a `[from, to]` range. */
+  dataKey?: string
 }
 
 export type ChartBarSeries<Row> = {
@@ -95,6 +97,10 @@ export type ChartLineSeries<Row> = {
   activeDotRadius?: number
   /** Draws across null values instead of leaving a gap. Default: false. */
   connectNulls?: boolean
+  /** SVG dash pattern, e.g. `'6 4'` for last period's line. Default: solid. */
+  dashPattern?: string
+  /** Fills the space under the line with a light tint of its colour. Default: false. */
+  area?: boolean
 }
 
 /** What a series is drawn as inside a `ChartComposed`. */

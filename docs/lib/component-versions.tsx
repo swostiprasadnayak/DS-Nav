@@ -5,8 +5,7 @@ import { AiRecommendationBandV7Demo } from '@/app/components/versions/ai-recomme
 import { AiRecommendationBandV6Demo } from '@/app/components/versions/ai-recommendation-band-v6'
 import { AiRecommendationBandV5Demo } from '@/app/components/versions/ai-recommendation-band-v5'
 import { AiRecommendationBandV3Demo, AiRecommendationBandV4Demo } from '@/app/components/versions/ai-recommendation-band-v3'
-import { ForecastWindowLine, TargetLine, VsLastPeriodLine, ScenarioLine, LINE_CHART_USAGE } from '@/app/components/versions/line-chart-kinds'
-import { PairedBars, NegativeBars, PastVsRecentBars, WaterfallBars, BAR_CHART_USAGE } from '@/app/components/versions/bar-chart-kinds'
+import { VsLastPeriodChart, ActualToScenarioChart, BelowZeroChart, WaterfallChart, CHART_KIND_USAGE } from '@/app/components/versions/chart-kinds'
 
 export interface VersionProp { name: string; type: string; description: string }
 export interface ComponentVersion {
@@ -23,119 +22,60 @@ export interface ComponentVersion {
 
 /** Extra versions per component slug. Version 1 is the component's Overview. */
 export const COMPONENT_VERSIONS: Record<string, ComponentVersion[]> = {
-  'line-chart': [
+  'chart-line': [
     {
       id: 'v2',
       label: 'Version 2',
-      source: 'Supply chain demo · Planner · Parts planning › Inventory trajectory (also W&B services)',
-      whatsNew: 'Forecast window',
-      Demo: ForecastWindowLine,
-      usage: LINE_CHART_USAGE.forecastWindow,
+      source: 'LPS pricing · Pricing owner · Overview',
+      whatsNew: 'Vs last period',
+      Demo: VsLastPeriodChart,
+      usage: CHART_KIND_USAGE.vsLastPeriod,
       props: [
-        { name: 'series', type: '{ dataKey, name, kind?, color?, dashed?, dot?, area? }[]', description: 'Lines and bars read from each row; kind "bar" sits under the lines' },
-        { name: 'referenceLines', type: '{ value, label?, color?, showValueInAxisGutter?, labelInLegend? }[]', description: 'Dashed levels: order-up-to, ROP, safety stock' },
-        { name: 'forecast', type: '{ from, label?, color? }', description: 'Shades from this label on and marks it' },
-        { name: 'yTicks', type: 'number[]', description: 'Exact grid values' },
-        { name: 'showLegend', type: 'boolean', description: 'Legend under the chart' },
+        { name: 'series[].dashPattern', type: 'string', description: "Dashed line, e.g. '6 4'" },
+        { name: 'series[].dot', type: 'ChartLineDot', description: 'None hides the points' },
+        { name: 'valueAxis', type: '{ domain, ticks, tickFormatter }', description: 'Tight range so small moves show' },
       ],
     },
     {
       id: 'v3',
       label: 'Version 3',
-      source: 'Supply chain demo · Executive · Performance (Accuracy by month)',
-      whatsNew: 'Target + baseline',
-      Demo: TargetLine,
-      usage: LINE_CHART_USAGE.targetBaseline,
-      props: [
-        { name: 'referenceLines', type: '{ value, label?, color? }[]', description: 'Label shows at the right end' },
-        { name: 'yTicks', type: 'number[]', description: 'Exact grid values; sets the range' },
-        { name: 'formatValue', type: '(value) => string', description: 'Axis and value text' },
-        { name: 'showArea', type: 'boolean', description: 'false for a bare line' },
-      ],
-    },
-    {
-      id: 'v4',
-      label: 'Version 4',
-      source: 'LPS pricing · Pricing owner · Overview',
-      whatsNew: 'Vs last period',
-      Demo: VsLastPeriodLine,
-      usage: LINE_CHART_USAGE.vsLastPeriod,
-      props: [
-        { name: 'series', type: '{ dataKey, name, color?, dashed?, dot? }[]', description: 'One line per period' },
-        { name: 'series[].dot', type: "'hollow' | 'filled' | 'none'", description: 'Point style' },
-        { name: 'data[].sublabel', type: 'string', description: 'Second line under the label' },
-        { name: 'yTicks', type: 'number[]', description: 'Exact grid values; sets the range' },
-      ],
-    },
-    {
-      id: 'v5',
-      label: 'Version 5',
       source: 'Allison procurement · Pricing › Scenario Analysis',
       whatsNew: 'Actual → scenario',
-      Demo: ScenarioLine,
-      usage: LINE_CHART_USAGE.actualToScenario,
+      Demo: ActualToScenarioChart,
+      usage: CHART_KIND_USAGE.actualToScenario,
       props: [
         { name: 'series[].area', type: 'boolean', description: 'Fill under the line' },
         { name: 'data[key]', type: 'number | undefined', description: 'Leave out to end or start a line' },
-        { name: 'forecast', type: '{ from, label: null, color? }', description: 'Shaded future, no "Now" pill' },
-        { name: 'markers', type: '{ at, label?, color? }[]', description: 'Vertical event line, e.g. "Buy by"' },
+        { name: 'referenceAreas', type: '{ fromCategory, toCategory, fill }[]', description: 'Grey future zone' },
+        { name: 'referenceLines[].category', type: 'string', description: 'Vertical line, e.g. "Buy by"' },
       ],
     },
   ],
-  'bar-chart': [
+  'chart-bar': [
     {
       id: 'v2',
       label: 'Version 2',
-      source: 'Executive dashboards · Supply chain demo, TotalEnergies, Shaw, W&B (A/B/C)',
-      whatsNew: 'Paired + striped',
-      Demo: PairedBars,
-      usage: BAR_CHART_USAGE.paired,
+      source: 'LPS pricing · Pricing owner · Overview',
+      whatsNew: 'Below zero',
+      Demo: BelowZeroChart,
+      usage: CHART_KIND_USAGE.belowZero,
       props: [
-        { name: 'series', type: '{ dataKey, name, color?, pattern? }[]', description: 'Bars side by side per label' },
-        { name: "series[].pattern", type: "'diagonal-hatch'", description: 'Striped bar' },
-        { name: 'data[].sublabel', type: 'string', description: 'Second line under the label' },
-        { name: 'maxBarSize', type: 'number', description: 'Widest a bar may get' },
-        { name: 'showValueLabels', type: 'boolean', description: 'Value above each bar' },
-        { name: 'showLegend', type: 'boolean', description: 'Legend under the chart' },
+        { name: 'valueAxis.domain', type: '[min, max]', description: 'Below 0 so bars hang down' },
+        { name: 'series[].valueLabel', type: '{ format }', description: 'Value at each bar' },
+        { name: 'referenceLines', type: '{ value: 0 }[]', description: 'Dashed zero line' },
       ],
     },
     {
       id: 'v3',
       label: 'Version 3',
-      source: 'LPS pricing · Pricing owner · Overview',
-      whatsNew: 'Below zero',
-      Demo: NegativeBars,
-      usage: BAR_CHART_USAGE.belowZero,
-      props: [
-        { name: 'yTicks', type: 'number[]', description: 'Exact grid values; below 0 lets bars hang down' },
-        { name: 'minValue', type: 'number', description: 'Or set the bottom directly' },
-        { name: 'showValueLabels', type: 'boolean', description: 'Value under each bar end' },
-      ],
-    },
-    {
-      id: 'v4',
-      label: 'Version 4',
-      source: 'LPS pricing · Seller · Customers › open a customer',
-      whatsNew: 'Past vs recent',
-      Demo: PastVsRecentBars,
-      usage: BAR_CHART_USAGE.pastVsRecent,
-      props: [
-        { name: 'data[].color', type: 'string', description: 'Fill for one bar; beats color' },
-        { name: 'color', type: 'string', description: 'Fill for the rest' },
-        { name: 'legend', type: '{ name, color, pattern? }[]', description: 'Legend entries with showLegend' },
-      ],
-    },
-    {
-      id: 'v5',
-      label: 'Version 5',
       source: 'W&B services · Ryan (Finance) · Floor Plan › Cash flow',
       whatsNew: 'Waterfall',
-      Demo: WaterfallBars,
-      usage: BAR_CHART_USAGE.waterfall,
+      Demo: WaterfallChart,
+      usage: CHART_KIND_USAGE.waterfall,
       props: [
-        { name: 'waterfall', type: 'boolean', description: 'Each bar starts where the last ended' },
-        { name: 'data[].total', type: 'boolean', description: 'Bar runs from zero to the running total' },
-        { name: 'data[].color', type: 'string', description: 'Bar fill. Default: green up, red down, dark total' },
+        { name: 'data[].range', type: '[from, to]', description: 'Each bar floats between two values' },
+        { name: 'series[].valueLabel.dataKey', type: 'string', description: 'Field to print, e.g. the step' },
+        { name: 'series[].pointFill', type: '(row) => fill', description: 'Colour per bar' },
       ],
     },
   ],

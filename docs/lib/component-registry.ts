@@ -1628,7 +1628,7 @@ export default function Example() {
     props: [
       { name: 'data', type: 'readonly Row[]', description: 'One row per category, in axis order.' },
       { name: 'categoryKey', type: 'keyof Row', description: 'The row field naming each category (x axis).' },
-      { name: 'series', type: 'ChartBarSeries<Row>[]', description: 'dataKey, name, fill (colour or { pattern, color }), pointFill(row, index), stackId, radius (2), maxBarSize (40, null = none), barSize, valueLabel { format, color, fontWeight, fontSize }.' },
+      { name: 'series', type: 'ChartBarSeries<Row>[]', description: 'dataKey, name, fill (colour or { pattern, color }), pointFill(row, index), stackId, radius (2), maxBarSize (40, null = none), barSize, valueLabel { format, color, fontWeight, fontSize, dataKey (field to print, e.g. a waterfall step) }.' },
       { name: 'title', type: 'string', description: 'Accessible name of the focusable chart SVG (visually hidden, aria-labelledby).' },
       { name: 'description', type: 'string', description: 'Accessible description (visually hidden).' },
       { name: 'height', type: 'number | string', default: '220', description: "Pixels, or a CSS length such as '100%' to fill a sized parent." },
@@ -1667,7 +1667,7 @@ export default function Example() {
   )
 }`,
     props: [
-      { name: 'series', type: 'ChartLineSeries<Row>[]', description: 'dataKey, name, color, curve (linear | monotone), strokeWidth (2), dot (filled | hollow | none), dotRadius (3), activeDotRadius, connectNulls (false).' },
+      { name: 'series', type: 'ChartLineSeries<Row>[]', description: 'dataKey, name, color, curve (linear | monotone), strokeWidth (2), dot (filled | hollow | none), dotRadius (3), activeDotRadius, connectNulls (false), dashPattern (e.g. 6 4), area (fill under the line).' },
       { name: 'data / categoryKey / title / description / height / margin', type: '—', description: 'As on Chart Bar.' },
       { name: 'categoryAxis / valueAxis / tooltip / referenceLines / referenceAreas / showGrid / isAnimated', type: '—', description: 'As on Chart Bar. The default cursor is a thin line.' },
     ],

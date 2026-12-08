@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { LineChart } from 'recharts'
+import { ComposedChart, LineChart } from 'recharts'
 import {
   ChartFrame,
   DEFAULT_CHART_HEIGHT,
@@ -22,6 +22,8 @@ const NO_BAR_SERIES = [] as const
 export function ChartLine<Row extends object>(props: ChartLineProps<Row>) {
   const { data, series, title, description, height = DEFAULT_CHART_HEIGHT, margin, className, isAnimated = false } = props
   const registry = usePatternRegistry(data, NO_BAR_SERIES)
+  // Recharts draws an area only inside a composed chart.
+  const Chart = series.some((entry) => entry.area) ? ComposedChart : LineChart
   const seriesByKey = useMemo(
     () => new Map(series.map((entry, seriesIndex) => [entry.dataKey, { name: entry.name, color: resolveLineColor(entry, seriesIndex) }])),
     [series],
@@ -30,7 +32,7 @@ export function ChartLine<Row extends object>(props: ChartLineProps<Row>) {
   return (
     <ChartFrame title={title} description={description} height={height} className={className}>
       {(accessibleNameProps) => (
-        <LineChart data={data as Row[]} margin={{ ...DEFAULT_CHART_MARGIN, ...margin }} {...accessibleNameProps}>
+        <Chart data={data as Row[]} margin={{ ...DEFAULT_CHART_MARGIN, ...margin }} {...accessibleNameProps}>
           {renderCartesianLayers({
             frame: props,
             defaultCursor: ChartCursor.Line,
@@ -38,7 +40,7 @@ export function ChartLine<Row extends object>(props: ChartLineProps<Row>) {
             registry,
             seriesElements: series.map((entry, seriesIndex) => renderLineSeries(entry, seriesIndex, isAnimated)),
           })}
-        </LineChart>
+        </Chart>
       )}
     </ChartFrame>
   )
