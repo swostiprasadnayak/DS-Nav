@@ -49,8 +49,8 @@ export const skeleton: ComponentDocs = {
     diagrams: [{ title: 'Skeleton', parts: [
       { name: 'Circular', note: '40px.' },
       { name: 'Text', note: '16px lines, last one 80%.' },
-      { name: 'Rounded', note: '120px, 8px corners.' },
+      { name: 'Rounded', note: '120px, 12px corners.' },
     ] }],
-    specs: [{ title: 'Details', columns: ['Variant', 'Default size'], rows: [['text', 'Full width × 16px, 8px apart'], ['circular', '40 × 40px'], ['rounded', 'Full width × 120px, 8px corners'], ['rectangular', 'Full width × 120px, square']] }],
+    specs: [{ title: 'Details', columns: ['Variant', 'Default size'], rows: [['text', 'Full width × 16px, 8px apart'], ['circular', '40 × 40px'], ['rounded', 'Full width × 120px, 12px corners'], ['rectangular', 'Full width × 120px, square']] }],
   },
 }

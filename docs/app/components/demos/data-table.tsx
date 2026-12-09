@@ -63,6 +63,7 @@ export const dataTableDemos: ComponentDemos = {
       ),
     },
   ],
+  preview: <div className="pointer-events-none origin-center scale-[0.6]"><Mini columns={[po, supplier, value]} /></div>,
 }
 
 export const tableShellPreview = (

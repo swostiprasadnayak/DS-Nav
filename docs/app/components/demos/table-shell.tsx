@@ -49,12 +49,12 @@ export const tableShellDemos: ComponentDemos = {
   a11y: [{ do: <Fit h={200}><Shell rows={[]} /></Fit>, dont: <Fit h={200}><Shell rows={[]} empty={false} /></Fit> }],
   anatomy: [
     {
-      height: 440,
+      height: 480,
       markers: [
         { target: '[data-anatomy] [class*="leading-[1.4]"]', side: 'left' },
         { target: '[data-anatomy] input', side: 'top' },
         { target: '[data-anatomy] table', side: 'left' },
-        { target: '[data-anatomy] nav[aria-label=Pagination]', side: 'bottom' },
+        { target: '[data-anatomy] > div > div:last-child', side: 'bottom' },
       ],
       view: <div data-anatomy className="w-[560px] rounded-xl border border-border"><Shell /></div>,
     },

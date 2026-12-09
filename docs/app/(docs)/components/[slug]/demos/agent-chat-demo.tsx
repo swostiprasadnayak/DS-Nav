@@ -72,7 +72,7 @@ export function AgentRailDemo({ meta }: { meta: ComponentMeta }) {
   )
 }
 
-function SeatPanel({ seat }: { seat: DemoSeat }) {
+export function SeatPanel({ seat }: { seat: DemoSeat }) {
   const c = useSeatChat(seat)
   return (
     <AgentChatProvider defaultOpen>

@@ -18,7 +18,7 @@ export const detailPanel: ComponentDocs = {
     ],
     doDont: [{ do: 'Name and status on top.', dont: 'Actions spread through the body.' }],
     debt: ['Not a dialog for screen readers.', 'Escape doesn’t close it.', 'Focus doesn’t move into it.', 'The close button has no name.', 'The title isn’t a heading.'],
-    replaces: [{ portal: 'Shaw dealer · every page', built: 'SideDrawer', fix: '`DetailPanelShell`.', source: 'code' }],
+    replaces: [{ portal: 'Shaw dealer · every page', built: 'SideDrawer (cart, chat history)', fix: '`DetailPanelShell`.', source: 'code' }],
     related: ['dialog', 'two-pane-layout', 'panel-info-grid'],
   },
   a11y: {

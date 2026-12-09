@@ -21,7 +21,6 @@ export const tableShell: ComponentDocs = {
     doDont: [{ do: 'Placeholder says what it searches.', dont: '“Search…”.' }],
     debt: ['The search box has no label, only a placeholder.', 'The page-size picker has no name.', 'The title isn’t a heading.'],
     replaces: [
-      { portal: 'LPS pricing · /pricing-intelligence/accounts, /pricing-intelligence/customers', built: 'Table kit', fix: '`TableShell` + `DataTable`.', source: 'code' },
       { portal: 'W&B · /buying, /floorplan/cashflow', built: 'TableShell copy', fix: '`TableShell` from the DS.', source: 'code' },
     ],
     related: ['data-table', 'applied-filter-bar', 'pagination'],
@@ -55,7 +54,7 @@ export const tableShell: ComponentDocs = {
       { name: 'Title', note: '14px medium, optional icon.' },
       { name: 'Search', note: 'Left of the toolbar.' },
       { name: 'Table', note: 'Your Data Table.' },
-      { name: 'Footer', note: 'Range, pager, page size.' },
+      { name: 'Footer', note: 'Range, pager (2+ pages), page size.' },
     ] }],
     specs: [{ title: 'Details', columns: ['Part', 'Value'], rows: [['Corners', '16px'], ['Heading padding', '16px, 12px below'], ['Page sizes', '`pageSizeOptions`'], ['Body min height', '320px (`bodyMinHeight`)']] }],
   },

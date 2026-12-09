@@ -15,7 +15,6 @@ export const twoPaneLayout: ComponentDocs = {
       { text: 'Fold the list (`isListOpen`) for more room.', source: 'code' },
     ],
     doDont: [{ do: 'List left, details right.', dont: 'Details left.' }],
-    replaces: [{ portal: 'Baladna AP · /v2/agent, /v2/rules', built: 'ReviewPage', fix: '`TwoPaneLayout`.', source: 'code' }],
     related: ['detail-panel', 'swap-button', 'selectable-list'],
   },
   a11y: {

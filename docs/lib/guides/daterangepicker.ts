@@ -52,6 +52,6 @@ export const daterangepicker: ComponentDocs = {
       { name: 'Arrow', note: 'Between the two ends.' },
       { name: 'End', note: '26px segment.' },
     ] }],
-    specs: [{ title: 'Details', columns: ['Part', 'Value'], rows: [['Field', '32px, 3px padding, 8px corners'], ['Segment', '26px, 6px corners'], ['Day', '28px, 6px corners'], ['Buttons', 'Cancel and Done. Done needs both ends']] }],
+    specs: [{ title: 'Details', columns: ['Part', 'Value'], rows: [['Field', '32px, 3px padding, 12px corners'], ['Segment', '26px, 6px corners'], ['Day', '28px, 6px corners'], ['Buttons', 'Cancel and Done. Done needs both ends']] }],
   },
 }

@@ -189,7 +189,7 @@ export function ComponentGuideView({ slug, guide }: { slug: string; guide: Compo
                   href={`/components/${s}`}
                   className="group flex flex-col overflow-hidden rounded-lg border border-[#e4e4e7] transition hover:border-[#161616]/30 hover:shadow-sm dark:border-border"
                 >
-                  <div className="pointer-events-none flex h-[120px] items-center justify-center bg-[#fafafa] px-3 dark:bg-muted">
+                  <div inert className="pointer-events-none flex h-[120px] items-center justify-center bg-[#fafafa] px-3 dark:bg-muted">
                     {RELATED_PREVIEWS[s] ?? <span className="text-[13px] text-[#a1a1aa]">{nameOf(s)}</span>}
                   </div>
                   <div className="space-y-0.5 border-t border-[#e4e4e7] px-4 py-2.5 dark:border-border">

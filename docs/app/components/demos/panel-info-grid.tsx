@@ -25,7 +25,7 @@ export const panelInfoGridDemos: ComponentDemos = {
     {
       height: 300,
       markers: [
-        { target: '[data-anatomy] > div > span', side: 'left' },
+        { target: '[data-anatomy] > div > div > span', side: 'left' },
         { target: '[data-anatomy] .rounded-xl > div:first-child [class*="text-[13px]"]', side: 'left' },
         { target: '[data-anatomy] .rounded-xl > div:nth-child(2) > :last-child', side: 'right' },
         { target: '[data-anatomy] a', side: 'right' },

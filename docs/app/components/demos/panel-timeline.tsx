@@ -21,10 +21,10 @@ export const panelTimelineDemos: ComponentDemos = {
     {
       height: 280,
       markers: [
-        { target: '[data-anatomy] > div > div > div:nth-child(1) > div:first-child > div:first-child', side: 'left' },
-        { target: '[data-anatomy] > div > div > div:nth-child(2) > div:first-child > div:first-child', side: 'left' },
-        { target: '[data-anatomy] > div > div > div:nth-child(3) > div:first-child > div:first-child', side: 'left' },
-        { target: '[data-anatomy] > div > div > div:nth-child(1) > div:first-child > div:nth-child(2)', side: 'right' },
+        { target: '[data-anatomy] > div > div > div > div:nth-child(1) > div:first-child > div:first-child', side: 'left' },
+        { target: '[data-anatomy] > div > div > div > div:nth-child(2) > div:first-child > div:first-child', side: 'left' },
+        { target: '[data-anatomy] > div > div > div > div:nth-child(3) > div:first-child > div:first-child', side: 'left' },
+        { target: '[data-anatomy] > div > div > div > div:nth-child(1) > div:first-child > div:nth-child(2)', side: 'right' },
       ],
       view: <div data-anatomy><W><PanelTimeline title="Delivery" idPrefix="an" milestones={BASE} /></W></div>,
     },

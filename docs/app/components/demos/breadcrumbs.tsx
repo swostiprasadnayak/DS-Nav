@@ -6,6 +6,16 @@ import type { ComponentDemos } from './types'
 
 const ITEMS = [{ label: 'Suppliers', href: '#' }, { label: 'Globex', href: '#' }, { label: 'PO 4502' }]
 
+const Caret = () => <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg>
+/** A hand-built trail where every crumb, the current page too, looks and acts like a link. */
+const AllLinks = () => (
+  <ol className="m-0 flex list-none items-center gap-2.5 p-0 text-sm text-muted-foreground">
+    {['Suppliers', 'Globex', 'PO 4502'].map((l, i) => (
+      <li key={l} className="inline-flex items-center gap-2.5">{i > 0 && <Caret />}<span className="underline underline-offset-2">{l}</span></li>
+    ))}
+  </ol>
+)
+
 export const breadcrumbsDemos: ComponentDemos = {
   guide: [{
     do: <Breadcrumbs items={ITEMS} />,
@@ -13,7 +23,8 @@ export const breadcrumbsDemos: ComponentDemos = {
   }],
   a11y: [{
     do: <Breadcrumbs items={ITEMS} />,
-    dont: <Breadcrumbs items={[{ label: 'Suppliers', href: '#' }, { label: 'Globex', href: '#' }, { label: 'PO 4502', href: '#' }]} />,
+    // Hand-drawn: the component always shows the last crumb as plain text, so it can't make this mistake.
+    dont: <AllLinks />,
   }],
   anatomy: [
     {
