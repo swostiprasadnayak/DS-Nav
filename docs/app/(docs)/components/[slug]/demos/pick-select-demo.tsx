@@ -12,7 +12,7 @@ const TIER_OPTIONS = [
   { value: 'C' as const, label: 'Tier C' },
 ]
 
-function TierPick({ initiallyPicked }: { initiallyPicked: Tier[] }) {
+export function TierPick({ initiallyPicked }: { initiallyPicked: Tier[] }) {
   const [pickedTiers, setPickedTiers] = useState<Tier[]>(initiallyPicked)
   return (
     <PickSelect

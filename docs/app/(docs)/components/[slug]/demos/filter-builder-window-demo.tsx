@@ -60,7 +60,7 @@ function describe(condition: FilterCondition): string {
   return `${field.label} ${condition.comparison === FILTER_COMPARISON.IsNot ? 'is not' : 'is'} ${labels.join(' or ')}`
 }
 
-function FilterBuilderExample({ startConditions = [] }: { startConditions?: FilterCondition[] }) {
+export function FilterBuilderExample({ startConditions = [] }: { startConditions?: FilterCondition[] }) {
   const [homePosition, setHomePosition] = useState<{ x: number; y: number } | null>(null)
   const [conditions, setConditions] = useState<FilterCondition[]>(startConditions)
   const [listValue, setListValue] = useState('sku')

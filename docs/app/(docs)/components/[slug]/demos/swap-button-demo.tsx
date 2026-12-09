@@ -7,7 +7,7 @@ import type { ComponentMeta } from '@/lib/component-registry'
 
 const SWAP_LABEL = 'Swap the list and the table'
 
-function SwapPair({ canSwap }: { canSwap: boolean }) {
+export function SwapPair({ canSwap }: { canSwap: boolean }) {
   const [isSwapped, setIsSwapped] = useState(false)
   const cards = isSwapped ? ['Stores', 'SKUs'] : ['SKUs', 'Stores']
   return (

@@ -27,7 +27,7 @@ const STORE_OPTIONS: PickPopoverOption[] = STORES.map((store) => ({
   leading: <StoreMark initials={store.initials} />,
 }))
 
-function StorePicker({ isStatic }: { isStatic?: boolean }) {
+export function StorePicker({ isStatic }: { isStatic?: boolean }) {
   const [storeId, setStoreId] = useState<string>(STORES[0].id)
   const store = STORES.find((candidate) => candidate.id === storeId) ?? STORES[0]
   return (

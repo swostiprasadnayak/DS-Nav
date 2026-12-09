@@ -17,7 +17,7 @@ import type { ComponentMeta } from '@/lib/component-registry'
 
 // Mirrors the HMTX portal nav: grouped sections, Phosphor icon components
 // (bold at rest, fill when active).
-const SECTIONS: SideNavSection[] = [
+export const SECTIONS: SideNavSection[] = [
   {
     label: 'Core Operations',
     items: [

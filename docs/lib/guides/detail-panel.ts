@@ -1,0 +1,52 @@
+import type { ComponentDocs } from '../component-guides'
+
+// 32 DetailPanelShells across 5 portals (Dec 2026). Slides in from the right, 16px from the edges,
+// 16px corners, 40% backdrop, portalled. No dialog role, no Escape, no focus move; the close button
+// has no name; the title is a span, not a heading.
+export const detailPanel: ComponentDocs = {
+  guide: {
+    useFor: ['Details of one row, opened from a list or table, without leaving the page.'],
+    avoid: [
+      { when: 'A decision that blocks the page', use: 'Dialog', slug: 'dialog', source: 'proposed' },
+      { when: 'A list beside its details, always shown', use: 'Two Pane Layout', slug: 'two-pane-layout', source: 'proposed' },
+    ],
+    rules: [
+      { text: 'Title is the record’s name; subtitle its id or status.', source: 'proposed' },
+      { text: 'Main actions go in the footer.', source: 'code' },
+      { text: 'Status goes in `statusRow`, under the title.', source: 'code' },
+      { text: 'One panel at a time.', source: 'proposed' },
+    ],
+    doDont: [{ do: 'Name and status on top.', dont: 'Actions spread through the body.' }],
+    debt: ['Not a dialog for screen readers.', 'Escape doesn’t close it.', 'Focus doesn’t move into it.', 'The close button has no name.', 'The title isn’t a heading.'],
+    replaces: [{ portal: 'Shaw dealer · every page', built: 'SideDrawer', fix: '`DetailPanelShell`.', source: 'code' }],
+    related: ['dialog', 'two-pane-layout', 'panel-info-grid'],
+  },
+  a11y: {
+    builtIn: ['Body scrolls; header and footer stay.', 'A link to the full page, when `externalHref` is set.'],
+    yourJob: ['Move focus in on open and back on close.', 'Close on Escape.', 'Until fixed, know the close button is read as just “button”.'],
+    specs: [
+      { item: 'Width', spec: '400px (`width`)' },
+      { item: 'Gap', spec: '16px top and bottom, 24px right' },
+      { item: 'Corners', spec: '16px' },
+      { item: 'Backdrop', spec: 'Black, 40%' },
+      { item: 'Motion', spec: 'Slides in 250ms' },
+    ],
+    keyboard: [{ key: 'Tab', does: 'Today: may go behind the panel.' }, { key: 'Escape', does: 'Today: nothing.' }],
+    screenReader: [
+      { when: 'Opened', reads: 'Nothing. Focus stays in the list', ok: false },
+      { when: 'Close', reads: '“button”. No name', ok: false },
+    ],
+    doDont: [{ do: 'Actions in the footer.', dont: 'Actions mixed into the body.' }],
+    gaps: ['No dialog role or name.', 'No Escape, no focus move.', 'Close button has no name.', 'Slide ignores reduced motion.'],
+    check: ['Open it from the keyboard: focus should be inside.', 'Escape should close it.'],
+    forClaude: ['`<DetailPanelShell open={o} onClose={close} title="PO 4502" subtitle="Globex" footer={…}>…</DetailPanelShell>`.', 'Until fixed: focus the panel heading on open.'],
+  },
+  anatomy: {
+    diagrams: [{ title: 'Detail Panel', parts: [
+      { name: 'Header', note: 'Title, subtitle, actions, close.' },
+      { name: 'Body', note: 'Scrolls.' },
+      { name: 'Footer', note: 'Sticky actions.' },
+    ] }],
+    specs: [{ title: 'Details', columns: ['Part', 'Value'], rows: [['Width', '400px default'], ['Inset', '16px top/bottom, 24px right'], ['Corners', '16px'], ['Shadow', '`--shadow-sm`']] }],
+  },
+}

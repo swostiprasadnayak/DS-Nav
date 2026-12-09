@@ -5,6 +5,7 @@
 //   /llms/components/<slug>.md      one component's full reference
 //   /llms-full.txt                  every component in one file
 import { CATEGORIES, componentRegistry, type ComponentMeta } from './component-registry'
+import { COMPONENT_A11Y, COMPONENT_ANATOMY, COMPONENT_GUIDES, a11yMarkdown, anatomyMarkdown, guideMarkdown } from './component-guides'
 
 const PACKAGE = '@navanta-ai/design-system'
 
@@ -89,8 +90,14 @@ export function componentMarkdown(meta: ComponentMeta, headingLevel = 1): string
     lines.push('')
   }
 
-  if (meta.guidelines) lines.push(`${h(1)} Guidelines`, '', meta.guidelines.trim(), '')
-  if (meta.accessibility) lines.push(`${h(1)} Accessibility`, '', meta.accessibility.trim(), '')
+  const anatomy = COMPONENT_ANATOMY[meta.slug]
+  if (anatomy) lines.push(anatomyMarkdown(anatomy, h))
+  const guide = COMPONENT_GUIDES[meta.slug]
+  if (guide) lines.push(guideMarkdown(guide, h, (slug) => componentRegistry.find((c) => c.slug === slug)?.name ?? slug))
+  if (meta.guidelines) lines.push(guide ? `${h(2)} Theme hooks` : `${h(1)} Guidelines`, '', meta.guidelines.trim(), '')
+  const a11y = COMPONENT_A11Y[meta.slug]
+  if (a11y) lines.push(a11yMarkdown(a11y, h))
+  else if (meta.accessibility) lines.push(`${h(1)} Accessibility`, '', meta.accessibility.trim(), '')
 
   return lines.join('\n')
 }
@@ -120,6 +127,12 @@ export function llmsIndex(): string {
     INSTALL,
     CONVENTIONS,
     ...sections,
+    `## By group
+
+Load the group you need rather than everything.
+
+${byCategory().map(({ category, components }) => `- [${category}](${groupMarkdownPath(category)}): ${components.length} components`).join('\n')}
+- [Rules across components](/llms/rules.md): shared rules, radius, shadow, spacing, known debt. Read this first.`,
     `## Optional
 
 - [Every component in one file](/llms-full.txt): this index's component pages, concatenated.
@@ -127,6 +140,15 @@ export function llmsIndex(): string {
 - [Storybook component manifest](${STORYBOOK_URL}/manifests/components.json): the same components as JSON (props, stories, code).
 - [Iconography](/iconography), [Colors](/colors), [Typography](/typography), [Accessibility](/accessibility): the foundations pages.`,
   ].join('\n\n') + '\n'
+}
+
+export const groupSlug = (category: string) => category.toLowerCase().replace(/\s+/g, '-')
+export const groupMarkdownPath = (category: string) => `/llms/groups/${groupSlug(category)}.md`
+
+/** /llms/groups/<group>.md: one group's components, so an agent can load just what it needs. */
+export function groupMarkdown(category: ComponentMeta['category']): string {
+  const components = componentRegistry.filter((meta) => meta.category === category).sort((a, b) => a.name.localeCompare(b.name))
+  return [HEADER, CONVENTIONS, `## ${category}`, components.map((meta) => componentMarkdown(meta, 3)).join('\n')].join('\n\n') + '\n'
 }
 
 /** /llms-full.txt: everything in one file. */

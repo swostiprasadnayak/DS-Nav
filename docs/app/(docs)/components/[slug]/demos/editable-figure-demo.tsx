@@ -26,7 +26,7 @@ const BUY_SPEC: EditableFigureSpec = {
 const REASONS = ['Store event or promotion', 'Local knowledge', 'Weather or season', 'Other']
 const ORIGINAL_TREND = 0.91
 
-function Trend({ isDanger, hasSpread }: { isDanger?: boolean; hasSpread?: boolean }) {
+export function Trend({ isDanger, hasSpread }: { isDanger?: boolean; hasSpread?: boolean }) {
   const [trend, setTrend] = useState(ORIGINAL_TREND)
   const [spread, setSpread] = useState('mix')
   return (

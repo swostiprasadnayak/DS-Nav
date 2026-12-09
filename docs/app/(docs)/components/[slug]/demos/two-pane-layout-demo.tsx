@@ -16,7 +16,7 @@ function FoldButton({ label, onClick }: { label: string; onClick: () => void }) 
   )
 }
 
-function PlannerLayout() {
+export function PlannerLayout() {
   const [isListOpen, setIsListOpen] = useState(true)
   const [selectedId, setSelectedId] = useState<string | null>(SKUS[0].id)
   const selected = SKUS.find((sku) => sku.id === selectedId)

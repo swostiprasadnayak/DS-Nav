@@ -4,6 +4,8 @@ import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import {
   Info,
+  ListChecks,
+  Wrench,
   Lightning,
   DownloadSimple,
   Feather,
@@ -174,6 +176,8 @@ export function Sidebar() {
           <NavItem href="/iconography" label="Iconography" icon={Feather} />
           <NavItem href="/validation" label="Validation" icon={CheckCircle} />
           <NavItem href="/accessibility" label="Accessibility" icon={User} />
+          <NavItem href="/rules" label="Rules" icon={ListChecks} />
+          <NavItem href="/known-debt" label="Known debt" icon={Wrench} />
         </div>
       </div>
 

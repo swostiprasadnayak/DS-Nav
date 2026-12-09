@@ -7,6 +7,10 @@ import { CodeTabs } from './code-tabs'
 import { DynamicCodeBlock } from './dynamic-code-block'
 import { PropsTable } from './props-table'
 import { COMPONENT_VERSIONS } from '@/lib/component-versions'
+import { COMPONENT_A11Y, COMPONENT_ANATOMY, COMPONENT_GUIDES } from '@/lib/component-guides'
+import { ComponentGuideView } from './component-guide'
+import { ComponentA11yView } from './component-a11y'
+import { ComponentAnatomyView } from './component-anatomy'
 
 interface ComponentTabsProps {
   component: ComponentMeta
@@ -19,6 +23,7 @@ export function ComponentTabs({ component, children }: ComponentTabsProps) {
 
   const TABS = [
     { id: 'overview', label: 'Overview' },
+    ...(COMPONENT_ANATOMY[component.slug] ? [{ id: 'anatomy', label: 'Anatomy' }] : []),
     { id: 'guidelines', label: 'Guidelines' },
     { id: 'accessibility', label: 'Accessibility' },
   ]
@@ -88,8 +93,20 @@ export function ComponentTabs({ component, children }: ComponentTabsProps) {
         </div>
       )}
 
+      {/* ── Anatomy ── */}
+      {activeTab === 'anatomy' && COMPONENT_ANATOMY[component.slug] && (
+        <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <ComponentAnatomyView slug={component.slug} anatomy={COMPONENT_ANATOMY[component.slug]} />
+        </div>
+      )}
+
       {/* ── Tab 2: Guidelines ── */}
-      {activeTab === 'guidelines' && (
+      {activeTab === 'guidelines' && COMPONENT_GUIDES[component.slug] && (
+        <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <ComponentGuideView slug={component.slug} guide={COMPONENT_GUIDES[component.slug]} />
+        </div>
+      )}
+      {activeTab === 'guidelines' && !COMPONENT_GUIDES[component.slug] && (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
           <h2 className="text-[16px] font-medium text-[#161616] dark:text-foreground border-b border-[#dcdcdc] dark:border-border pb-2">
             Design Guidelines
@@ -109,7 +126,12 @@ export function ComponentTabs({ component, children }: ComponentTabsProps) {
       )}
 
       {/* ── Tab 3: Accessibility ── */}
-      {activeTab === 'accessibility' && (
+      {activeTab === 'accessibility' && COMPONENT_A11Y[component.slug] && (
+        <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <ComponentA11yView slug={component.slug} a11y={COMPONENT_A11Y[component.slug]} />
+        </div>
+      )}
+      {activeTab === 'accessibility' && !COMPONENT_A11Y[component.slug] && (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
           <h2 className="text-[16px] font-medium text-[#161616] dark:text-foreground border-b border-[#dcdcdc] dark:border-border pb-2">
             Accessibility
