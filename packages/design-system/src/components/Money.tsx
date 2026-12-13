@@ -16,7 +16,8 @@ export interface MoneyProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, 
   amount: number | string | null | undefined
   /**
    * The ISO 4217 code shown in the tag ("QAR"). Omit it to take the code from a
-   * string amount that starts or ends with one; with none, no tag.
+   * string amount that starts or ends with one; with none, no tag. A code in the
+   * string is always split off, and this one wins over it.
    */
   currency?: string
   /**
@@ -114,10 +115,9 @@ const Money = React.forwardRef<HTMLSpanElement, MoneyProps>(
     const parsed =
       typeof amount === 'number'
         ? { figure: formatAmount(amount, locale, fractionDigits), code: null }
-        : currency
-          ? { figure: amount.trim(), code: null }
-          : splitCurrencyCode(amount)
-    const code = (currency ?? parsed.code)?.toUpperCase() ?? null
+        : splitCurrencyCode(amount)
+    /* `currency` wins over a code in the string, which is always split off so it never shows twice. */
+    const code = (currency?.trim() || parsed.code)?.toUpperCase() ?? null
 
     return (
       <span

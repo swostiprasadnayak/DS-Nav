@@ -42,7 +42,7 @@ export const copyButton: ComponentDocs = {
       { item: 'Icon', spec: '12px (sm) or 14px (md)' },
       { item: 'Hit area', spec: '20 × 20px (sm), 22 × 22px (md)' },
       { item: 'Colour', spec: 'Grey, darker on hover, green tick' },
-      { item: 'Focus', spec: '2px ring' },
+      { item: 'Focus', spec: '2px ring. 1.7 : 1, needs 3 : 1' },
       { item: 'Tick', spec: '1.5 s' },
     ],
     keyboard: [{ key: 'Tab', does: 'Moves to it.' }, { key: 'Enter / Space', does: 'Copies the value.' }],
@@ -52,7 +52,10 @@ export const copyButton: ComponentDocs = {
       { when: 'No name given', reads: '“Copy ORD-1847, button”', ok: true },
     ],
     doDont: [{ do: 'A ring shows on focus.', dont: 'No sign of focus.' }],
-    gaps: ['The hit area is 20px, under the 24px target. Keep other controls a few pixels away.'],
+    gaps: [
+      'The hit area is 20px, under the 24px target. Keep other controls a few pixels away.',
+      'The focus ring is the DS ring grey, about 1.7 : 1 on white, under the 3 : 1 it needs. This is true of every DS control.',
+    ],
     check: ['Tab to it and press Enter: the tick shows and “copied” is read.', 'Press it inside a clickable row: the row doesn’t open.'],
     forClaude: [
       '`<CopyButton value="ORD-1847" label="order number" />` right after the value; `size="md"` in record fields.',

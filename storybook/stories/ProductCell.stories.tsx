@@ -7,7 +7,7 @@ import { Armchair, Lamp } from '@phosphor-icons/react'
 const PHOTO =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#e7e5e4"/><rect x="6" y="14" width="20" height="10" rx="2" fill="#a8a29e"/><rect x="8" y="8" width="16" height="8" rx="2" fill="#78716c"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" fill="#e7e5e4"/><rect x="6" y="14" width="20" height="10" rx="2" fill="#a8a29e"/><rect x="8" y="8" width="16" height="8" rx="2" fill="#78716c"/></svg>',
   )
 
 const meta = {

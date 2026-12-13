@@ -48,7 +48,7 @@ const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
       [],
     )
 
-    const name = label ?? value
+    const name = label?.trim() || value
     const copyLabel = `Copy ${name}`
     const copiedLabel = `${capitalise(name)} copied`
     const iconSize = COPY_BUTTON_ICON_SIZE[size]

@@ -47,6 +47,11 @@ per-row options without a breaking type change).
   (`docs/lib/guides/panel-info-grid.ts`, `docs/app/components/demos/panel-info-grid.tsx`,
   `docs/app/(docs)/components/[slug]/demos/panel-info-grid-demo.tsx`, `docs/lib/component-registry.ts`)
 
+COMPONENTS.md: under ### Panel Info Grid, add to the description: "`layout="stacked"` puts each label over its value in a
+`<dl>` grid of `columns` (1–4, default 2); rows may take `copyValue` (a copy button named after the label), `source` (a
+12px grey line under the value), `tone: 'danger'` and `onSelect` (the value opens where the fact is detailed)", and
+add prop rows: `layout` (`'inline' | 'stacked'`, `'inline'`), `columns` (`1 | 2 | 3 | 4`, `2`, stacked only).
+
 ### Pagination range label
 
 **Suggestion:** gap list row 25. The supply-chain family hand-builds `PagerRange` (8 uses) because `Pagination` has no
@@ -64,6 +69,10 @@ per-row options without a breaking type change).
   prop and knob; the overview demo takes the knob.
   (`storybook/stories/Pagination.stories.tsx`, `docs/lib/guides/pagination.ts`, `docs/app/components/demos/pagination.tsx`,
   `docs/app/(docs)/components/[slug]/demos/pagination-demo.tsx`, `docs/lib/component-registry.ts`)
+
+COMPONENTS.md: under ### Pagination, add a prop row `showRange` (`boolean`, `false`): "21–40 of 312" on the left,
+pages on the right, read out on page change; and a line: `formatPageRange(page, pageSize, total)` gives the same text
+(TableShell's footer uses it).
 
 ### Avatar tone from a name
 
@@ -84,6 +93,10 @@ no tone set and no way to pick one from a name.
   `docs/lib/component-guides.ts`): a `tone={avatarToneFromName(name)}` option and rule, PartyAvatar replace row,
   `forClaude` line, anatomy detail. Registry row; a "Tone from a name" section in the overview demo
   (`docs/app/(docs)/components/[slug]/demos/avatar-demo.tsx`).
+
+COMPONENTS.md: under ### Avatar, add: "`tone={avatarToneFromName(name)}` gives a name the same colour everywhere, from
+eight token pairs (`--avatar-tone-<hue>-bg` / `-fg`, light and dark): blue, sky, cyan, teal, green, amber, orange,
+slate. `avatarTones` holds the set."
 
 ### Money
 

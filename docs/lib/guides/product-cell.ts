@@ -60,6 +60,7 @@ export const productCell: ComponentDocs = {
       '`<ProductCell code="SKU-48213" name="Oak side table" imageSrc={url} href={itemUrl} onOpen={openItem} />`. Own mark: `thumbnail={<Swatch />}`.',
       'Use it in a DataTable column `cell`. The code calls `stopPropagation`, so row clicks stay separate. No `next/link`: pass `href`, and `onOpen` for client routing.',
       '`isLoading` shows placeholders with `aria-busy`.',
+      'A photo that failed before hydration is caught on mount by `complete && naturalWidth === 0`; an SVG photo needs `width` and `height` set, or it reads as failed.',
     ],
   },
   anatomy: {
