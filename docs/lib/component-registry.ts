@@ -1974,7 +1974,7 @@ export function DeliveryProgress({ stepIndex, caption }) {
       { name: 'entries', type: 'MessageThreadEntry[]', description: 'Oldest first, as written: { id, kind: email | call | note, outbound?, from, to?, when, subject?, body, topic?, citedAs?, outcome?, durationMin?, automated?, turns? }.' },
       { name: 'newestFirst', type: 'boolean', default: 'true', description: 'Show the newest entry at the top.' },
       { name: 'groupBySubject', type: 'boolean', default: 'false', description: 'One group per subject (or topic), newest group first.' },
-      { name: 'compose', type: 'MessageThreadCompose', description: '{ mode?, onModeChange?, replyTo?, draft?, onSend?, onAddNote?, isSending?, error?, isDisabled? }. Leave mode unset and the thread opens and closes its boxes itself.' },
+      { name: 'compose', type: 'MessageThreadCompose', description: '{ mode?, onModeChange?, replyTo?, draft?, onSend?, onAddNote?, isSending?, error?, isDisabled? }. Leave mode unset and the thread opens and closes its boxes itself: after a submit the box stays open while isSending is true or error is set. Clear error when you send again.' },
       { name: 'tone', type: "'neutral' | 'agent'", default: "'neutral'", description: "agent: the agent's own mail and calls in the AI tint." },
       { name: 'isLoading', type: 'boolean', default: 'false', description: 'Three placeholder cards, announced as loading.' },
       { name: 'emptyText', type: 'string', description: 'Shown when there are no entries. Omit to show nothing.' },

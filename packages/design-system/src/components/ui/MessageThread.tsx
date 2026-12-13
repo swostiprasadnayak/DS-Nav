@@ -59,9 +59,12 @@ export interface MessageThreadCompose {
   onSend?: (text: string) => void;
   /** Saves a note. Omit and there is no note box. */
   onAddNote?: (text: string) => void;
-  /** The send or save is in flight: the button is busy and the text is locked. */
+  /**
+   * The send or save is in flight: the button is busy and the text is locked. Without `mode`, the box stays open
+   * while this is true or `error` is set, and closes after a send that leaves neither.
+   */
   isSending?: boolean;
-  /** A message under the open box, e.g. "Couldn't send. Try again." */
+  /** A message under the open box, tied to the field, e.g. "Couldn't send. Try again." Clear it when you send again. */
   error?: string;
   /** Turns the reply and note controls off. */
   isDisabled?: boolean;
@@ -157,6 +160,7 @@ function ComposeBox({
   isSending,
   error,
   isDisabled,
+  autoFocus,
   onCancel,
   onSubmit,
 }: {
@@ -168,6 +172,8 @@ function ComposeBox({
   isSending?: boolean;
   error?: string;
   isDisabled?: boolean;
+  /** Focus the field on open. Off when the thread first renders with the box already open. */
+  autoFocus: boolean;
   onCancel: () => void;
   onSubmit: (text: string) => void;
 }) {
@@ -175,7 +181,8 @@ function ComposeBox({
   const headingId = useId();
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
-    fieldRef.current?.focus();
+    if (autoFocus) fieldRef.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const canSubmit = text.trim().length > 0 && !isSending && !isDisabled;
   const onKeyDown = (ev: KeyboardEvent<HTMLDivElement>) => {
@@ -223,12 +230,26 @@ function Composer({ compose }: { compose: MessageThreadCompose }) {
   const replyRef = useRef<HTMLButtonElement>(null);
   const noteRef = useRef<HTMLButtonElement>(null);
   const openedFrom = useRef<MessageThreadComposeMode>("none");
+  /* A box open on first render (mode set by the host) does not pull focus; one opened later does. */
+  const hasMounted = useRef(false);
+  useEffect(() => {
+    hasMounted.current = true;
+  }, []);
+  /* Uncontrolled: after a submit, wait until the host is not sending; close unless it reports an error. */
+  const [awaiting, setAwaiting] = useState(false);
 
   const setMode = (next: MessageThreadComposeMode) => {
     if (next !== "none") openedFrom.current = next;
     if (!isControlled) setOwnMode(next);
     compose.onModeChange?.(next);
   };
+
+  useEffect(() => {
+    if (!awaiting || compose.isSending) return;
+    setAwaiting(false);
+    if (!compose.error) setMode("none");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [awaiting, compose.isSending, compose.error]);
 
   /* Closing a box sends focus back to the button that opened it. */
   useEffect(() => {
@@ -253,10 +274,11 @@ function Composer({ compose }: { compose: MessageThreadCompose }) {
         isSending={compose.isSending}
         error={compose.error}
         isDisabled={compose.isDisabled}
+        autoFocus={hasMounted.current}
         onCancel={() => setMode("none")}
         onSubmit={(text) => {
           send(text);
-          if (!isControlled) setMode("none");
+          if (!isControlled) setAwaiting(true);
         }}
       />
     );
@@ -274,10 +296,11 @@ function Composer({ compose }: { compose: MessageThreadCompose }) {
         isSending={compose.isSending}
         error={compose.error}
         isDisabled={compose.isDisabled}
+        autoFocus={hasMounted.current}
         onCancel={() => setMode("none")}
         onSubmit={(text) => {
           save(text);
-          if (!isControlled) setMode("none");
+          if (!isControlled) setAwaiting(true);
         }}
       />
     );

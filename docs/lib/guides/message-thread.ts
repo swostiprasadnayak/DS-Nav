@@ -42,7 +42,7 @@ export const messageThread: ComponentDocs = {
       { do: 'Neutral for a person’s thread.', dont: 'Purple on a thread with no agent.' },
     ],
     replaces: [
-      { portal: 'Supply chain demo · /buying/action-center, /service/action-center', built: 'EmailThread', fix: '`MessageThread` with `compose`.', source: 'code' },
+      { portal: 'Supply chain demo · /service/action-center, /logistics, /buying/orders, /service/orders/[id]', built: 'EmailThread', fix: '`MessageThread` with `compose`.', source: 'code' },
       { portal: 'Baladna AP', built: 'ConversationTimeline', fix: 'Dead code. Use `MessageThread`.', source: 'code' },
     ],
     related: ['panel-timeline', 'textarea', 'agent-chat-panel'],
@@ -56,9 +56,9 @@ export const messageThread: ComponentDocs = {
       'Loading is announced once.',
     ],
     yourJob: [
-      'Write `when` so it reads well aloud: “Tue 15:20”.',
-      'Show a send error in `compose.error`; it is tied to the field.',
-      'Add the sent reply or note to `entries` yourself.',
+      'Write times so they read well aloud: “Tue 15:20”.',
+      'If a send fails, pass the error. It shows under the field and is read with it.',
+      'Add the sent reply or note to the thread yourself.',
     ],
     specs: [
       { item: 'Entry', spec: '10px corners, 12 × 10px inside' },
@@ -82,7 +82,7 @@ export const messageThread: ComponentDocs = {
     forClaude: [
       '`<MessageThread entries={entries} groupBySubject compose={{ replyTo: "Jordan Park", draft, onSend, onAddNote }} />`.',
       'Entry: { id, kind: "email" | "call" | "note", outbound?, from, to?, when, subject?, body, topic?, citedAs?, outcome?, durationMin?, automated?, turns? }. Entries come oldest first; newestFirst (default true) reverses.',
-      'compose: { mode?, onModeChange?, replyTo?, draft?, onSend?, onAddNote?, isSending?, error?, isDisabled? }. mode unset = the thread opens and closes boxes itself; set it to control them.',
+      'compose: { mode?, onModeChange?, replyTo?, draft?, onSend?, onAddNote?, isSending?, error?, isDisabled? }. mode unset = the thread opens and closes boxes itself: after a submit the box stays open while isSending is true or error is set, and closes once neither is (clear error when sending again). Set mode to control the boxes yourself. A box open on first render does not take focus; one opened later focuses its field.',
       'With no compose, grouping, loading or emptyText the output is one <ol aria-label="Thread">, as AgentEmailThread drew before. AgentEmailThread = MessageThread tone="agent".',
     ],
   },
