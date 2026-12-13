@@ -73,7 +73,7 @@ export type {
   DataTableAppearance,
   CellLayout as DataTableCellLayout,
 } from './components/data-table'
-export { KpiGrid, KpiTrendBadge, KpiStatCard, KpiProgressCard, KpiComparisonCard, KpiBreakdownCard, type KpiGridProps, type KpiGridGap, type KpiCardDensity, type KpiFigureOptions, type KpiTrendBadgeProps, type KpiStatCardProps, type KpiProgressCardProps, type KpiComparisonCardProps, type KpiBreakdownCardProps, type KpiTrendDirection, type KpiCardLayout } from './components/KPI'
+export { KpiGrid, KpiTrendBadge, KpiStatCard, KpiProgressCard, KpiComparisonCard, KpiBreakdownCard, type KpiGridProps, type KpiGridGap, type KpiCardDensity, type KpiFigureOptions, type KpiTrendBadgeProps, type KpiStatCardProps, type KpiProgressCardProps, type KpiComparisonCardProps, type KpiBreakdownCardProps, type KpiTrendDirection, type KpiCardLayout, type KpiInfoPlacement } from './components/KPI'
 export {
   BarChart,
   LineChart,

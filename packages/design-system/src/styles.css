@@ -928,6 +928,34 @@
     outline-offset: 2px;
   }
 
+  /* KpiStatCard / KpiBreakdownCard with onOpen or href: a full-card button or link
+     under the content. Text lets clicks through to it; controls inside the card
+     (info icon, value link, aside, stepper) stay on top with their own clicks. */
+  .ds-kpi-card__open {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+  }
+  .ds-kpi-card__open:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+  .ds-kpi-card--openable > :not(.ds-kpi-card__open) {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .ds-kpi-card--openable :is(a, button, input, select, textarea, [tabindex]):not(.ds-kpi-card__open) {
+    pointer-events: auto;
+  }
+
   /* SettingsCard, SettingsRow, ValueChip. */
   .ds-settings-card {
     box-sizing: border-box;
