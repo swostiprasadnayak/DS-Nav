@@ -1956,6 +1956,27 @@ export function DeliveryProgress({ stepIndex, caption }) {
     knobs: [],
     accessibility: 'Decorative unless alt is given. Reduced motion keeps it still.',
   },
+  {
+    slug: 'copy-button',
+    name: 'Copy Button',
+    description:
+      'A small icon button that puts a value on the clipboard and shows a green tick for 1.5 s. It is named after what it copies ("Copy order number", then "Order number copied"), and a click does not reach the row or card around it.',
+    category: 'Data Display',
+    importName: 'CopyButton',
+    props: [
+      { name: 'value', type: 'string', description: 'The exact text put on the clipboard.' },
+      { name: 'label', type: 'string', description: 'What the value is, in a few words ("order number"). Without it, the value itself names the button.' },
+      { name: 'size', type: "'sm' | 'md'", default: "'sm'", description: 'Icon 12px (table cells) or 14px (record fields).' },
+      { name: 'onCopy', type: '(value: string) => void', description: 'Called after the value is on the clipboard.' },
+      { name: '…button attributes', type: 'ButtonHTMLAttributes', description: 'disabled, className, onClick and the rest pass through.' },
+    ],
+    knobs: [
+      { name: 'size', type: 'select', options: ['sm', 'md'], default: 'sm' },
+      { name: 'isNamed', type: 'boolean', default: true },
+      { name: 'disabled', type: 'boolean', default: false },
+    ],
+    accessibility: 'A real button named "Copy <label>"; after a copy a polite role="status" region reads "<Label> copied". Focus shows a 2px ring.',
+  },
 ]
 
 export function getComponentBySlug(slug: string): ComponentMeta | undefined {
