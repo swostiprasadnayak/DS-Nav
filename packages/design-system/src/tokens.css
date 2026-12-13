@@ -201,6 +201,9 @@
   /* Strong info surfaces — table ID badge fill and avatar/initials background */
   --info-strong: #004b71;
   --info-subtle: #f0f9ff;
+  /* Success icon green for filled status marks (StepDots reached). Darker than
+     --success so a mark holds 3 : 1 on white and on the row-hover grey. */
+  --icon-success: #008234;
 
   /* Status pill tonal pairs — soft 50 background + strong 800 text/icon.
      The danger pair is the exact Figma spec (Iris-Shareable "Stable Table
@@ -335,6 +338,7 @@
   --text-link: #38bdf8;
   --info-strong: #0c4a6e;
   --info-subtle: #082f49;
+  --icon-success: #4ade80;
 
   /* Status pill tonal pairs (dark) — deep tint background + light tonal text */
   --pill-info-bg: #172554;

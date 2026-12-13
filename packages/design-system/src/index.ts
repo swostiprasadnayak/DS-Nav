@@ -106,7 +106,7 @@ export type {
 } from './components/data-table'
 
 // Steppers, progress dots and the master/detail list
-export { StepDots, type StepDotsProps } from './components/StepDots'
+export { StepDots, type StepDotsProps, type StepDotsCurrentTone } from './components/StepDots'
 export {
   StatusStepper,
   type StatusStepperProps,

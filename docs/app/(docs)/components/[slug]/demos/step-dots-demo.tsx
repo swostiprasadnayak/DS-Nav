@@ -12,10 +12,17 @@ export function StepDotsDemo({ meta }: { meta: ComponentMeta }) {
       <ComponentPreview
         meta={meta}
         codeTemplate={(props) =>
-          `import { StepDots } from '@navanta-ai/design-system'\n\n<StepDots count={5} reached={${props.reached}} />`
+          `import { StepDots } from '@navanta-ai/design-system'\n\n<StepDots count={5} reached={${props.reached}}${
+            props.currentTone === 'danger' ? ' currentTone="danger"' : ''
+          } />`
         }
         renderPreview={(props) => (
-          <StepDots count={DELIVERY_STEPS.length} reached={Number(props.reached)} size={Number(props.size)} />
+          <StepDots
+            count={DELIVERY_STEPS.length}
+            reached={Number(props.reached)}
+            size={Number(props.size)}
+            currentTone={props.currentTone === 'danger' ? 'danger' : 'success'}
+          />
         )}
       />
 
@@ -32,6 +39,17 @@ export function StepDotsDemo({ meta }: { meta: ComponentMeta }) {
             </span>
           ))}
         </div>
+      </div>
+
+      {/* The current step needs the user: red dot, and the words say so. */}
+      <div className="flex flex-col gap-3">
+        <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          currentTone · danger
+        </span>
+        <span className="flex flex-col items-start" style={{ gap: 4 }}>
+          <StepDots count={5} reached={2} currentTone="danger" />
+          <span className="text-xs text-muted-foreground">Shipped · needs action</span>
+        </span>
       </div>
 
       {/* Standalone, with no caption: a label makes it one image for screen readers. */}

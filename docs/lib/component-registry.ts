@@ -1446,7 +1446,7 @@ export default function Example() {
     slug: 'step-dots',
     name: 'Step Dots',
     description:
-      'How far along a run of steps is, as a row of dots: every step reached (the current one included) is a filled success dot, every step still ahead an outline. Pair it with a caption, or give it a label to stand alone.',
+      'How far along a run of steps is, as a row of dots: every step reached (the current one included) is a filled success dot, every step still ahead an outline. The current dot can turn red where the user must act. Pair it with a caption, or give it a label to stand alone.',
     category: 'Feedback',
     importName: 'StepDots',
     usageExample: `import { StepDots } from '@navanta-ai/design-system'
@@ -1463,13 +1463,15 @@ export function DeliveryProgress({ stepIndex, caption }) {
       { name: 'count', type: 'number', description: 'How many steps — one dot each.' },
       { name: 'reached', type: 'number', description: 'Index of the step reached; every step up to and including it is filled. -1 for none.' },
       { name: 'size', type: 'number', default: '8', description: 'Dot diameter (px). Dots sit 3px apart; an outline is 1.5px.' },
+      { name: 'currentTone', type: "'success' | 'danger'", default: "'success'", description: 'Colour of the dot at `reached`. danger = red, where the user must act; say "needs action" in the label or caption too.' },
       { name: 'label', type: 'string', description: 'Accessible description ("Shipped, step 3 of 5"). With it the dots are one role="img"; without it they are aria-hidden and the caption carries the meaning.' },
     ],
     knobs: [
       { name: 'reached', type: 'select', options: ['-1', '0', '1', '2', '3', '4'], default: '2' },
       { name: 'size', type: 'select', options: ['6', '8', '10'], default: '8' },
+      { name: 'currentTone', type: 'select', options: ['success', 'danger'], default: 'success' },
     ],
-    guidelines: 'Theme hooks: --step-dots-reached-color (default #008234) and --step-dots-ahead-color (default --text-secondary).',
+    guidelines: 'Theme hooks: --step-dots-reached-color (default --icon-success, #008234), --step-dots-danger-color (default --destructive) and --step-dots-ahead-color (default the muted text colour). Named steps in a small bar: use AgentStepper.',
   },
   {
     slug: 'status-stepper',
