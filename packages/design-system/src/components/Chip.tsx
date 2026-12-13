@@ -21,6 +21,7 @@ const ICON_COLOR: Record<NonNullable<PillProps['variant']>, string> = {
   warning: 'text-[var(--pill-warning-fg)]',
   neutral: 'text-[var(--pill-neutral-fg)]',
   success: 'text-[var(--color-green-800,#166534)]',
+  ai: 'text-[var(--pill-ai-fg)]',
 }
 
 export interface ChipProps
