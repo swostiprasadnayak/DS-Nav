@@ -35,3 +35,11 @@ export {
 export type { PopoverEnterAnimation, PopoverInitialFocus } from "./Popover";
 export type { SideNavRailLabels } from "./SideNav";
 export type { EmptyStateKind } from "./EmptyState";
+export {
+  MessageThread,
+  type MessageThreadProps,
+  type MessageThreadEntry,
+  type MessageThreadEntryKind,
+  type MessageThreadCompose,
+  type MessageThreadComposeMode,
+} from "./MessageThread";
