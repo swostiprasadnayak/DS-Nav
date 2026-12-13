@@ -9,10 +9,11 @@ export const radio: ComponentDocs = {
       { when: 'More than 5 options', use: 'Select', slug: 'select', source: 'proposed' },
       { when: 'Picking a view, not a value', use: 'Segmented Control', slug: 'segmented-control', source: 'proposed' },
       { when: 'Any number of options', use: 'Checkbox', slug: 'checkbox', source: 'code' },
+      { when: 'A set of cards, each with a line of detail', use: 'Radio Card Group', slug: 'radio-card-group', source: 'proposed' },
     ],
     options: [{ title: 'Look', rows: [
       { value: 'default', when: 'Plain list of options.', source: 'code' },
-      { value: 'card', when: 'Options that need a line of detail. Not used yet.', source: 'code' },
+      { value: 'card', when: 'One card on its own. For a set of cards, use Radio Card Group.', source: 'code' },
     ] }],
     rules: [
       { text: 'Give every Radio in a set the same `name`.', source: 'code' },
@@ -26,7 +27,7 @@ export const radio: ComponentDocs = {
       { do: 'Two to five options.', dont: 'A long list as radios.' },
     ],
     debt: ['No Radio Group: grouping and the heading are up to you.', 'The focus ring is 1px at 1.7 : 1. It needs 3 : 1.', 'The circle border is 1.5 : 1. WCAG asks 3 : 1.'],
-    related: ['checkbox', 'select', 'segmented-control'],
+    related: ['checkbox', 'select', 'segmented-control', 'radio-card-group'],
   },
   a11y: {
     builtIn: ['Real radios: arrow keys move between options with the same name.', 'Clicking the label picks it.', 'Help and error text are read with it.'],

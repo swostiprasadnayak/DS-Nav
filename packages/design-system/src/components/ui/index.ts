@@ -34,3 +34,9 @@ export {
 } from "./facets";
 export type { PopoverEnterAnimation, PopoverInitialFocus } from "./Popover";
 export type { SideNavRailLabels } from "./SideNav";
+export {
+  RadioCardGroup,
+  type RadioCardGroupProps,
+  type RadioCardOption,
+  type RadioCardTone,
+} from "./RadioCard";

@@ -418,6 +418,47 @@ export default function Example() {
     ],
   },
   {
+    slug: 'radio-card-group',
+    name: 'Radio Card Group',
+    description:
+      'Pick one of a few options shown as cards, each with a line on what it does or costs. A radio group with one tab stop: arrow keys move and pick, wrapping and skipping disabled cards. The picked card is neutral, or in the AI colours for options an agent put forward.',
+    category: 'Forms',
+    importName: 'RadioCardGroup',
+    usageExample: `import { RadioCardGroup } from '@navanta-ai/design-system'
+
+export function ShipBy() {
+  const [shipBy, setShipBy] = React.useState<string | null>('sea')
+  return (
+    <RadioCardGroup
+      label="How to ship"
+      options={[
+        { value: 'air', label: 'Ship by air', detail: 'Arrives Tue. Costs $1,240 more.' },
+        { value: 'sea', label: 'Ship by sea', detail: 'Arrives in 3 weeks. No extra cost.' },
+      ]}
+      value={shipBy}
+      onChange={setShipBy}
+    />
+  )
+}`,
+    props: [
+      { name: 'label', type: 'string', description: 'The question the cards answer. Names the group; shown over it (12px) unless isLabelHidden.' },
+      { name: 'options', type: 'RadioCardOption[]', description: 'Each: value, label, detail? (ReactNode, under the label), badge? (beside the label), disabled?. Empty: nothing renders.' },
+      { name: 'value / onChange', type: 'string | null / (value) => void', description: 'Controlled. null = nothing picked; Tab then lands on the first card.' },
+      { name: 'columns', type: '1 | 2 | 3', default: '1', description: 'Cards per row, 8px apart.' },
+      { name: 'tone', type: "'neutral' | 'ai'", default: "'neutral'", description: 'Picked card: --primary edge on --accent, or --ai-ink edge on --ai-surface. ai only for agent options.' },
+      { name: 'disabled', type: 'boolean', default: 'false', description: 'Every card shows at 60% and none can be picked.' },
+      { name: 'error', type: 'string | boolean', description: 'Red card edges; a string also shows under the cards and is read with the group.' },
+      { name: 'isLabelHidden', type: 'boolean', default: 'false', description: 'Keep the label for screen readers only.' },
+    ],
+    knobs: [
+      { name: 'tone', type: 'select', options: ['neutral', 'ai'], default: 'neutral' },
+      { name: 'columns', type: 'select', options: ['1', '2', '3'], default: '1' },
+      { name: 'error', type: 'text', default: '' },
+      { name: 'disabled', type: 'boolean', default: false },
+    ],
+    accessibility: 'role="radiogroup" named by its label (aria-labelledby); each card is a button role="radio" with aria-checked and a roving tabIndex (the picked card, else the first enabled). Arrow keys move and pick, Home / End go to the ends; a string error is linked by aria-describedby with aria-invalid. Focus: 2px outline in the text colour.',
+  },
+  {
     slug: 'switch',
     name: 'Switch',
     description: 'A control that toggles a single setting on or off — a flat, fully-rounded track with a wide white pill knob (HMTX Portal / Apple HIG). On = info blue, off = neutral translucent gray. Use for instant on/off settings (for a form value that submits, prefer a Checkbox).',
