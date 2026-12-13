@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Pill } from '@navanta-ai/design-system'
-import { ArrowRight, CheckCircle, Info, Tag, Truck, Warning, WarningCircle } from '@phosphor-icons/react'
+import { ArrowRight, CheckCircle, Info, Sparkle, Tag, Truck, Warning, WarningCircle } from '@phosphor-icons/react'
 
 const meta = {
   title: 'Components/Pill',
   component: Pill,
   args: { children: 'Critical', variant: 'danger', size: 'sm', shape: 'rounded', fill: 'soft', icon: <WarningCircle weight="duotone" /> },
   argTypes: {
-    variant: { control: 'select', options: ['info', 'danger', 'warning', 'neutral', 'success'] },
+    variant: { control: 'select', options: ['info', 'danger', 'warning', 'neutral', 'success', 'ai'] },
     size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
     shape: { control: 'inline-radio', options: ['rounded', 'full'] },
     fill: { control: 'inline-radio', options: ['soft', 'light'] },
@@ -23,6 +23,8 @@ export const InfoPill: Story = { name: 'Info', args: { variant: 'info', children
 export const WarningPill: Story = { name: 'Warning', args: { variant: 'warning', children: 'On hold', icon: <Warning weight="duotone" /> } }
 export const Neutral: Story = { args: { variant: 'neutral', children: 'Draft', icon: <Tag weight="duotone" /> } }
 export const Success: Story = { args: { variant: 'success', children: 'Approved', icon: <CheckCircle weight="duotone" /> } }
+/** Something the agent did or said. Never a status. */
+export const Ai: Story = { name: 'AI', args: { variant: 'ai', children: 'Drafted by AI', icon: <Sparkle weight="duotone" /> } }
 export const TextOnly: Story = { args: { variant: 'info', children: 'Open', icon: undefined } }
 export const Medium: Story = { args: { size: 'md' } }
 export const Large: Story = { args: { size: 'lg' } }
@@ -52,6 +54,7 @@ export const AllVariants: Story = {
       <Pill {...args} variant="warning" icon={<Warning weight="duotone" />}>On hold</Pill>
       <Pill {...args} variant="neutral" icon={<Tag weight="duotone" />}>Draft</Pill>
       <Pill {...args} variant="success" icon={<CheckCircle weight="duotone" />}>Approved</Pill>
+      <Pill {...args} variant="ai" icon={<Sparkle weight="duotone" />}>Drafted by AI</Pill>
     </div>
   ),
 }

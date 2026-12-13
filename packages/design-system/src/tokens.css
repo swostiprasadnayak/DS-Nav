@@ -181,6 +181,13 @@
      (table title+subtitle cells, page heading, panel headers, …). */
   --text-stack-gap: 4px;
 
+  /* Overline: the small upper-case label over a group (a section, a card's kind,
+     "Sources"). Same in both themes; the colour comes from the muted text (.ds-overline). */
+  --type-overline: 11px;
+  --type-overline-line-height: 16px;
+  --type-overline-weight: 600;
+  --type-overline-tracking: 0.05em;
+
   /* KPI card layout — defined padding / min-height / inter-row gap so cards keep a
      consistent footprint in a KpiGrid. */
   --kpi-card-pad: 16px;

@@ -1403,6 +1403,16 @@
     color: var(--text-secondary);
   }
 
+  /* Overline: the small upper-case label over a group (--type-overline*, in the muted text colour). */
+  .ds-overline {
+    font-size: var(--type-overline);
+    font-weight: var(--type-overline-weight);
+    line-height: var(--type-overline-line-height);
+    letter-spacing: var(--type-overline-tracking);
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
   /* AiRecommendationBand: a lavender panel over a gradient footer. */
   .ds-ai-band {
     display: flex;
@@ -1411,7 +1421,7 @@
     width: 100%;
     overflow: hidden;
     border-radius: 12px;
-    background: var(--ai-recommendation-band-background, #f5efff);
+    background: var(--ai-recommendation-band-background, var(--ai-surface));
   }
   .ds-ai-band--bare {
     background: transparent;
@@ -1448,7 +1458,7 @@
     font-size: 14px;
     font-weight: 500;
     line-height: 22px;
-    color: var(--ai-recommendation-band-heading-color, #181a1b);
+    color: var(--ai-recommendation-band-heading-color, var(--foreground));
   }
   .ds-ai-band__title-text {
     white-space: nowrap;
@@ -1484,7 +1494,10 @@
     gap: 12px;
     width: 100%;
     padding: 12px;
-    background: var(--ai-recommendation-band-footer-background, linear-gradient(90deg, #f3ecfe 0%, #ebdfff 72.227%));
+    background: var(
+      --ai-recommendation-band-footer-background,
+      linear-gradient(90deg, var(--ai-surface) 0%, var(--ai-surface-strong) 72.227%)
+    );
   }
   .ds-ai-band__action {
     display: flex;
@@ -1496,13 +1509,80 @@
   .ds-ai-band__caption {
     font-size: 12px;
     line-height: 18px;
-    color: var(--ai-recommendation-band-caption-color, #59349c);
+    color: var(--ai-recommendation-band-caption-color, var(--ai-ink));
   }
   .ds-ai-band__buttons {
     display: flex;
     flex-shrink: 0;
     align-items: center;
     gap: 8px;
+  }
+  /* The "Why?" toggle after the title, and the reasons it shows under the summary. */
+  .ds-ai-band__why {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    white-space: nowrap;
+    color: var(--ai-ink);
+    cursor: pointer;
+  }
+  .ds-ai-band__why:hover {
+    text-decoration-line: underline;
+  }
+  .ds-ai-band__why:focus-visible {
+    outline: 2px solid var(--ai-ink);
+    outline-offset: 2px;
+  }
+  .ds-ai-band__why-caret {
+    flex: none;
+    transform: rotate(-90deg);
+    transition: transform 150ms ease;
+  }
+  .ds-ai-band__why[aria-expanded='true'] .ds-ai-band__why-caret {
+    transform: none;
+  }
+  .ds-ai-band__reasons {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0 4px 0 20px;
+    list-style: disc;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--muted-foreground);
+  }
+  .ds-ai-band__reasons[hidden] {
+    display: none;
+  }
+  .ds-ai-band__reasons > li + li {
+    margin-top: 4px;
+  }
+  /* Tones: the footer says whose turn it is. Hold waits on someone else (red); quiet asks nothing (grey). */
+  .ds-ai-band--hold .ds-ai-band__footer {
+    background: var(--pill-danger-bg);
+  }
+  .ds-ai-band--hold .ds-ai-band__caption {
+    color: var(--pill-danger-fg);
+  }
+  .ds-ai-band--quiet .ds-ai-band__footer {
+    background: var(--muted);
+  }
+  .ds-ai-band--quiet .ds-ai-band__caption {
+    color: var(--muted-foreground);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-ai-band__why-caret {
+      transition: none;
+    }
   }
 
   /* EditableFigure: the figure and its pencil over a note; the card under it. */

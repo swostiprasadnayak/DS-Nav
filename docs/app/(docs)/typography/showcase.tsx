@@ -14,6 +14,8 @@ type TypographyRow = {
   letterSpacing: string
   preview: string
   previewTone?: 'default' | 'link'
+  /** Upper-case, as the overline. */
+  isUppercase?: boolean
 }
 
 type TypographyPreset = {
@@ -120,6 +122,16 @@ const TYPE_SCALES: TypographyPreset[] = [
         letterSpacing: '0.01em',
         preview: 'Legal or secondary reference note.',
       },
+      {
+        role: 'Overline · .ds-overline',
+        token: 'typography.overline.desktop',
+        fontSize: 11,
+        fontWeight: 600,
+        lineHeight: 16,
+        letterSpacing: '0.05em',
+        preview: 'Sources',
+        isUppercase: true,
+      },
     ],
   },
   {
@@ -217,6 +229,16 @@ const TYPE_SCALES: TypographyPreset[] = [
         lineHeight: 16,
         letterSpacing: '0.01em',
         preview: 'Legal or secondary reference note.',
+      },
+      {
+        role: 'Overline · .ds-overline',
+        token: 'typography.overline.tablet',
+        fontSize: 11,
+        fontWeight: 600,
+        lineHeight: 16,
+        letterSpacing: '0.05em',
+        preview: 'Sources',
+        isUppercase: true,
       },
     ],
   },
@@ -316,6 +338,16 @@ const TYPE_SCALES: TypographyPreset[] = [
         letterSpacing: '0.01em',
         preview: 'Legal or secondary reference note.',
       },
+      {
+        role: 'Overline · .ds-overline',
+        token: 'typography.overline.mobile',
+        fontSize: 11,
+        fontWeight: 600,
+        lineHeight: 16,
+        letterSpacing: '0.05em',
+        preview: 'Sources',
+        isUppercase: true,
+      },
     ],
   },
 ]
@@ -362,6 +394,7 @@ export function TypographyShowcase() {
                         fontWeight: row.fontWeight,
                         lineHeight: `${row.lineHeight}px`,
                         letterSpacing: row.letterSpacing,
+                        textTransform: row.isUppercase ? 'uppercase' : undefined,
                       }}
                     >
                       {row.preview}

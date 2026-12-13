@@ -21,6 +21,7 @@ export const pill: ComponentDocs = {
           { value: 'info', when: 'A decision is ready, or it runs on its own.', source: 'proposed', decide: true },
           { value: 'neutral', when: 'Nothing asked: draft, closed, settled. The default.', source: 'proposed', decide: true },
           { value: 'success', when: 'Done and good: paid, approved.', source: 'proposed', decide: true },
+          { value: 'ai', when: 'Something the agent did or said: drafted, cited. Never a status.', source: 'team' },
         ],
       },
       {
@@ -62,7 +63,7 @@ export const pill: ComponentDocs = {
       {
         portal: 'Baladna AP · /v2/agent, /v2/rules',
         built: 'StatusPill',
-        fix: '`Pill`: ok → `success`, bad → `danger`, warn → `warning`, neu → `neutral`. Its `ai` tone and dot aren’t in the DS.',
+        fix: '`Pill`: ok → `success`, bad → `danger`, warn → `warning`, neu → `neutral`, ai → `ai`. Its dot isn’t in the DS.',
         source: 'proposed',
         decide: true,
       },
@@ -75,7 +76,7 @@ export const pill: ComponentDocs = {
   a11y: {
     builtIn: [
       'Plain text, so screen readers read the words.',
-      'All five colours pass contrast, light and dark.',
+      'All six colours pass contrast, light and dark.',
       'Not focusable. It’s a label, not a control.',
     ],
     yourJob: [
@@ -135,6 +136,7 @@ export const pill: ComponentDocs = {
           { name: 'Warning', note: '`--pill-warning-bg` / `-fg`. Light: #fffbeb / #92400e.' },
           { name: 'Danger', note: '`--pill-danger-bg` / `-fg`. Light: #fff1f2 / #a7000f.' },
           { name: 'Success', note: 'No token yet. #f0fdf4 / #166534 in both modes.' },
+          { name: 'AI', note: '`--pill-ai-bg` / `-fg`. Light: #f3ecfe / #59349c.' },
         ],
       },
     ],

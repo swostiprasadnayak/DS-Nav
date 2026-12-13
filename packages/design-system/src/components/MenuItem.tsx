@@ -121,7 +121,7 @@ const MenuItemRadio = React.forwardRef<HTMLButtonElement, MenuItemRadioProps>(
           <>
             {trailing}
             {isSelected && (
-              <Check size={MENU_CHECK_SIZE} weight="bold" color="var(--color-iris-700, #59349c)" aria-hidden="true" />
+              <Check size={MENU_CHECK_SIZE} weight="bold" color="var(--ai-ink)" aria-hidden="true" />
             )}
           </>
         }
