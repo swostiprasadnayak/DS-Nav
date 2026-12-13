@@ -1956,6 +1956,66 @@ export function DeliveryProgress({ stepIndex, caption }) {
     knobs: [],
     accessibility: 'Decorative unless alt is given. Reduced motion keeps it still.',
   },
+  {
+    slug: 'agent-mark',
+    name: 'Agent Mark',
+    description:
+      "The agent's mark: its logo by key, its mascot's face, or the AI star in an orb when there is neither. The chat panel's own mark (it replaced the portal's WebGL marble), exported with named sizes. A logo that fails to load shows the orb.",
+    category: 'Data Display',
+    importName: 'AgentMark',
+    props: [
+      { name: 'agent', type: 'AgentKey', description: "Draws that agent's logo: `<logoBase>/brand/agents/<key>.png`." },
+      { name: 'logoBase', type: 'string', default: "'/'", description: 'Where the app serves the logos.' },
+      { name: 'logoSrc', type: 'string', description: 'A logo URL. Wins over agent and mascot.' },
+      { name: 'mascot', type: 'Mascot | null', description: "The mascot's face, when there is no logoSrc." },
+      { name: 'size', type: "'xs' | 'sm' | 'md' | 'lg' | 'xl' | number", default: "'md'", description: '16, 20, 24, 32, 48px, or px.' },
+      { name: 'label', type: 'string', description: 'Its accessible name. Without it, hidden from screen readers.' },
+    ],
+    knobs: [],
+    accessibility: 'Hidden from screen readers unless label is set (then an image with that name). Not focusable.',
+  },
+  {
+    slug: 'agent-name-tag',
+    name: 'Agent Name Tag',
+    description:
+      "The agent's name with the AI star or its logo, in the agent's own colour (its tint, mixed so it reads in light and dark). Without an agent, or for an agent with no colour, it uses the AI ink. `plain` is the name line over an answer.",
+    category: 'Data Display',
+    importName: 'AgentNameTag',
+    props: [
+      { name: 'agent', type: 'AgentKey', description: 'Its name and colour.' },
+      { name: 'name', type: 'string', description: "The name shown. Default: the agent's name." },
+      { name: 'mark', type: "'star' | 'logo' | 'none'", default: "'star'", description: 'What sits before the name.' },
+      { name: 'appearance', type: "'pill' | 'plain'", default: "'pill'", description: 'A tag on a wash, or a plain line.' },
+      { name: 'logoBase', type: 'string', default: "'/'", description: 'With mark="logo": where the logos are served.' },
+    ],
+    knobs: [],
+    accessibility: 'Read as text (the name); the star and logo are hidden. 5:1 or more on its wash for every agent, light and dark.',
+  },
+  {
+    slug: 'agent-ask-card',
+    name: 'Agent Ask Card',
+    description:
+      "Ask the agent about one record, in the page: suggested prompts, a question box, the answer and its verification line (verified or not, and the sources). Built from the chat panel's own chips and composer and the transcript bubbles. The caller owns the answer.",
+    category: 'Feedback',
+    importName: 'AgentAskCard',
+    props: [
+      { name: 'agentName', type: 'string', description: '"Ask {agentName}", and over its answer.' },
+      { name: 'agent / logoSrc', type: 'AgentKey / string', description: 'The header mark.' },
+      { name: 'contextLine', type: 'ReactNode', description: 'One line above the prompts.' },
+      { name: 'suggestions', type: '(string | ChatPrompt)[]', description: 'Prompts, until something is asked.' },
+      { name: 'onAsk', type: '(question: string) => void', description: 'Called when the person sends or picks a prompt.' },
+      { name: 'question / answer', type: 'string / ReactNode', description: 'The current question and its answer.' },
+      { name: 'isThinking', type: 'boolean', default: 'false', description: 'The typing dots.' },
+      { name: 'error / onRetry', type: 'ReactNode / () => void', description: 'The answer failed; "Try again".' },
+      { name: 'verification', type: '{ isVerified, label?, sources? }', description: 'The line under the answer.' },
+      { name: 'actions', type: 'ReactNode', description: 'Buttons under the answer.' },
+      { name: 'onReset', type: '() => void', description: '"New question", once asked.' },
+      { name: 'onAttach', type: '(names: string[]) => void', description: 'Shows the attach button.' },
+      { name: 'isDisabled', type: 'boolean', default: 'false', description: 'Turns prompts and the question box off.' },
+    ],
+    knobs: [],
+    accessibility: 'A region named "Ask {agentName}". The answer area is a polite live region; a failure is an alert. Enter sends, Shift+Enter breaks the line. Picking a prompt moves focus to the question box.',
+  },
 ]
 
 export function getComponentBySlug(slug: string): ComponentMeta | undefined {
