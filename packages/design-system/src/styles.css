@@ -365,6 +365,9 @@
     .ds-number-stepper {
       transition: none;
     }
+    .ds-datepicker-in {
+      animation: none;
+    }
     .ds-selectable-list-item--inset[aria-current="true"] {
       animation: none;
     }

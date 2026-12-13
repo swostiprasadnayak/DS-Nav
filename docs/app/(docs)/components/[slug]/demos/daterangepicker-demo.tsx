@@ -24,6 +24,7 @@ export function DateRangePickerDemo({ meta }: { meta: ComponentMeta }) {
             startLocked={props.startLocked === true && range.start !== ''}
             minDate={props.minDate === true ? floor : undefined}
             disabled={props.disabled === true}
+            unit={props.unit === 'week' ? 'week' : 'day'}
           />
         </div>
       )}

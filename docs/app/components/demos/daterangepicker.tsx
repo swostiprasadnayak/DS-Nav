@@ -12,8 +12,23 @@ const Named = ({ name }: { name?: string }) => (
   </div>
 )
 
+const Weeks = ({ unit }: { unit: 'day' | 'week' }) => (
+  <div className="flex w-[300px] flex-col gap-1">
+    <span className="px-0.5 text-xs text-muted-foreground">Weeks to compare</span>
+    <DateRangePicker
+      startDate={unit === 'week' ? '2026-03-02' : '2026-03-04'}
+      endDate={unit === 'week' ? '2026-03-29' : '2026-03-26'}
+      onChange={noop}
+      unit={unit}
+    />
+  </div>
+)
+
 export const daterangepickerDemos: ComponentDemos = {
-  guide: [{ do: <Named name="Promo window" />, dont: <Named /> }],
+  guide: [
+    { do: <Named name="Promo window" />, dont: <Named /> },
+    { do: <Weeks unit="week" />, dont: <Weeks unit="day" /> },
+  ],
   a11y: [{ do: <Named name="Promo window" />, dont: <Named /> }],
   anatomy: [
     {

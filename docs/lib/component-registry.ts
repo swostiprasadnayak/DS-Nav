@@ -1035,7 +1035,7 @@ export default function Example() {
   {
     slug: 'datepicker',
     name: 'Date Picker',
-    description: 'A component that allows users to select a date from a calendar.',
+    description: 'A component that allows users to select a date from a calendar. The calendar is portalled and fixed against the field, so a Dialog or a scrolling parent never clips it; one click picks and closes.',
     category: 'Forms',
     importName: 'DatePicker',
     props: [
@@ -1048,6 +1048,7 @@ export default function Example() {
       { name: 'disabled', type: 'boolean', default: 'false', description: 'Whether the picker is intractable.' },
       { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Trigger dimensions height.' },
     ],
+    accessibility: 'The field is a button (aria-haspopup="dialog", aria-expanded). The calendar is a non-modal dialog ("Date picker") portalled to <body>, fixed under the field (over it when only that fits), z 110. Opening moves focus to the picked day, else today, else the first open day; Tab stays in the calendar; Escape closes it and returns focus to the field, without closing a Dialog around it; a pick closes it and returns focus.',
     knobs: [
       { name: 'size', type: 'select', options: ['sm', 'md', 'lg'], default: 'md' },
       { name: 'disabled', type: 'boolean', default: false },
@@ -1059,7 +1060,7 @@ export default function Example() {
     slug: 'daterangepicker',
     name: 'Date Range Picker',
     description:
-      'A two-segment field that picks a start and end date on a dual-month calendar. The start can be locked so only the end moves.',
+      'A two-segment field that picks a start and end date on a dual-month calendar. The start can be locked so only the end moves; unit="week" picks whole weeks, Monday to Sunday. The panel is portalled and fixed against the field, so a Dialog never clips it.',
     category: 'Forms',
     importName: 'DateRangePicker',
     props: [
@@ -1074,8 +1075,10 @@ export default function Example() {
       { name: 'align', type: "'start' | 'end'", default: "'start'", description: 'Which edge the panel anchors to.' },
       { name: 'disabled', type: 'boolean', default: 'false', description: 'Render a read-only field with no popover.' },
       { name: 'label', type: 'string', default: "'Select date range'", description: 'Accessible name for the panel.' },
+      { name: 'unit', type: "'day' | 'week'", default: "'day'", description: 'What a click picks. week: its whole week, Monday to Sunday (rows start on Monday); onChange gets the first Monday and the last Sunday. A week cut by minDate or maxDate stops at that day.' },
     ],
     knobs: [
+      { name: 'unit', type: 'select', options: ['day', 'week'], default: 'day' },
       { name: 'startLocked', type: 'boolean', default: false },
       { name: 'minDate', type: 'boolean', default: true },
       { name: 'disabled', type: 'boolean', default: false },

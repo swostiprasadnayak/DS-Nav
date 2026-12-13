@@ -51,8 +51,8 @@ export interface StepDotsProps extends Omit<React.HTMLAttributes<HTMLSpanElement
  *
  * Theme hooks: `--step-dots-reached-color` (default the `--icon-success`
  * token, #008234 in light), `--step-dots-danger-color` (default `--destructive`,
- * for `currentTone="danger"`) and `--step-dots-ahead-color` (default
- * `--text-secondary`).
+ * for `currentTone="danger"`) and `--step-dots-ahead-color` (default the
+ * secondary text colour).
  */
 const StepDots = React.forwardRef<HTMLSpanElement, StepDotsProps>(
   ({ count, reached, size = 8, currentTone = 'success', label, className, style, ...props }, ref) => {
