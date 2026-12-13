@@ -24,7 +24,7 @@ import { AiStar } from "../AiStar";
 import { Button } from "../../Button";
 import { Popover } from "../Popover";
 import { GlobeMascot, type Mascot } from "./AgentMascot";
-import { AgentMark } from "./AgentMark";
+import { AgentMark, AgentNameLine } from "./AgentMark";
 import { useChatPanel, type ChatLayout } from "./AgentChatContext";
 import { ChatHistoryList, type ChatThreadInfo } from "./ChatHistoryList";
 import { ChatComposer, SuggestionChip } from "./ChatComposer";
@@ -609,10 +609,8 @@ function UserBubble({ text }: { text: string }) {
 function AgentBubble({ text, agent }: { text: string; agent?: string }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="flex items-center gap-1 text-[12px] font-medium" style={{ color: AI_TEXT }}>
-        <AiStar size={12} variant="small" />
-        {agent ?? "Agent"}
-      </span>
+      {/* The transcript cards' name line (AgentNameTag, plain), so a text answer and a card name the agent alike. */}
+      <AgentNameLine agentName={agent ?? "Agent"} />
       <p className="text-[14px] leading-[1.5]" style={{ color: "var(--text-primary)" }}>
         {text}
       </p>

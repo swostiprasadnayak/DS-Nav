@@ -47,7 +47,7 @@ export const agentMark: ComponentDocs = {
     related: ['agent-name-tag', 'agent-mascot', 'agent-ask-card'],
   },
   a11y: {
-    builtIn: ['Hidden from screen readers by default, so a name beside it isn’t read twice.', 'Given a label, it is read as a picture with that name.', 'A broken logo shows the orb, never a broken image.'],
+    builtIn: ['Hidden from screen readers by default, so a name beside it isn’t read twice.', 'Given a label, it is read as a picture with that name.', 'A logo that fails to load shows the orb.'],
     yourJob: ['Show the agent’s name next to it, or give it a label.', 'Don’t make it a button on its own.'],
     specs: [
       { item: 'Sizes', spec: '16, 20, 24, 32, 48px' },

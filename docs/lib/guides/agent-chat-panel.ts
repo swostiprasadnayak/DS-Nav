@@ -11,6 +11,7 @@ export const agentChatPanel: ComponentDocs = {
     avoid: [
       { when: 'A quick one-off question', use: 'Agent Ask Bar', slug: 'agent-ask-bar', source: 'proposed' },
       { when: 'Explaining one figure', use: 'Agent Explain Popover', slug: 'agent-explain-popover', source: 'proposed' },
+      { when: 'Questions about one record, in the page', use: 'Agent Ask Card', slug: 'agent-ask-card', source: 'proposed' },
     ],
     options: [{ title: 'Layout', rows: [
       { value: 'right (docked)', when: 'The default. V1.', source: 'code' },

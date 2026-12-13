@@ -10,6 +10,7 @@ export const agentExplainPopover: ComponentDocs = {
     avoid: [
       { when: 'A plain hint with no AI', use: 'Tooltip', slug: 'tooltip', source: 'proposed' },
       { when: 'A back-and-forth', use: 'AI chat · V1 Right side panel', slug: 'agent-chat-panel', source: 'proposed' },
+      { when: 'Follow-up questions about one record', use: 'Agent Ask Card', slug: 'agent-ask-card', source: 'proposed' },
     ],
     rules: [
       { text: '`subject` names the thing: “Open purchase orders”.', source: 'code' },

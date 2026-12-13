@@ -129,7 +129,7 @@ export function AgentAskCard({
     if (attached.length) setAttached([]);
     if (inputRef.current) inputRef.current.style.height = "auto";
   };
-  /* A picked prompt leaves the card (the answer takes its place), so focus goes to the question box for a follow-up. */
+  /* A picked prompt, "New question" and "Try again" leave the card as they are used, so focus goes to the question box. */
   const pick = (label: string) => {
     if (onSuggestionSelect) onSuggestionSelect(label);
     else ask(label);
@@ -203,7 +203,16 @@ export function AgentAskCard({
                     {error}
                   </span>
                   {onRetry && (
-                    <Button size="sm" variant="outline" iconLeft={<ArrowClockwise size={14} />} onClick={onRetry} disabled={isDisabled}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      iconLeft={<ArrowClockwise size={14} />}
+                      disabled={isDisabled}
+                      onClick={() => {
+                        onRetry();
+                        inputRef.current?.focus();
+                      }}
+                    >
                       Try again
                     </Button>
                   )}

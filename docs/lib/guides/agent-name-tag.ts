@@ -1,7 +1,7 @@
 import type { ComponentDocs } from '../component-guides'
 
 // New in the DS (Dec 2026). 20px pill (px 8, 12px medium text, 12px star or 14px logo, gap 4) or `plain` (no wash, a
-// row). With `agent`: text is the tint's body mixed 60% toward --foreground, wash 12% toward --card (5:1 or more for all
+// row). With `agent`: text is the tint's body mixed 55% toward --foreground, wash 12% toward --card (5.7:1 or more for all
 // five tints, light and dark). No agent, or Sawyer (no tint): --ai-ink on --ai-surface. Long names truncate.
 // The transcript's name line (AgentNameLine) is this tag, plain, with no agent.
 export const agentNameTag: ComponentDocs = {

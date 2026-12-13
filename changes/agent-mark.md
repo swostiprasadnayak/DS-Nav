@@ -14,12 +14,17 @@ a tinted disc, and the tag reads the tints already in `AGENT_PROFILES`.
 - AgentChatPanel and AgentRail draw `AgentMark` at the same three sizes (18, 26, 88); the dead `agent`, `state`,
   `sustain`, `speed` and `symbol` arguments at those call sites are gone. (`components/ui/agent/AgentChatPanel.tsx`)
 - New **`AgentNameTag`**: the AI star (or the agent's logo, or nothing) and the name. With `agent`, its tint: text is
-  the tint's body mixed 60% toward `--foreground`, wash 12% toward `--card` (5:1 or more for all five tints, light and
+  the tint's body mixed 55% toward `--foreground`, wash 12% toward `--card` (5.7:1 or more for all five tints, light and
   dark). No agent, or Sawyer (no tint): `--ai-ink` on `--ai-surface`. `appearance="plain"` drops the wash.
   (`components/ui/agent/AgentMark.tsx`)
 - The transcript cards' private `AgentNameLine` is now the plain tag with no agent (star and name in `--ai-ink`); it was
   `--color-iris-800` (#492a7e light, #c8abff dark), so the name is a shade lighter in light mode.
   (`components/ui/agent/responses/shared.tsx` re-exports it from `AgentMark.tsx`)
+- The panel's own text answers (`AgentBubble`) now name the agent through the same `AgentNameLine`, so a text answer and
+  a card in one transcript show the same purple. The panel header and rail names still use `AI_TEXT` (iris-800).
+  (`components/ui/agent/AgentChatPanel.tsx`)
+- "Don't use it for" lines pointing to the new pages in the chat panel, explain popover and mascot guides.
+  (`docs/lib/guides/agent-chat-panel.ts`, `agent-explain-popover.ts`, `agent-mascot.ts`)
 - Exports at the end of `components/ui/agent/index.ts`: `AgentMark`, `AgentNameTag`, `AGENT_MARK_SIZES` and types.
 - Storybook: `storybook/stories/AgentMark.stories.tsx`, `storybook/stories/AgentNameTag.stories.tsx`.
 - Docs: `docs/lib/guides/agent-mark.ts`, `docs/lib/guides/agent-name-tag.ts`, `docs/app/components/demos/agent-mark.tsx`,

@@ -9,10 +9,10 @@
 
    AgentNameTag: the agent's star (or logo) and name, as the totalenergies AgentTag and the transcript's name line write
    it. Given an `agent`, it reads that agent's `tint` from AGENT_PROFILES; with no agent, or one with no tint (Sawyer),
-   it uses --ai-ink. The tint is mixed toward --foreground for the text and toward --card for the wash, so it reads on
-   light and dark (all five tints are 5:1 or more on their wash, both themes). */
+   it uses --ai-ink. The tint's body is mixed 55% toward --foreground for the text and 12% toward --card for the wash, so
+   it reads on light and dark (all five tints are 5.7:1 or more on their wash, both themes). */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AiStar } from "../AiStar";
 import { GlobeMascot, type Mascot } from "./AgentMascot";
 import { AGENT_PROFILES, type AgentKey } from "./agents";
@@ -69,10 +69,17 @@ export function AgentMark({ agent, logoBase = "/", logoSrc, mascot = null, masco
   const src = logoSrc ?? fromAgent;
   /* The src that failed to load; a new src tries again. */
   const [failed, setFailed] = useState<string | null>(null);
+  /* Server-rendered, the image can fail before React hydrates and onError is never heard: check it once mounted. */
+  const img = useRef<HTMLImageElement | null>(null);
+  useEffect(() => {
+    const el = img.current;
+    if (src && el && el.complete && el.naturalWidth === 0) setFailed(src);
+  }, [src]);
   if (src && failed !== src)
     return (
       // eslint-disable-next-line @next/next/no-img-element -- a small static mark
       <img
+        ref={img}
         src={src}
         alt={label ?? ""}
         aria-hidden={label ? undefined : true}
@@ -105,7 +112,7 @@ export interface AgentNameTagProps {
 function tagColours(agent?: AgentKey) {
   const tint = agent ? AGENT_PROFILES[agent].tint : undefined;
   if (!tint) return { fg: "var(--ai-ink)", bg: "var(--ai-surface)" };
-  return { fg: `color-mix(in oklab, ${tint.body} 60%, var(--foreground))`, bg: `color-mix(in oklab, ${tint.body} 12%, var(--card))` };
+  return { fg: `color-mix(in oklab, ${tint.body} 55%, var(--foreground))`, bg: `color-mix(in oklab, ${tint.body} 12%, var(--card))` };
 }
 
 /** The agent's name with its star or logo: a small tag in the agent's colour. */
