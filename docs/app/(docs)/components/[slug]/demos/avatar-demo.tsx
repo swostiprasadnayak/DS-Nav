@@ -1,6 +1,6 @@
 'use client'
 
-import { Avatar } from '@navanta-ai/design-system'
+import { Avatar, avatarToneFromName } from '@navanta-ai/design-system'
 import { ComponentPreview } from '@/app/components/component-preview'
 import type { ComponentMeta } from '@/lib/component-registry'
 import { AvatarProductTile, AvatarCornerBadge, AvatarIconTile } from '@/app/components/versions/avatar-versions'
@@ -22,6 +22,17 @@ const PLATE_CODE = `import { Avatar } from '@navanta-ai/design-system'
   appearance="plate"
   tone={{ background: 'color-mix(in oklab, #eff6ff 45%, #93c5fd)', foreground: '#1e40af' }}
 />`
+
+/** Made-up company names, to show one colour per name. */
+const COMPANY_NAMES = ['Northwind', 'Globex', 'Initech', 'Umbrella Supply', 'Acme Freight', 'Harbor Mills', 'Blue Ridge Co', 'Summit Parts']
+
+const TONE_CODE = `import { Avatar, avatarToneFromName } from '@navanta-ai/design-system'
+
+<Avatar size="sm" initials="NW" tone={avatarToneFromName('Northwind')} aria-hidden="true" />`
+
+function initialsOf(name: string) {
+  return name.split(' ').slice(0, 2).map((word) => word[0]).join('')
+}
 
 export function AvatarDemo({ meta }: { meta: ComponentMeta }) {
   return (
@@ -84,6 +95,28 @@ export function AvatarDemo({ meta }: { meta: ComponentMeta }) {
                     )}
                   </div>
                 </div>
+              ))}
+            </div>
+          )}
+        />
+      </div>
+
+      <div className="space-y-4">
+        <h3 className="font-semibold text-lg border-b border-border pb-2">
+          Tone from a name
+        </h3>
+        <ComponentPreview
+          meta={meta}
+          hideKnobs
+          defaultChildren=""
+          codeTemplate={() => TONE_CODE}
+          renderPreview={() => (
+            <div className="grid grid-cols-2 gap-x-8 gap-y-3">
+              {COMPANY_NAMES.map((name) => (
+                <span key={name} className="flex items-center gap-2 text-[14px]">
+                  <Avatar size="sm" initials={initialsOf(name)} tone={avatarToneFromName(name)} aria-hidden="true" />
+                  {name}
+                </span>
               ))}
             </div>
           )}

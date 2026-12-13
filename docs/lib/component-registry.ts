@@ -821,6 +821,7 @@ export default function Example() {
       { name: 'status', type: "'online' | 'offline' | 'away' | 'busy' | 'none'", description: 'An optional status indicator bubble.' },
       { name: 'appearance', type: "'flat' | 'plate'", default: "'flat'", description: 'plate = a small glass plate: lit top, shaded bottom, a glint inside the rim, a tight drop shadow, initials in 600 centred on their capitals.' },
       { name: 'tone', type: '{ background: string; foreground: string }', description: 'The disc fill and initials colour (any CSS colour, e.g. a color-mix of two shades).' },
+      { name: 'avatarToneFromName(name)', type: '(name: string) => AvatarTone', description: 'A stable tone for a name (trimmed, any case) from 8 token pairs, light and dark: blue, sky, cyan, teal, green, amber, orange, slate. avatarTones holds the set.' },
     ],
     knobs: [
       { name: 'size', type: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], default: 'md' },

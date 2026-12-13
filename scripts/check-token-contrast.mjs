@@ -36,6 +36,14 @@ const PAIRS = [
   ['--ai-surface', '--ai-ink'],
   ['--ai-surface-strong', '--ai-ink'],
   ['--pill-ai-bg', '--pill-ai-fg'],
+  ['--avatar-tone-blue-bg', '--avatar-tone-blue-fg'],
+  ['--avatar-tone-sky-bg', '--avatar-tone-sky-fg'],
+  ['--avatar-tone-cyan-bg', '--avatar-tone-cyan-fg'],
+  ['--avatar-tone-teal-bg', '--avatar-tone-teal-fg'],
+  ['--avatar-tone-green-bg', '--avatar-tone-green-fg'],
+  ['--avatar-tone-amber-bg', '--avatar-tone-amber-fg'],
+  ['--avatar-tone-orange-bg', '--avatar-tone-orange-fg'],
+  ['--avatar-tone-slate-bg', '--avatar-tone-slate-fg'],
 ];
 
 function hexToRgb(hex) {

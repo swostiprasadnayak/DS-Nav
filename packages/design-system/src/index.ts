@@ -212,3 +212,4 @@ export * from './components/ui/agent'
 // Record kit: copy button, page range, avatar tone, money, product cell
 export { CopyButton, type CopyButtonProps, type CopyButtonSize } from './components/CopyButton'
 export { formatPageRange, getPageRange, type PageRange } from './components/Pagination'
+export { avatarToneFromName, avatarTones, AVATAR_TONE_NAMES, type AvatarToneName } from './components/Avatar'

@@ -64,3 +64,23 @@ per-row options without a breaking type change).
   prop and knob; the overview demo takes the knob.
   (`storybook/stories/Pagination.stories.tsx`, `docs/lib/guides/pagination.ts`, `docs/app/components/demos/pagination.tsx`,
   `docs/app/(docs)/components/[slug]/demos/pagination-demo.tsx`, `docs/lib/component-registry.ts`)
+
+### Avatar tone from a name
+
+**Suggestion:** gap list row 24. The supply-chain family's `PartyAvatar` (29 uses) hashes a company name into one of
+ten hand-typed hex pairs and forces them onto `Avatar` with a CSS override. `Avatar` already takes `tone`, but the DS had
+no tone set and no way to pick one from a name.
+
+- New tokens, light and dark: `--avatar-tone-{blue,sky,cyan,teal,green,amber,orange,slate}-bg` / `-fg` (100 fill /
+  800 ink; 900-950 fill / 200 ink in dark). No purple (brand = AI only) and no red (red = needs action).
+  (`packages/design-system/src/tokens.css`)
+- The contrast check now covers the eight pairs; all pass 4.5:1 in both modes. (`scripts/check-token-contrast.mjs`,
+  outside this branch's list: 8 lines added to `PAIRS`)
+- New `avatarToneFromName(name)`: trims and lowercases the name, hashes it (FNV-1a with a final mix, so the eight tones
+  spread evenly) and returns an `AvatarTone` of token `var()`s. Also `avatarTones` (the set) and `AVATAR_TONE_NAMES` /
+  `AvatarToneName`. No "·" split: callers pass the company part. (`packages/design-system/src/components/Avatar.tsx`,
+  exports in `src/index.ts`)
+- Stories `ToneFromName`, `ToneSet`, `ToneFromLongName` (`storybook/stories/Avatar.stories.tsx`). Avatar guide (inline in
+  `docs/lib/component-guides.ts`): a `tone={avatarToneFromName(name)}` option and rule, PartyAvatar replace row,
+  `forClaude` line, anatomy detail. Registry row; a "Tone from a name" section in the overview demo
+  (`docs/app/(docs)/components/[slug]/demos/avatar-demo.tsx`).
