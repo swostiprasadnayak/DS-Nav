@@ -20,6 +20,8 @@ export type ComponentMeta = {
   props: PropDef[]
   knobs: KnobDef[]
   importName: string
+  /** The entry `importName` comes from, when it isn't the main one (e.g. '@navanta-ai/design-system/charts'). */
+  importPath?: string
   /** Optional custom usage code block shown in the Usage section. Falls back to a generic template if omitted. */
   usageExample?: string
   /** Markdown or raw string for custom guidelines. */
@@ -772,6 +774,48 @@ export default function Example() {
     ],
   },
   {
+    slug: 'donut-chart',
+    name: 'Donut Chart',
+    description: 'A part-to-whole ring with a figure in the middle and a legend that gives each part its value. From the chart set (needs recharts).',
+    category: 'Data Display',
+    importName: 'ChartDonut',
+    importPath: '@navanta-ai/design-system/charts',
+    usageExample: `// npm install @navanta-ai/design-system recharts
+import { ChartColor, ChartDonut } from '@navanta-ai/design-system/charts'
+
+const cases = [
+  { key: 'done', label: 'Done', value: 18, fill: ChartColor.Blue },
+  { key: 'waiting', label: 'Waiting', value: 12, fill: ChartColor.Sky },
+  { key: 'returned', label: 'Returned', value: 10, fill: ChartColor.Orange },
+]
+
+export default function Example() {
+  return <ChartDonut title="Cases by state" centerLabel="cases" slices={cases} />
+}`,
+    props: [
+      { name: 'slices', type: 'ChartDonutSlice[]', description: 'The parts in ring order, clockwise from twelve o’clock: key, label, value, fill? (default: the chart palette by position). Negative values count as 0.' },
+      { name: 'title / description', type: 'string / string', description: 'The ring’s accessible name (read with the centre figure) and an optional longer description.' },
+      { name: 'total', type: 'number', default: 'the sum of the slices', description: 'The whole. More than the sum: the rest of the ring is a --chart-grid track. Less than the sum is ignored.' },
+      { name: 'centerValue / centerLabel', type: 'string / string', default: 'the whole / none', description: 'The 24px figure in the middle, and a 12px line over it.' },
+      { name: 'formatValue', type: '(value: number) => string', default: '"1,240"', description: 'Formats the centre figure and the legend values.' },
+      { name: 'legendValue', type: "'value' | 'share' | 'of-total'", default: "'value'", description: 'What follows each legend label: 18, 45% or 18/40 (read “18 of 40”).' },
+      { name: 'legendPosition', type: "'bottom' | 'right' | 'left'", default: "'bottom'", description: 'Under the ring in a row, or beside it in a column with each value at the line’s end.' },
+      { name: 'showLegend', type: 'boolean', default: 'true', description: 'false hides the legend; its list stays for screen readers.' },
+      { name: 'size / thickness', type: 'number / number', default: '168 / 18', description: 'The ring’s outer diameter and width, in px.' },
+      { name: 'arc', type: 'number (0.25–1)', default: '1', description: 'How much of the circle the ring takes; below 1 it opens at the upper left.' },
+      { name: 'isLoading', type: 'boolean', default: 'false', description: 'A grey ring, centre and legend; the chart is aria-busy and named “… Loading…”.' },
+      { name: 'isAnimated', type: 'boolean', default: 'false', description: 'Animates the slices in, honouring prefers-reduced-motion.' },
+    ],
+    knobs: [
+      { name: 'legendPosition', type: 'select', options: ['bottom', 'right', 'left'], default: 'bottom' },
+      { name: 'legendValue', type: 'select', options: ['value', 'share', 'of-total'], default: 'value' },
+      { name: 'arc', type: 'select', options: ['1', '0.75'], default: '1' },
+      { name: 'showLegend', type: 'boolean', default: true },
+      { name: 'loading', type: 'boolean', default: false },
+    ],
+    accessibility: 'The ring is one role="img" named "<title>. <centre figure> <centre label>"; the legend is a list with each value. With showLegend={false} the list stays, visually hidden. Nothing in the chart takes focus.',
+  },
+  {
     slug: 'breadcrumbs',
     name: 'Breadcrumbs',
     description: 'Displays the path to the current resource using a hierarchy of links.',
@@ -944,6 +988,10 @@ export default function Example() {
       { name: 'valueSlot', type: 'ReactNode (compact density)', description: 'Content in place of the value (a NumberStepper), in a row at least 28px tall.' },
       { name: 'KpiGrid columns (per breakpoint)', type: '{ base?, sm?, md?, lg?, xl? }', description: 'A count per breakpoint, e.g. { base: 1, sm: 2, xl: 5 }; a breakpoint left out keeps the count below it (responsive is then ignored).' },
       { name: 'isLoading', type: 'boolean (all KPI cards)', default: 'false', description: 'Initial-load state: keeps the card chrome, title, info/icon and static labels and skeletonises the figures (value, trend badge, detail line, previous value, progress fill) at their real sizes. The card is aria-busy and reads "Loading…" in place of the value.' },
+      { name: 'onOpen', type: '(event) => void (KpiStatCard, KpiBreakdownCard)', description: 'The whole card opens: a full-card button under the content, named "title: value" and described by the detail line, with a pointer, a hover shadow and a 2px focus ring. Controls inside keep their own clicks. Not while loading.' },
+      { name: 'href', type: 'string (KpiStatCard, KpiBreakdownCard)', description: 'The whole card is a link (<a href>). onOpen still runs first on click; call event.preventDefault() to route in the app.' },
+      { name: 'infoPlacement', type: "'title' | 'value' (KpiStatCard, KpiBreakdownCard)", default: "'title'", description: 'Where the info icon sits. With a string `info` the icon is a button: Tab reaches it and shows the tooltip.' },
+      { name: 'isAiAttributed', type: 'boolean (KpiStatCard, KpiBreakdownCard)', default: 'false', description: 'An agent produced the figure: the AI star before the title, an --ai-surface wash and an --ai-border edge.' },
     ],
     knobs: [
       { name: 'variant', type: 'select', options: ['stat', 'progress', 'breakdown'], default: 'stat' },

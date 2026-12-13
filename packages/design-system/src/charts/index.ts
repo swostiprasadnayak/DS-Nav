@@ -52,3 +52,11 @@ export {
   type ChartValueReferenceLine,
   type ChartViewBox,
 } from './chart-types'
+export {
+  ChartDonut,
+  ChartDonutLegendPosition,
+  ChartDonutLegendValue,
+  type ChartDonutProps,
+  type ChartDonutSlice,
+} from './ChartDonut'
+export { ChartLegendDirection } from './ChartLegend'

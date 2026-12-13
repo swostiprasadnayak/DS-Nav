@@ -115,6 +115,25 @@ const FACT_CARD_BORDER_COLOR = 'var(--color-iris-200, #DECDFF)'
   <KpiBreakdownCard density="compact" borderColor={FACT_CARD_BORDER_COLOR} title="DC available" value="3,400 units" isLoading />
 </KpiGrid>`
 
+const OPENS_AND_AI_CODE = `import { KpiBreakdownCard, KpiGrid, KpiStatCard } from '@navanta-ai/design-system'
+
+<KpiGrid columns={4}>
+  // The whole card opens a list or panel: a button named "Need review: 24".
+  <KpiStatCard title="Need review" value="24" change="+3 vs last week" trend="down" onOpen={openReviewList} />
+  // The whole card goes to a page: a link. onOpen runs first, so the app can route itself.
+  <KpiBreakdownCard
+    title="Returned"
+    value="7"
+    subtitle="4 waiting · 3 ready"
+    href="/returns"
+    onOpen={(event) => { event.preventDefault(); router.push('/returns') }}
+  />
+  // Help about the number sits beside it; Tab reaches it.
+  <KpiBreakdownCard title="Stores waiting" value="5" valueUnit="stores" info="Approved, not yet shipped" infoPlacement="value" />
+  // A figure an agent produced.
+  <KpiBreakdownCard title="Auto-cleared" value="1,148" subtitle="89% with no human touch" isAiAttributed onOpen={openAutoCleared} />
+</KpiGrid>`
+
 export function KpiDemo({ meta }: { meta: ComponentMeta }) {
   return (
     <div className="space-y-12">
@@ -367,6 +386,46 @@ export default function Example() {
                   nextCaption="Once the transfer lands"
                 />
                 <TrendFigureCard />
+              </KpiGrid>
+            </div>
+          )}
+        />
+      </div>
+
+      <div className="space-y-4">
+        <h3 className="font-semibold text-lg border-b border-border pb-2">
+          Whole card opens · as a link · info beside the value · AI-attributed
+        </h3>
+        <ComponentPreview
+          meta={meta}
+          hideKnobs
+          defaultChildren=""
+          codeTemplate={() => OPENS_AND_AI_CODE}
+          renderPreview={() => (
+            <div className="w-full">
+              <KpiGrid columns={4}>
+                <KpiStatCard title="Need review" value="24" change="+3 vs last week" trend="down" onOpen={() => undefined} />
+                <KpiBreakdownCard
+                  title="Returned"
+                  value="7"
+                  subtitle="4 waiting · 3 ready"
+                  href="#returned"
+                  onOpen={(event) => event.preventDefault()}
+                />
+                <KpiBreakdownCard
+                  title="Stores waiting"
+                  value="5"
+                  valueUnit="stores"
+                  info="Approved, not yet shipped"
+                  infoPlacement="value"
+                />
+                <KpiBreakdownCard
+                  title="Auto-cleared"
+                  value="1,148"
+                  subtitle="89% with no human touch"
+                  isAiAttributed
+                  onOpen={() => undefined}
+                />
               </KpiGrid>
             </div>
           )}

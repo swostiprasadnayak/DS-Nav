@@ -5,6 +5,7 @@ import { ArrowRight, Info, Minus, TrendDown, TrendUp } from '@phosphor-icons/rea
 import { cn } from '../utils/cn'
 import { Tooltip } from './Tooltip'
 import { DEFAULT_LOADING_LABEL, Skeleton } from './Skeleton'
+import { AiStar } from './ui/AiStar'
 
 export type KpiTrendDirection = 'up' | 'down' | 'neutral'
 /** @deprecated Layout switching was removed — KPI cards are always the vertical stack. */
@@ -288,6 +289,107 @@ export interface KpiFigureOptions {
    * `value` is then not drawn. Compact density only.
    */
   valueSlot?: React.ReactNode
+  /**
+   * Opens what the card counts. Given, the whole card is a button (or, with `href`,
+   * a link) named "title: value" and described by its detail line: Enter / Space
+   * open it, it shows a pointer, a hover shadow and a 2px focus ring. Controls
+   * inside the card (the info icon, `onValueClick`, `headerAside`, `valueSlot`)
+   * stay their own. A loading card does not open. With `href` it runs on click
+   * before the link is followed, so `event.preventDefault()` lets the app route
+   * itself. Default: the card is not clickable.
+   */
+  onOpen?: (event: React.MouseEvent<HTMLElement>) => void
+  /** Makes the whole card a link to this address (a real `<a href>`). Default: none. */
+  href?: string
+  /** Where the info icon sits: beside the title or beside the value. Default `'title'`. */
+  infoPlacement?: KpiInfoPlacement
+  /**
+   * The figure comes from an AI agent: the AI star before the title, a soft AI
+   * wash at the top of the card and an AI edge (`--ai-surface`, `--ai-border`).
+   * Use only for agent figures. Default false.
+   */
+  isAiAttributed?: boolean
+}
+
+/** Where a KPI card's info icon sits. */
+export type KpiInfoPlacement = 'title' | 'value'
+
+/** Screen-reader wording between a value and the value it becomes, in a card's name. */
+const VALUE_NEXT_NAME_JOIN = ' to '
+
+/** What an openable card is called: "title: value unit to next". */
+function kpiCardAccessibleName({
+  title,
+  value,
+  valueUnit,
+  valueNext,
+}: {
+  title: string
+  value: string
+  valueUnit?: string
+  valueNext?: string
+}): string {
+  const unit = valueUnit != null ? ` ${valueUnit}` : ''
+  const next = valueNext != null ? `${VALUE_NEXT_NAME_JOIN}${valueNext}` : ''
+  return `${title}: ${value}${unit}${next}`
+}
+
+/** Ids of the parts that describe an openable card, space-separated; undefined when none. */
+function joinDescriptionIds(ids: ReadonlyArray<string | false | null | undefined>): string | undefined {
+  const present = ids.filter((id): id is string => typeof id === 'string' && id.length > 0)
+  return present.length > 0 ? present.join(' ') : undefined
+}
+
+/**
+ * The full-card button or link of an openable card. It sits under the card's
+ * content (see `.ds-kpi-card--openable` in styles.css), so text passes clicks
+ * through to it while inner controls stay on top and keep their own clicks and
+ * keys. Its focus ring outlines the whole card.
+ */
+function KpiCardOpenTarget({
+  name,
+  describedBy,
+  href,
+  onOpen,
+}: {
+  name: string
+  describedBy?: string
+  href?: string
+  onOpen?: (event: React.MouseEvent<HTMLElement>) => void
+}) {
+  if (href != null) {
+    return <a className="ds-kpi-card__open" href={href} aria-label={name} aria-describedby={describedBy} onClick={onOpen} />
+  }
+  return (
+    <button
+      type="button"
+      className="ds-kpi-card__open"
+      aria-label={name}
+      aria-describedby={describedBy}
+      onClick={onOpen}
+    />
+  )
+}
+
+/** Root classes of an openable default-density card: a raised shadow on hover. */
+const OPENABLE_DEFAULT_CARD_CLASS_NAME =
+  'ds-kpi-card--openable relative isolate cursor-pointer transition-shadow motion-reduce:transition-none hover:shadow-[0px_0px_1px_0px_rgba(0,0,0,0.25),0px_2px_8px_0px_rgba(0,0,0,0.10)]'
+
+/** Root classes of an openable compact card: the KpiFigureTile hover shadow. */
+const OPENABLE_COMPACT_CARD_CLASS_NAME =
+  'ds-kpi-card--openable relative isolate cursor-pointer transition-shadow motion-reduce:transition-none hover:shadow-[0_1px_4px_rgba(10,24,48,0.06)]'
+
+/** The AI wash: the AI surface at the top-left, fading to the card surface. */
+const AI_WASH_CLASS_NAME = 'bg-[linear-gradient(170deg,var(--ai-surface)_5%,var(--card)_40%)]'
+
+/** The AI edge of a default-density card, drawn inside it so the card keeps its size. */
+const AI_EDGE_CLASS_NAME = 'inset-ring inset-ring-[var(--ai-border)]'
+
+/** The AI star before the title, named so the attribution isn't colour alone. */
+const AI_STAR_NAME = 'AI'
+
+function KpiAiStar({ size, id }: { size: number; id: string }) {
+  return <AiStar id={id} size={size} variant="small" title={AI_STAR_NAME} className="shrink-0" />
 }
 
 /** Loading placeholders for the compact card: the 22px value line and the 18px caption line. */
@@ -359,14 +461,23 @@ const VALUE_UNIT_CLASS_NAME = 'text-[14px] font-medium leading-[22px] text-muted
  */
 function KpiHeroFigureBlock({
   valueUnit,
+  valueAside,
   isLoading,
   ...figureProps
-}: React.ComponentProps<typeof KpiHeroFigure> & { valueUnit?: string }) {
+}: React.ComponentProps<typeof KpiHeroFigure> & {
+  valueUnit?: string
+  /** Content after the figure and its unit, centred on the row (the info icon). */
+  valueAside?: React.ReactNode
+}) {
   const hasUnit = valueUnit != null && !isLoading
+  const hasAside = valueAside != null
   return (
-    <div className={cn('mt-[var(--text-stack-gap,4px)]', hasUnit && 'flex items-baseline gap-[6px]')}>
+    <div
+      className={cn('mt-[var(--text-stack-gap,4px)]', (hasUnit || hasAside) && 'flex items-baseline gap-[6px]')}
+    >
       <KpiHeroFigure isLoading={isLoading} {...figureProps} />
       {hasUnit && <span className={VALUE_UNIT_CLASS_NAME}>{valueUnit}</span>}
+      {hasAside && <span className="inline-flex self-center">{valueAside}</span>}
     </div>
   )
 }
@@ -386,6 +497,8 @@ const KpiCompactCard = React.forwardRef<
       isLoading: boolean
       /** Extra rows under the caption (the stat card's trend badge / sparkline). */
       trailingContent?: React.ReactNode
+      /** Id of a part of `trailingContent` that describes an openable card (the trend badge). */
+      trailingDescriptionId?: string
     }
 >(
   (
@@ -400,25 +513,39 @@ const KpiCompactCard = React.forwardRef<
       headerAside,
       valueSlot,
       onValueClick,
-      borderColor = 'var(--border)',
+      onOpen,
+      href,
+      infoPlacement = 'title',
+      isAiAttributed = false,
+      borderColor,
       subtitle,
       info,
       isLoading,
       trailingContent,
+      trailingDescriptionId,
       ...props
     },
     ref
   ) => {
+    const nextCaptionId = React.useId()
+    const subtitleId = React.useId()
+    const aiStarId = React.useId()
+    const isOpenable = (onOpen != null || href != null) && !isLoading
+    const hasNextCaption = !isLoading && valueNext != null && Boolean(nextCaption)
+    const resolvedBorderColor = borderColor ?? (isAiAttributed ? 'var(--ai-border)' : 'var(--border)')
     const valueClassName = 'min-w-0 truncate text-[14px] font-medium leading-[22px]'
     const captionClassName = 'text-[12px] leading-[18px] text-[var(--text-secondary)]'
+    const infoIcon =
+      info != null && info !== false ? (
+        <KpiInfoIcon tooltip={typeof info === 'string' ? info : undefined} topic={title} placement={infoPlacement} />
+      ) : null
     const titleWithInfo = (
       <>
+        {isAiAttributed && <KpiAiStar size={12} id={aiStarId} />}
         <p className={cn('min-w-0 truncate', captionClassName)} title={title}>
           {title}
         </p>
-        {info != null && info !== false && (
-          <KpiInfoIcon tooltip={typeof info === 'string' ? info : undefined} />
-        )}
+        {infoPlacement === 'title' && infoIcon}
       </>
     )
     return (
@@ -426,12 +553,27 @@ const KpiCompactCard = React.forwardRef<
         ref={ref}
         className={cn(
           'flex w-full min-w-0 flex-col items-start gap-1 rounded-[8px] border bg-card p-2 text-card-foreground',
+          isAiAttributed && AI_WASH_CLASS_NAME,
+          isOpenable && OPENABLE_COMPACT_CARD_CLASS_NAME,
           className
         )}
-        style={{ borderColor, ...style }}
+        style={{ borderColor: resolvedBorderColor, ...style }}
         aria-busy={isLoading || undefined}
         {...props}
       >
+        {isOpenable && (
+          <KpiCardOpenTarget
+            name={kpiCardAccessibleName({ title, value, valueNext })}
+            describedBy={joinDescriptionIds([
+              isAiAttributed && aiStarId,
+              hasNextCaption && nextCaptionId,
+              subtitle && subtitleId,
+              trailingContent != null && trailingDescriptionId,
+            ])}
+            href={href}
+            onOpen={onOpen}
+          />
+        )}
         {headerAside != null ? (
           <div className="flex w-full min-w-0 items-center justify-between gap-1.5">
             <span className="flex min-w-0 items-center gap-1">{titleWithInfo}</span>
@@ -486,8 +628,13 @@ const KpiCompactCard = React.forwardRef<
               )}
             </>
           )}
+          {infoPlacement === 'value' && infoIcon}
         </div>
-        {!isLoading && valueNext != null && nextCaption && <p className={captionClassName}>{nextCaption}</p>}
+        {hasNextCaption && (
+          <p id={nextCaptionId} className={captionClassName}>
+            {nextCaption}
+          </p>
+        )}
         {isLoading ? (
           subtitle && (
             <Skeleton
@@ -498,7 +645,7 @@ const KpiCompactCard = React.forwardRef<
           )
         ) : (
           subtitle && (
-            <p className={cn('w-full truncate', captionClassName)} title={subtitle}>
+            <p id={subtitleId} className={cn('w-full truncate', captionClassName)} title={subtitle}>
               {subtitle}
             </p>
           )
@@ -529,7 +676,8 @@ export interface KpiStatCardProps extends KpiCardBaseProps, KpiFigureOptions {
   trend?: KpiTrendDirection
   sparkline?: React.ReactNode
   /**
-   * Show the standard info icon beside the title. Pass a string to attach a tooltip.
+   * Show the standard info icon beside the title (or the value: `infoPlacement`).
+   * Pass a string to attach a tooltip; the icon is then a button Tab reaches.
    * The icon is always the standard `Info` glyph and cannot be replaced (same contract
    * as the breakdown/progress cards). Prefer this over the legacy freeform `icon` slot.
    */
@@ -566,6 +714,10 @@ const KpiStatCard = React.forwardRef<HTMLDivElement, KpiStatCardProps>(
       headerAside,
       valueSlot,
       onValueClick,
+      onOpen,
+      href,
+      infoPlacement = 'title',
+      isAiAttributed = false,
       borderColor,
       layout: _layout,
       compactAt: _compactAt,
@@ -573,6 +725,9 @@ const KpiStatCard = React.forwardRef<HTMLDivElement, KpiStatCardProps>(
     },
     ref
   ) => {
+    const changeId = React.useId()
+    const subtitleId = React.useId()
+    const aiStarId = React.useId()
     if (density === 'compact') {
       return (
         <KpiCompactCard
@@ -586,6 +741,10 @@ const KpiStatCard = React.forwardRef<HTMLDivElement, KpiStatCardProps>(
           headerAside={headerAside}
           valueSlot={valueSlot}
           onValueClick={onValueClick}
+          onOpen={onOpen}
+          href={href}
+          infoPlacement={infoPlacement}
+          isAiAttributed={isAiAttributed}
           borderColor={borderColor}
           subtitle={subtitle}
           info={info}
@@ -593,30 +752,49 @@ const KpiStatCard = React.forwardRef<HTMLDivElement, KpiStatCardProps>(
           trailingContent={
             (change || sparkline) && (
               <div className="flex w-full items-center gap-2">
-                {change && <KpiTrendBadge direction={trend}>{change}</KpiTrendBadge>}
+                {change && (
+                  <KpiTrendBadge id={changeId} direction={trend}>
+                    {change}
+                  </KpiTrendBadge>
+                )}
                 {sparkline}
               </div>
             )
           }
+          trailingDescriptionId={change ? changeId : undefined}
           {...props}
         />
       )
     }
+    const isOpenable = (onOpen != null || href != null) && !isLoading
+    const infoIcon =
+      info != null && info !== false ? (
+        <KpiInfoIcon tooltip={typeof info === 'string' ? info : undefined} topic={title} placement={infoPlacement} />
+      ) : null
     return (
       <div
         ref={ref}
         className={cn(
           'flex min-h-[var(--kpi-card-min-h,128px)] w-full flex-col items-start rounded-[8px] bg-card p-[var(--kpi-card-pad,16px)] text-card-foreground shadow-[0px_0px_1px_0px_rgba(0,0,0,0.25),0px_1px_4px_0px_rgba(0,0,0,0.06)]',
+          isAiAttributed && cn(AI_WASH_CLASS_NAME, AI_EDGE_CLASS_NAME),
+          isOpenable && OPENABLE_DEFAULT_CARD_CLASS_NAME,
           className
         )}
         aria-busy={isLoading || undefined}
         {...props}
       >
+        {isOpenable && (
+          <KpiCardOpenTarget
+            name={kpiCardAccessibleName({ title, value, valueUnit, valueNext })}
+            describedBy={joinDescriptionIds([isAiAttributed && aiStarId, change && changeId, subtitle && subtitleId])}
+            href={href}
+            onOpen={onOpen}
+          />
+        )}
         <div className="flex w-full items-center gap-1">
+          {isAiAttributed && <KpiAiStar size={14} id={aiStarId} />}
           <p className="min-w-0 truncate text-[14px] font-semibold leading-[22px] text-foreground">{title}</p>
-          {info != null && info !== false && (
-            <KpiInfoIcon tooltip={typeof info === 'string' ? info : undefined} />
-          )}
+          {infoPlacement === 'title' && infoIcon}
           {icon && (
             <span className="inline-flex h-[14px] shrink-0 translate-y-[2px] items-center leading-none text-muted-foreground [&_svg]:block [&_svg]:size-[14px]">
               {icon}
@@ -632,6 +810,7 @@ const KpiStatCard = React.forwardRef<HTMLDivElement, KpiStatCardProps>(
           valueUnit={valueUnit}
           onValueClick={onValueClick}
           isLoading={isLoading}
+          valueAside={infoPlacement === 'value' ? infoIcon : undefined}
         />
         {/* Trend badge (up/down growth style intact) bottom-pinned in the same zone
             the other variants use for their detail block; the badge's 30px height
@@ -644,11 +823,17 @@ const KpiStatCard = React.forwardRef<HTMLDivElement, KpiStatCardProps>(
           // items-start so the badge HUGS its text (a flex column stretches children
           // full-width by default).
           <div className="mt-auto flex w-full flex-col items-start gap-[5px]">
-            {change && <KpiTrendBadge direction={trend}>{change}</KpiTrendBadge>}
+            {change && (
+              <KpiTrendBadge id={changeId} direction={trend}>
+                {change}
+              </KpiTrendBadge>
+            )}
             {(subtitle || sparkline) && (
               <div className="flex w-full items-center gap-2">
                 {subtitle && (
-                  <span className="text-[12px] leading-[18px] text-muted-foreground">{subtitle}</span>
+                  <span id={subtitleId} className="text-[12px] leading-[18px] text-muted-foreground">
+                    {subtitle}
+                  </span>
                 )}
                 {sparkline}
               </div>
@@ -742,7 +927,7 @@ const KpiProgressCard = React.forwardRef<HTMLDivElement, KpiProgressCardProps>(
         <div className="flex w-full items-center gap-1">
           <p className="min-w-0 truncate text-[14px] font-semibold leading-[22px] text-foreground">{title}</p>
           {info != null && info !== false && (
-            <KpiInfoIcon tooltip={typeof info === 'string' ? info : undefined} />
+            <KpiInfoIcon tooltip={typeof info === 'string' ? info : undefined} topic={title} />
           )}
           {icon && (
             <span className="inline-flex h-[14px] shrink-0 translate-y-[2px] items-center leading-none text-muted-foreground [&_svg]:block [&_svg]:size-[14px]">
@@ -884,18 +1069,74 @@ const KpiComparisonCard = React.forwardRef<HTMLDivElement, KpiComparisonCardProp
 )
 KpiComparisonCard.displayName = 'KpiComparisonCard'
 
+/** The info glyph's box: the 14px Phosphor `Info` in the muted text colour. */
+const INFO_GLYPH_CLASS_NAME =
+  'inline-flex h-[14px] shrink-0 items-center leading-none text-muted-foreground [&_svg]:block [&_svg]:size-[14px]'
+
+/**
+ * The info icon as a tooltip trigger: a 24px target (5px around the glyph, taken
+ * back by a negative margin so the row doesn't move) and a 2px focus outline.
+ */
+const INFO_BUTTON_CLASS_NAME =
+  'box-content -m-[5px] cursor-help appearance-none rounded-sm border-0 bg-transparent p-[5px] hover:text-foreground focus-visible:outline-2 focus-visible:outline-[var(--foreground)]'
+
+/** The info button's name when the card's title isn't known. */
+const INFO_BUTTON_FALLBACK_NAME = 'More info'
+
+/** Keys that press a button, so they'd also open a clickable card around it. */
+const PRESS_KEYS = new Set(['Enter', ' '])
+
+function stopCardClick(event: React.MouseEvent) {
+  event.stopPropagation()
+}
+
+function stopCardPressKeys(event: React.KeyboardEvent) {
+  if (PRESS_KEYS.has(event.key)) event.stopPropagation()
+}
+
 /**
  * KpiInfoIcon — the standard KPI info affordance. Always the Phosphor `Info` glyph at
  * 14px (it is intentionally NOT a freeform icon slot — the info icon must stay standard
- * and is not swappable). Pass a string to wrap it in a tooltip.
+ * and is not swappable). Pass a string to wrap it in a tooltip: it is then a button
+ * named "About <topic>" and described by the tooltip text, so Tab reaches it, focus
+ * shows the tooltip and a screen reader reads it. Its clicks and Enter / Space stop at
+ * the icon, so they never open a clickable card around it. Without a string it is
+ * decorative.
  */
-function KpiInfoIcon({ tooltip }: { tooltip?: string }) {
-  const glyph = (
-    <span className="inline-flex h-[14px] shrink-0 translate-y-[2px] items-center leading-none text-muted-foreground [&_svg]:block [&_svg]:size-[14px]">
-      <Info size={14} weight="regular" aria-hidden={tooltip ? undefined : true} aria-label={tooltip} />
+function KpiInfoIcon({
+  tooltip,
+  topic,
+  placement = 'title',
+}: {
+  tooltip?: string
+  /** What the info is about (the card title), for the button's name. */
+  topic?: string
+  /** Beside the title it drops 2px to sit on the 14px title line; beside the value it stays centred. */
+  placement?: KpiInfoPlacement
+}) {
+  const descriptionId = React.useId()
+  const offsetClassName = placement === 'title' ? 'translate-y-[2px]' : undefined
+  const glyph = <Info size={14} weight="regular" aria-hidden="true" />
+  if (!tooltip) {
+    return <span className={cn(INFO_GLYPH_CLASS_NAME, offsetClassName)}>{glyph}</span>
+  }
+  return (
+    <span className={cn('inline-flex shrink-0', offsetClassName)} onClick={stopCardClick} onKeyDown={stopCardPressKeys}>
+      <Tooltip content={tooltip}>
+        <button
+          type="button"
+          className={cn(INFO_GLYPH_CLASS_NAME, INFO_BUTTON_CLASS_NAME)}
+          aria-label={topic ? `About ${topic}` : INFO_BUTTON_FALLBACK_NAME}
+          aria-describedby={descriptionId}
+        >
+          {glyph}
+        </button>
+      </Tooltip>
+      <span id={descriptionId} hidden>
+        {tooltip}
+      </span>
     </span>
   )
-  return tooltip ? <Tooltip content={tooltip}>{glyph}</Tooltip> : glyph
 }
 
 export interface KpiBreakdownCardProps extends Omit<KpiCardBaseProps, 'icon'>, KpiFigureOptions {
@@ -905,7 +1146,8 @@ export interface KpiBreakdownCardProps extends Omit<KpiCardBaseProps, 'icon'>, K
    */
   subtitle?: string
   /**
-   * Show the standard info icon beside the title. Pass a string to attach a tooltip.
+   * Show the standard info icon beside the title (or the value: `infoPlacement`).
+   * Pass a string to attach a tooltip; the icon is then a button Tab reaches.
    * The icon is always the standard `Info` glyph and cannot be replaced.
    */
   info?: boolean | string
@@ -938,11 +1180,17 @@ const KpiBreakdownCard = React.forwardRef<HTMLDivElement, KpiBreakdownCardProps>
       headerAside,
       valueSlot,
       onValueClick,
+      onOpen,
+      href,
+      infoPlacement = 'title',
+      isAiAttributed = false,
       borderColor,
       ...props
     },
     ref
   ) => {
+    const subtitleId = React.useId()
+    const aiStarId = React.useId()
     if (density === 'compact') {
       return (
         <KpiCompactCard
@@ -956,6 +1204,10 @@ const KpiBreakdownCard = React.forwardRef<HTMLDivElement, KpiBreakdownCardProps>
           headerAside={headerAside}
           valueSlot={valueSlot}
           onValueClick={onValueClick}
+          onOpen={onOpen}
+          href={href}
+          infoPlacement={infoPlacement}
+          isAiAttributed={isAiAttributed}
           borderColor={borderColor}
           subtitle={subtitle}
           info={info}
@@ -964,6 +1216,11 @@ const KpiBreakdownCard = React.forwardRef<HTMLDivElement, KpiBreakdownCardProps>
         />
       )
     }
+    const isOpenable = (onOpen != null || href != null) && !isLoading
+    const infoIcon =
+      info != null && info !== false ? (
+        <KpiInfoIcon tooltip={typeof info === 'string' ? info : undefined} topic={title} placement={infoPlacement} />
+      ) : null
     return (
       <div
         ref={ref}
@@ -973,16 +1230,25 @@ const KpiBreakdownCard = React.forwardRef<HTMLDivElement, KpiBreakdownCardProps>
           // `--kpi-card-min-h` footprint (fixed gaps overshot it by ~1px and made the
           // card 1px taller than the progress card).
           'flex min-h-[var(--kpi-card-min-h,128px)] w-full flex-col items-start rounded-[8px] bg-card p-[var(--kpi-card-pad,16px)] text-card-foreground shadow-[0px_0px_1px_0px_rgba(0,0,0,0.25),0px_1px_4px_0px_rgba(0,0,0,0.06)]',
+          isAiAttributed && cn(AI_WASH_CLASS_NAME, AI_EDGE_CLASS_NAME),
+          isOpenable && OPENABLE_DEFAULT_CARD_CLASS_NAME,
           className
         )}
         aria-busy={isLoading || undefined}
         {...props}
       >
+        {isOpenable && (
+          <KpiCardOpenTarget
+            name={kpiCardAccessibleName({ title, value, valueUnit, valueNext })}
+            describedBy={joinDescriptionIds([isAiAttributed && aiStarId, subtitle && subtitleId])}
+            href={href}
+            onOpen={onOpen}
+          />
+        )}
         <div className="flex w-full items-center gap-1">
+          {isAiAttributed && <KpiAiStar size={14} id={aiStarId} />}
           <p className="min-w-0 truncate text-[14px] font-semibold leading-[22px] text-foreground">{title}</p>
-          {info != null && info !== false && (
-            <KpiInfoIcon tooltip={typeof info === 'string' ? info : undefined} />
-          )}
+          {infoPlacement === 'title' && infoIcon}
         </div>
         {/* HERO value hugs the title (--text-stack-gap): the 24px number carries the
             card's vertical mass so the breakdown never reads as empty space. */}
@@ -993,6 +1259,7 @@ const KpiBreakdownCard = React.forwardRef<HTMLDivElement, KpiBreakdownCardProps>
           valueUnit={valueUnit}
           onValueClick={onValueClick}
           isLoading={isLoading}
+          valueAside={infoPlacement === 'value' ? infoIcon : undefined}
         />
         {/* Detail line sits FLUSH at the card bottom (only the card pad below it) in
             muted secondary text — no reserved bar zone, no phantom gap under the line. */}
@@ -1002,6 +1269,7 @@ const KpiBreakdownCard = React.forwardRef<HTMLDivElement, KpiBreakdownCardProps>
           </div>
         ) : subtitle && (
           <p
+            id={subtitleId}
             className="mt-auto w-full truncate text-[12px] leading-[18px] text-muted-foreground"
             title={subtitle}
           >

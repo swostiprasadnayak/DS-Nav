@@ -51,7 +51,7 @@ const DEFAULT_DASH_PATTERN = '4 4'
 const AREA_FILL_OPACITY = 0.15
 const DEFAULT_REFERENCE_LABEL_FONT_SIZE = 11
 
-const VISUALLY_HIDDEN: CSSProperties = {
+export const VISUALLY_HIDDEN: CSSProperties = {
   position: 'absolute',
   width: 1,
   height: 1,
