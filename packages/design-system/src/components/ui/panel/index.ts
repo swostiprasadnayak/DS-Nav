@@ -6,3 +6,7 @@ export { PanelInfoGrid } from "./PanelInfoGrid";
 export type { InfoRow } from "./PanelInfoGrid";
 export { ChristySuggestions } from "./ChristySuggestions";
 export type { SuggestionOption } from "./ChristySuggestions";
+export type { PanelAlertProps, PanelAlertType } from "./PanelAlert";
+export type { PanelTimelineProps } from "./PanelTimeline";
+export { TimelineActivityRow, TimelineActivityList } from "./TimelineActivity";
+export type { TimelineActivity, TimelineActorKind, TimelineActivityListProps } from "./TimelineActivity";

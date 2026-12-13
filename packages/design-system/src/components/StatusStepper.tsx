@@ -50,7 +50,7 @@ const STATUS_STEPPER_COLORS = {
   completed: '#0D9467',
   active: '#2b58a1',
   error: '#ef4444',
-  pendingRing: '#cbd5e1',
+  pendingRing: 'var(--timeline-line)',
   nodeFill: 'white',
   countText: '#0f172a',
   label: '#1E1E1E',

@@ -34,3 +34,4 @@ export {
 } from "./facets";
 export type { PopoverEnterAnimation, PopoverInitialFocus } from "./Popover";
 export type { SideNavRailLabels } from "./SideNav";
+export type { EmptyStateKind } from "./EmptyState";
