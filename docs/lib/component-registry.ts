@@ -1393,7 +1393,7 @@ export default function Example() {
     slug: 'panel-info-grid',
     name: 'Panel Info Grid',
     description:
-      'A label-value grid for detail panels, with optional leading icons and clickable link values.',
+      'A label-value grid for detail panels, with optional leading icons and clickable link values. layout="stacked" puts each label over its value in a grid of 2–4 columns (a <dl>), with an optional copy button, a source line, a link that opens the fact and a danger tone.',
     category: 'Data Display',
     importName: 'PanelInfoGrid',
     usageExample: `import { PanelInfoGrid } from '@navanta-ai/design-system'
@@ -1414,6 +1414,12 @@ export default function Example() {
     props: [
       { name: 'title', type: 'string', description: 'Section title above the grid.' },
       { name: 'rows', type: 'InfoRow[]', description: 'Rows with label, value, optional icon, and optional link/href.' },
+      { name: 'layout', type: "'inline' | 'stacked'", default: "'inline'", description: 'inline: label left, value right, ruled rows. stacked: label over value, in a grid.' },
+      { name: 'columns', type: '1 | 2 | 3 | 4', default: '2', description: 'Stacked only: facts side by side.' },
+      { name: 'InfoRow.copyValue', type: 'string', description: 'Adds a CopyButton after the value, named after the label ("Copy order number").' },
+      { name: 'InfoRow.source', type: 'string', description: 'Where the value came from: one 12px grey line under it.' },
+      { name: 'InfoRow.tone', type: "'default' | 'danger'", default: "'default'", description: 'danger: a plain value in the danger red.' },
+      { name: 'InfoRow.onSelect', type: '() => void', description: 'The value becomes a link-styled button that opens where the fact is detailed.' },
     ],
     knobs: [],
   },

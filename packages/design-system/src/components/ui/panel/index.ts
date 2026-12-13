@@ -6,3 +6,4 @@ export { PanelInfoGrid } from "./PanelInfoGrid";
 export type { InfoRow } from "./PanelInfoGrid";
 export { ChristySuggestions } from "./ChristySuggestions";
 export type { SuggestionOption } from "./ChristySuggestions";
+export type { PanelInfoGridProps, InfoGridLayout, InfoGridColumns, InfoRowTone } from "./PanelInfoGrid";

@@ -22,3 +22,27 @@ button that copies `value` and shows a green tick for 1.5 s. Named "Copy <label>
 "<Label> copied", read out by a polite status region. A click does not reach the row around it. Props: `value`
 (string), `label?` (what the value is, in a few words), `size?` (`'sm'` 12px icon, default; `'md'` 14px), `onCopy?`
 (after the write succeeds), and button attributes.
+
+### Record fact rows (PanelInfoGrid `layout="stacked"`)
+
+**Suggestion:** gap list row 4. The supply-chain family (RecordCard `Field`, 15 importers), dealer health and shaw-mfg
+(`DetailGrid`) and Baladna (RecordCard `Field`) all hand-build label-over-value fact grids with a copy button, a source
+line, a link and a danger tone. The DS `InfoRow` was only a type, value beside label, so "use InfoRow" had no drop-in.
+Built on `PanelInfoGrid` (reuse first: `InfoRow` already had icon, link and href; `SpecList`'s tuple rows can't take
+per-row options without a breaking type change).
+
+- `PanelInfoGrid` takes `layout?: 'inline' | 'stacked'` (default `inline`, unchanged DOM) and `columns?: 1 | 2 | 3 | 4`
+  (stacked only, default 2). Stacked is a `<dl>` grid on the same raised box: label 13px grey with its icon, value 14px
+  medium that wraps in its column, 24px across / 16px down, 16px padding.
+- `InfoRow` gains `copyValue?` (a `CopyButton` md after the value, named after the label: "Copy order number"),
+  `source?` (one 12px grey truncated line under the value), `tone?: 'default' | 'danger'` (`--pill-danger-fg`) and
+  `onSelect?` (the value becomes a `TextLinkButton`). They work in both layouts; a side-by-side row without them renders
+  exactly as before. Stacked links use `--text-link`; side-by-side keeps its existing accent colour.
+- New type exports: `PanelInfoGridProps`, `InfoGridLayout`, `InfoGridColumns`, `InfoRowTone`.
+  (`packages/design-system/src/components/ui/panel/PanelInfoGrid.tsx`, `ui/panel/index.ts`)
+- Stories `Stacked`, `StackedFourColumns`, `StackedLongText`, `InlineWithCopyAndSource`
+  (`storybook/stories/PanelInfoGrid.stories.tsx`). Guide: layout options, four rules, a second Do/Don't, a Stacked
+  anatomy diagram and table, a11y rows; the "not a list" debt line now names the side-by-side layout only; replaces
+  rows for the supply-chain demo, shaw-mfg and Baladna. Registry props, overview demo.
+  (`docs/lib/guides/panel-info-grid.ts`, `docs/app/components/demos/panel-info-grid.tsx`,
+  `docs/app/(docs)/components/[slug]/demos/panel-info-grid-demo.tsx`, `docs/lib/component-registry.ts`)
