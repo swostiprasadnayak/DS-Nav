@@ -11,11 +11,9 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Database,
-  ArrowUp,
   CalendarBlank,
   ChatsCircle,
   ChartLine,
-  Paperclip,
   Prohibit,
   SlidersHorizontal,
   Storefront,
@@ -26,8 +24,10 @@ import { AiStar } from "../AiStar";
 import { Button } from "../../Button";
 import { Popover } from "../Popover";
 import { GlobeMascot, type Mascot } from "./AgentMascot";
+import { AgentMark } from "./AgentMark";
 import { useChatPanel, type ChatLayout } from "./AgentChatContext";
 import { ChatHistoryList, type ChatThreadInfo } from "./ChatHistoryList";
+import { ChatComposer, SuggestionChip } from "./ChatComposer";
 
 export type { ChatThreadInfo };
 
@@ -44,19 +44,8 @@ export type AgentChatMessage =
   | { id: number | string; kind: "card"; node: React.ReactNode; title?: string };
 type Message = AgentChatMessage;
 
-/** DS port: the portal's WebGL AgentMarble is replaced by the agent's own mark (its logo image, its mascot's face, or the
- *  AI star in an orb), which is what AgentMarble drew for every agent with an icon. */
-function AgentMarble({ size, logoSrc, mascot, mascotAssetBase }: { size: number; logoSrc?: string; mascot?: Mascot | null; mascotAssetBase?: string; agent?: string; state?: string; sustain?: boolean; speed?: number; symbol?: boolean }) {
-  if (logoSrc)
-    // eslint-disable-next-line @next/next/no-img-element -- a small static mark
-    return <img src={logoSrc} alt="" aria-hidden="true" width={size} height={size} style={{ width: size, height: size, objectFit: "contain", flexShrink: 0, display: "inline-block" }} />;
-  if (mascot) return <GlobeMascot mascot={mascot} size={size} assetBase={mascotAssetBase} />;
-  return (
-    <span aria-hidden="true" className="inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size, borderRadius: size, background: "linear-gradient(105.93deg,#E2D2FF 24.945%,#EEE5FF 67.273%,#FFF 81.02%)", boxShadow: "0 0 2px rgba(85,26,196,.23), 0 .706px 1.413px rgba(23,23,28,.05)" }}>
-      <AiStar size={Math.round(size * 0.37)} variant="small" />
-    </span>
-  );
-}
+/* DS port: the portal's WebGL AgentMarble is replaced by the agent's own mark (its logo image, its mascot's face, or the
+   AI star in an orb), which is what AgentMarble drew for every agent with an icon. It is exported as AgentMark. */
 
 /* The panel's width, dragged from its leading edge. It is a CSS variable that the docked column
    and the floating panel already read, so the slide-in keyframes and both
@@ -540,29 +529,7 @@ const AI_TEXT = "var(--color-iris-800, #3B0764)";
    `promptsForPage`. They used to be a single fixed four, which on the buyer's
    opportunity feed asked four questions about somebody else's job. */
 
-/** DS outline Button resized to the design's 38px / 12px-radius chip with a
- *  left-aligned label. The DS merges className through twMerge, so these win
- *  over the variant's own height, radius and padding. */
-/* Only the two fields it draws. It took a whole `ChatPrompt`, which meant a
-   caller with a label and a glyph — the watchlist reasons — had to invent a
-   `kind` the chip never reads. */
-function SuggestionChip({
-  icon: ChipIcon,
-  label,
-  onSelect,
-}: Pick<ChatPrompt, "icon" | "label"> & { onSelect: () => void }) {
-  return (
-    <Button
-      variant="outline"
-      fullWidth
-      onClick={onSelect}
-      className="h-[38px] justify-start rounded-[12px] pl-4 pr-[18px] text-[13px] font-normal"
-      iconLeft={<ChipIcon size={14} />}
-    >
-      <span className="truncate">{label}</span>
-    </Button>
-  );
-}
+/* SuggestionChip and the composer live in ChatComposer.tsx, shared with AgentAskCard. */
 
 /* ── The transcript ──────────────────────────────────────────────────────── */
 
@@ -765,7 +732,7 @@ export function AgentRail({ agentName, onOpen, logoSrc, mascot = null, mascotAss
               thing identifying whose dock this is. "thinking" while collapsed:
               the panel is shut and the agent has still done the legwork behind
               the counts on the page. */}
-          <AgentMarble logoSrc={logoSrc} mascot={mascot} mascotAssetBase={mascotAssetBase} agent={agent} size={26} state="thinking" />
+          <AgentMark logoSrc={logoSrc} mascot={mascot} mascotAssetBase={mascotAssetBase} size={26} />
           <span
             aria-hidden="true"
             style={{
@@ -892,7 +859,6 @@ export function AgentChatPanel({
   }, []);
   /* Files attached to the next question, by name (the dashboard dock's). */
   const [attached, setAttached] = useState<string[]>([]);
-  const fileInput = useRef<HTMLInputElement>(null);
   const askRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -1264,7 +1230,7 @@ export function AgentChatPanel({
                   )}
                 </span>
               ) : (
-                <AgentMarble logoSrc={logoSrc} mascot={mascot} mascotAssetBase={mascotAssetBase} agent={agent} size={18} state="listening" symbol={agentRoams} />
+                <AgentMark logoSrc={logoSrc} mascot={mascot} mascotAssetBase={mascotAssetBase} size={18} />
               )}
               {/* 14 px (Ashish, 28 Nov: "use smaller text for this"): the agent himself stands in the header now, so
                   his name only needs to label him. No "AI Agent" badge after it either ("remove the AI agent
@@ -1411,16 +1377,7 @@ export function AgentChatPanel({
                       alt={`${agent}. Click to wave hello`}
                     />
                   ) : (
-                    <AgentMarble
-                      logoSrc={logoSrc}
-                      mascot={mascot}
-                      mascotAssetBase={mascotAssetBase}
-                      agent={agent}
-                      size={88}
-                      state="listening"
-                      sustain
-                      speed={2}
-                    />
+                    <AgentMark logoSrc={logoSrc} mascot={mascot} mascotAssetBase={mascotAssetBase} size={88} />
                   )}
                   <div
                     className="flex w-full flex-col items-center gap-1 text-center"
@@ -1472,104 +1429,15 @@ export function AgentChatPanel({
                 source for one gap; the bottom pad stays, because nothing below
                 is setting it. */}
             <div className="flex w-full shrink-0 flex-col gap-2.5 px-3 py-2">
-              <div
-                className="chat-composer flex w-full flex-col items-stretch gap-2 rounded-[12px] pb-[13px] pl-[17px] pr-[15px] pt-[13px]"
-                /* Its border only, no drop shadow (Ashish, 28 Nov: "dropshadow is not needed on this"). */
-                style={{ background: "var(--surface-base)" }}
-              >
-                {/* A textarea, not an input, and bare rather than the DS
-                    control — the composer card already owns the border, padding
-                    and shadow, and an <input> can only ever scroll sideways.
-                    What people type here is a sentence about a purchase order,
-                    and the drafts this panel writes are longer than the box: at
-                    one line "Move the reorder point to 327 units on
-                    SKU HH5605-5605" arrives with its head already cut off.
-                    Grows with the text and stops at five lines, after which it
-                    scrolls rather than eating the transcript. */}
-                {/* Files the reader attached, inside the box, as the dashboard dock
-                    shows them. Named only — the demo does not read the file. */}
-                {attached.length > 0 && (
-                  <div className="flex w-full flex-wrap items-center gap-1.5">
-                    {attached.map((name) => (
-                      <span
-                        key={name}
-                        className="inline-flex max-w-full items-center gap-1 rounded-[6px] border px-2 py-1 text-[11px]"
-                        style={{ borderColor: "var(--ds-border-default)", color: "var(--text-secondary)" }}
-                      >
-                        <Paperclip size={11} />
-                        <span className="truncate">{name}</span>
-                        <button
-                          type="button"
-                          onClick={() => setAttached((list) => list.filter((n) => n !== name))}
-                          aria-label={`Remove ${name}`}
-                          className="shrink-0 cursor-pointer opacity-70 hover:opacity-100"
-                        >
-                          <X size={10} weight="bold" />
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                )}
-                <textarea
-                  ref={askRef}
-                  rows={2}
-                  value={draft}
-                  onChange={(e) => {
-                    setDraft(e.target.value);
-                    const el = e.currentTarget;
-                    el.style.height = "auto";
-                    el.style.height = `${Math.min(120, el.scrollHeight)}px`;
-                  }}
-                  onKeyDown={(e) => {
-                    /* Enter sends, shift-enter breaks the line — the textarea
-                       would otherwise swallow Enter as a newline. */
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      send();
-                    }
-                  }}
-                  placeholder="Ask any question..."
-                  aria-label={`Ask ${agent} a question`}
-                  className="w-full resize-none border-0 bg-transparent p-0 text-[14px] outline-none placeholder:text-[var(--text-muted)]"
-                  style={{ lineHeight: "20px", minHeight: 44, maxHeight: 120, overflowY: "auto" }}
-                />
-                <div className="flex w-full items-center gap-1">
-                  <input
-                    ref={fileInput}
-                    type="file"
-                    multiple
-                    className="hidden"
-                    onChange={(e) => {
-                      const names = Array.from(e.target.files ?? []).map((f) => f.name);
-                      if (names.length) setAttached((list) => [...new Set([...list, ...names])]);
-                      e.target.value = "";
-                    }}
-                  />
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Attach a file"
-                    title="Attach a file"
-                    onClick={() => fileInput.current?.click()}
-                    className="size-6 rounded-[8px]"
-                  >
-                    <Paperclip size={15} />
-                  </Button>
-                  {/* No pin beside attach (Ashish, 28 Nov: "the pin button is not needed"). */}
-                  <span className="ml-auto" />
-                  <Button
-                    variant="primary"
-                    size="icon"
-                    aria-label="Send"
-                    onClick={() => send()}
-                    disabled={draft.trim().length === 0}
-                    className="size-6 rounded-[8px]"
-                    style={{ background: "var(--btn-primary-bg)" }}
-                  >
-                    <ArrowUp size={16} weight="bold" color="#FFFFFF" />
-                  </Button>
-                </div>
-              </div>
+              <ChatComposer
+                agentName={agent}
+                draft={draft}
+                onDraftChange={setDraft}
+                onSend={() => send()}
+                inputRef={askRef}
+                attached={attached}
+                onAttachedChange={setAttached}
+              />
               <p
                 className="w-full text-center"
                 style={{ fontSize: 12, lineHeight: 1.5, color: "var(--ds-text-placeholder)" }}
