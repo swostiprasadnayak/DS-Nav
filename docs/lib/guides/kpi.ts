@@ -47,15 +47,15 @@ export const kpi: ComponentDocs = {
     builtIn: [
       'The trend has an arrow and text, not colour alone.',
       'Loading is announced as busy. A loading card doesn’t open.',
-      'A card that opens is one button, or a link with `href`. It reads its title and value, then its detail line.',
+      'A card that opens is one button, or one link. It reads its title and value, then its detail line.',
       'Buttons inside a card that opens keep their own clicks.',
       'The info icon is a button. Tab shows its tooltip, and the text is read out.',
       'The AI star is read as “AI”, so it isn’t colour alone.',
     ],
     yourJob: [
       'Write `change` as words: “+8% vs last week”.',
-      'Keep must-know help on the page too, not only in `info`.',
-      'Use `href` when the card goes to a page.',
+      'Keep must-know help on the page too, not only in the info tooltip.',
+      'Make the card a link when it goes to another page.',
     ],
     specs: [
       { item: 'Title', spec: '14px semibold' },

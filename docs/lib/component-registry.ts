@@ -772,6 +772,47 @@ export default function Example() {
     ],
   },
   {
+    slug: 'donut-chart',
+    name: 'Donut Chart',
+    description: 'A part-to-whole ring with a figure in the middle and a legend that gives each part its value. From the chart set (needs recharts).',
+    category: 'Data Display',
+    importName: 'ChartDonut',
+    usageExample: `// npm install @navanta-ai/design-system recharts
+import { ChartColor, ChartDonut } from '@navanta-ai/design-system/charts'
+
+const cases = [
+  { key: 'done', label: 'Done', value: 18, fill: ChartColor.Blue },
+  { key: 'waiting', label: 'Waiting', value: 12, fill: ChartColor.Sky },
+  { key: 'returned', label: 'Returned', value: 10, fill: ChartColor.Orange },
+]
+
+export default function Example() {
+  return <ChartDonut title="Cases by state" centerLabel="cases" slices={cases} />
+}`,
+    props: [
+      { name: 'slices', type: 'ChartDonutSlice[]', description: 'The parts in ring order, clockwise from twelve o’clock: key, label, value, fill? (default: the chart palette by position). Negative values count as 0.' },
+      { name: 'title / description', type: 'string / string', description: 'The ring’s accessible name (read with the centre figure) and an optional longer description.' },
+      { name: 'total', type: 'number', default: 'the sum of the slices', description: 'The whole. More than the sum: the rest of the ring is a --chart-grid track. Less than the sum is ignored.' },
+      { name: 'centerValue / centerLabel', type: 'string / string', default: 'the whole / none', description: 'The 24px figure in the middle, and a 12px line over it.' },
+      { name: 'formatValue', type: '(value: number) => string', default: '"1,240"', description: 'Formats the centre figure and the legend values.' },
+      { name: 'legendValue', type: "'value' | 'share' | 'of-total'", default: "'value'", description: 'What follows each legend label: 18, 45% or 18/40 (read “18 of 40”).' },
+      { name: 'legendPosition', type: "'bottom' | 'right' | 'left'", default: "'bottom'", description: 'Under the ring in a row, or beside it in a column with each value at the line’s end.' },
+      { name: 'showLegend', type: 'boolean', default: 'true', description: 'false hides the legend; its list stays for screen readers.' },
+      { name: 'size / thickness', type: 'number / number', default: '168 / 18', description: 'The ring’s outer diameter and width, in px.' },
+      { name: 'arc', type: 'number (0.25–1)', default: '1', description: 'How much of the circle the ring takes; below 1 it opens at the upper left.' },
+      { name: 'isLoading', type: 'boolean', default: 'false', description: 'A grey ring, centre and legend; the chart is aria-busy and named “… Loading…”.' },
+      { name: 'isAnimated', type: 'boolean', default: 'false', description: 'Animates the slices in, honouring prefers-reduced-motion.' },
+    ],
+    knobs: [
+      { name: 'legendPosition', type: 'select', options: ['bottom', 'right', 'left'], default: 'bottom' },
+      { name: 'legendValue', type: 'select', options: ['value', 'share', 'of-total'], default: 'value' },
+      { name: 'arc', type: 'select', options: ['1', '0.75'], default: '1' },
+      { name: 'showLegend', type: 'boolean', default: true },
+      { name: 'loading', type: 'boolean', default: false },
+    ],
+    accessibility: 'The ring is one role="img" named "<title>. <centre figure> <centre label>"; the legend is a list with each value. With showLegend={false} the list stays, visually hidden. Nothing in the chart takes focus.',
+  },
+  {
     slug: 'breadcrumbs',
     name: 'Breadcrumbs',
     description: 'Displays the path to the current resource using a hierarchy of links.',

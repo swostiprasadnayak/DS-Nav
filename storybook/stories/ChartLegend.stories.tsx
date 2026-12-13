@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { ChartColor, ChartLegend, ChartLegendShape, ChartPattern } from '@navanta-ai/design-system/charts'
+import { ChartColor, ChartLegend, ChartLegendDirection, ChartLegendShape, ChartPattern } from '@navanta-ai/design-system/charts'
 
 const meta = {
   title: 'Components/Charts/ChartLegend',
@@ -15,6 +15,7 @@ const meta = {
   },
   argTypes: {
     justify: { control: 'inline-radio', options: ['flex-start', 'flex-end', 'center'] },
+    direction: { control: 'inline-radio', options: ['row', 'column'] },
     swatchSize: { control: { type: 'number' } },
     itemGap: { control: { type: 'number' } },
   },
@@ -53,3 +54,30 @@ export const PatternFill: Story = {
 
 export const AlignedEnd: Story = { args: { justify: 'flex-end' } }
 export const Centered: Story = { args: { justify: 'center' } }
+
+/** Each part's figure after its label, one per line, figures at the line's end (a donut's legend). */
+export const ValuesInAColumn: Story = {
+  args: {
+    direction: ChartLegendDirection.Column,
+    swatchSize: 8,
+    itemGap: 10,
+    items: [
+      { key: 'done', label: 'Done', fill: ChartColor.Blue, shape: ChartLegendShape.Dot, value: '18' },
+      { key: 'waiting', label: 'Waiting', fill: ChartColor.Sky, shape: ChartLegendShape.Dot, value: '12' },
+      { key: 'returned', label: 'Returned', fill: ChartColor.Orange, shape: ChartLegendShape.Dot, value: '10' },
+    ],
+  },
+  decorators: [(Story) => <div style={{ width: 200 }}><Story /></div>],
+}
+
+/** Figures right after their labels, side by side. */
+export const ValuesInARow: Story = {
+  args: {
+    swatchSize: 8,
+    items: [
+      { key: 'done', label: 'Done', fill: ChartColor.Blue, shape: ChartLegendShape.Dot, value: '45%' },
+      { key: 'waiting', label: 'Waiting', fill: ChartColor.Sky, shape: ChartLegendShape.Dot, value: '30%' },
+      { key: 'returned', label: 'Returned', fill: ChartColor.Orange, shape: ChartLegendShape.Dot, value: '25%' },
+    ],
+  },
+}

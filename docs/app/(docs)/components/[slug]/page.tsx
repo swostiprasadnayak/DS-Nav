@@ -44,6 +44,7 @@ const demoMap: Record<string, DemoComponent> = {
   dropzone: dynamic(() => import('./demos/dropzone-demo').then((m) => m.DropzoneDemo)),
   'bar-chart': dynamic(() => import('./demos/bar-chart-demo').then((m) => m.BarChartDemo)),
   'line-chart': dynamic(() => import('./demos/line-chart-demo').then((m) => m.LineChartDemo)),
+  'donut-chart': dynamic(() => import('./demos/donut-chart-demo').then((m) => m.DonutChartDemo)),
   'page-heading': dynamic(() => import('./demos/page-heading-demo').then((m) => m.PageHeadingDemo)),
   'side-nav': dynamic(() => import('./demos/side-nav-demo').then((m) => m.SideNavDemo)),
   popover: dynamic(() => import('./demos/popover-demo').then((m) => m.PopoverDemo)),
