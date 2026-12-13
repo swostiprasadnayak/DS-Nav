@@ -30,7 +30,7 @@ export const productCell: ComponentDocs = {
     doDont: [{ do: 'Code as the link, name under it.', dont: 'Name as the link, no code.' }],
     replaces: [
       { portal: 'Supply chain demo', built: 'ProductCell', fix: '`ProductCell`. The drawn swatch stays local and goes in `thumbnail`.', source: 'code' },
-      { portal: 'Supply chain demo', built: 'SkuLink', fix: '`ProductCell` without a thumbnail.', source: 'proposed', decide: true },
+      { portal: 'Supply chain demo', built: 'SkuLink', fix: '`ProductCell` without a thumbnail.', source: 'proposed' },
     ],
     related: ['data-table', 'text-link-button', 'avatar'],
   },

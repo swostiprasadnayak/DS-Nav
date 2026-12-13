@@ -30,7 +30,7 @@ export const money: ComponentDocs = {
     doDont: [{ do: 'Figure, then its code in a tag.', dont: 'Code run into the figure.' }],
     replaces: [
       { portal: 'Baladna AP', built: 'Money', fix: '`Money`.', source: 'code' },
-      { portal: 'Baladna AP', built: 'MoneyText', fix: 'An amount inside a sentence. Stays local for now.', source: 'proposed', decide: true },
+      { portal: 'Baladna AP', built: 'MoneyText', fix: 'An amount inside a sentence. Stays local for now.', source: 'proposed' },
     ],
     related: ['kpi', 'data-table', 'panel-info-grid'],
   },
