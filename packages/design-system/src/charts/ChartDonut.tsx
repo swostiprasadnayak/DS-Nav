@@ -186,7 +186,9 @@ export function ChartDonut({
       aria-label={isLoading ? `${title}. ${LOADING_LABEL}` : ringName}
       aria-describedby={description ? descriptionId : undefined}
       className="ds-chart-donut__ring"
-      style={{ position: 'relative', flexShrink: 0, width: size, height: size }}
+      // Nothing in the ring reacts to the pointer, and the chart library leaves its sectors
+      // focusable by script (tabindex -1): no pointer events, so a click can't focus one.
+      style={{ position: 'relative', flexShrink: 0, width: size, height: size, pointerEvents: 'none' }}
     >
       <PieChart width={size} height={size} margin={{ top: 0, right: 0, bottom: 0, left: 0 }} accessibilityLayer={false}>
         <Pie

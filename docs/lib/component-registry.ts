@@ -20,6 +20,8 @@ export type ComponentMeta = {
   props: PropDef[]
   knobs: KnobDef[]
   importName: string
+  /** The entry `importName` comes from, when it isn't the main one (e.g. '@navanta-ai/design-system/charts'). */
+  importPath?: string
   /** Optional custom usage code block shown in the Usage section. Falls back to a generic template if omitted. */
   usageExample?: string
   /** Markdown or raw string for custom guidelines. */
@@ -777,6 +779,7 @@ export default function Example() {
     description: 'A part-to-whole ring with a figure in the middle and a legend that gives each part its value. From the chart set (needs recharts).',
     category: 'Data Display',
     importName: 'ChartDonut',
+    importPath: '@navanta-ai/design-system/charts',
     usageExample: `// npm install @navanta-ai/design-system recharts
 import { ChartColor, ChartDonut } from '@navanta-ai/design-system/charts'
 

@@ -14,7 +14,8 @@ info icon's tooltip couldn't be opened by keyboard.
   - `href` — the same, as a real `<a href>`; `onOpen` runs first so an app can `preventDefault()` and route itself.
   - `infoPlacement: 'title' | 'value'` — the info icon beside the value.
   - `isAiAttributed` — `AiStar` (named "AI") before the title, an `--ai-surface` → `--card` wash and an
-    `--ai-border` edge (inset ring on the default card, the border on the compact card).
+    `--ai-border` edge (inset ring on the default card, the border on the compact card). On a card that opens,
+    the star ("AI") is part of the card's description too.
 - Fix: the info icon with a tooltip string is now a `<button>` (24px target) named "About <title>" and described by
   the tooltip text, so Tab reaches it, focus shows the tooltip and a screen reader reads it. Its clicks and
   Enter/Space stop at the icon, so they never open a clickable card around it. Applies to `KpiProgressCard` too.
@@ -47,6 +48,8 @@ console carries the same file), and the chart set (`/charts`) had bars and lines
   `docs/app/components/demos/index.ts`, `docs/app/(docs)/components/[slug]/demos/donut-chart-demo.tsx`,
   `docs/app/(docs)/components/[slug]/page.tsx` (demoMap), `docs/lib/component-registry.ts`,
   `docs/app/components/sidebar.tsx` (icon).
+- Docs: `ComponentMeta.importPath` (optional) so the AI files (`docs/lib/llms.ts`) print
+  `import { ChartDonut } from '@navanta-ai/design-system/charts'` instead of the main entry.
 
 COMPONENTS.md: **Donut Chart** — `import { ChartDonut } from '@navanta-ai/design-system/charts'` (needs recharts).
 A part-to-whole ring: `slices` (key, label, value, fill) clockwise from twelve o'clock, a centre figure (the whole,

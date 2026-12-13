@@ -388,8 +388,8 @@ const AI_EDGE_CLASS_NAME = 'inset-ring inset-ring-[var(--ai-border)]'
 /** The AI star before the title, named so the attribution isn't colour alone. */
 const AI_STAR_NAME = 'AI'
 
-function KpiAiStar({ size }: { size: number }) {
-  return <AiStar size={size} variant="small" title={AI_STAR_NAME} className="shrink-0" />
+function KpiAiStar({ size, id }: { size: number; id: string }) {
+  return <AiStar id={id} size={size} variant="small" title={AI_STAR_NAME} className="shrink-0" />
 }
 
 /** Loading placeholders for the compact card: the 22px value line and the 18px caption line. */
@@ -529,6 +529,7 @@ const KpiCompactCard = React.forwardRef<
   ) => {
     const nextCaptionId = React.useId()
     const subtitleId = React.useId()
+    const aiStarId = React.useId()
     const isOpenable = (onOpen != null || href != null) && !isLoading
     const hasNextCaption = !isLoading && valueNext != null && Boolean(nextCaption)
     const resolvedBorderColor = borderColor ?? (isAiAttributed ? 'var(--ai-border)' : 'var(--border)')
@@ -540,7 +541,7 @@ const KpiCompactCard = React.forwardRef<
       ) : null
     const titleWithInfo = (
       <>
-        {isAiAttributed && <KpiAiStar size={12} />}
+        {isAiAttributed && <KpiAiStar size={12} id={aiStarId} />}
         <p className={cn('min-w-0 truncate', captionClassName)} title={title}>
           {title}
         </p>
@@ -564,6 +565,7 @@ const KpiCompactCard = React.forwardRef<
           <KpiCardOpenTarget
             name={kpiCardAccessibleName({ title, value, valueNext })}
             describedBy={joinDescriptionIds([
+              isAiAttributed && aiStarId,
               hasNextCaption && nextCaptionId,
               subtitle && subtitleId,
               trailingContent != null && trailingDescriptionId,
@@ -725,6 +727,7 @@ const KpiStatCard = React.forwardRef<HTMLDivElement, KpiStatCardProps>(
   ) => {
     const changeId = React.useId()
     const subtitleId = React.useId()
+    const aiStarId = React.useId()
     if (density === 'compact') {
       return (
         <KpiCompactCard
@@ -783,13 +786,13 @@ const KpiStatCard = React.forwardRef<HTMLDivElement, KpiStatCardProps>(
         {isOpenable && (
           <KpiCardOpenTarget
             name={kpiCardAccessibleName({ title, value, valueUnit, valueNext })}
-            describedBy={joinDescriptionIds([change && changeId, subtitle && subtitleId])}
+            describedBy={joinDescriptionIds([isAiAttributed && aiStarId, change && changeId, subtitle && subtitleId])}
             href={href}
             onOpen={onOpen}
           />
         )}
         <div className="flex w-full items-center gap-1">
-          {isAiAttributed && <KpiAiStar size={14} />}
+          {isAiAttributed && <KpiAiStar size={14} id={aiStarId} />}
           <p className="min-w-0 truncate text-[14px] font-semibold leading-[22px] text-foreground">{title}</p>
           {infoPlacement === 'title' && infoIcon}
           {icon && (
@@ -1187,6 +1190,7 @@ const KpiBreakdownCard = React.forwardRef<HTMLDivElement, KpiBreakdownCardProps>
     ref
   ) => {
     const subtitleId = React.useId()
+    const aiStarId = React.useId()
     if (density === 'compact') {
       return (
         <KpiCompactCard
@@ -1236,13 +1240,13 @@ const KpiBreakdownCard = React.forwardRef<HTMLDivElement, KpiBreakdownCardProps>
         {isOpenable && (
           <KpiCardOpenTarget
             name={kpiCardAccessibleName({ title, value, valueUnit, valueNext })}
-            describedBy={subtitle ? subtitleId : undefined}
+            describedBy={joinDescriptionIds([isAiAttributed && aiStarId, subtitle && subtitleId])}
             href={href}
             onOpen={onOpen}
           />
         )}
         <div className="flex w-full items-center gap-1">
-          {isAiAttributed && <KpiAiStar size={14} />}
+          {isAiAttributed && <KpiAiStar size={14} id={aiStarId} />}
           <p className="min-w-0 truncate text-[14px] font-semibold leading-[22px] text-foreground">{title}</p>
           {infoPlacement === 'title' && infoIcon}
         </div>

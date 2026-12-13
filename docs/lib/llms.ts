@@ -63,7 +63,7 @@ export function componentMarkdown(meta: ComponentMeta, headingLevel = 1): string
     '',
     `> ${meta.description}`,
     '',
-    `Category: ${meta.category}. Import: \`import { ${meta.importName} } from '${PACKAGE}'\`.`,
+    `Category: ${meta.category}. Import: \`import { ${meta.importName} } from '${meta.importPath ?? PACKAGE}'\`.`,
     '',
   ]
 
