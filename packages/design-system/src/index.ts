@@ -205,6 +205,7 @@ export {
   type AiRecommendationBandProps,
   type AiRecommendationBandOverride,
 } from './components/AiRecommendationBand'
+export { ReasonPicker, getPickedReason, type ReasonPickerProps } from './components/ReasonPicker'
 
 // AI chat experience: the agent's rail, chat panel (docked / floating), ask bar, explain callout and mascot.
 export * from './components/ui/agent'

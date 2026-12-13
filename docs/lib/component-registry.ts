@@ -1857,6 +1857,52 @@ export function DeliveryProgress({ stepIndex, caption }) {
     accessibility: 'The figure is a button named "Edit <label> <figure>, now <value>" (aria-haspopup="dialog"); the card is a non-modal dialog; the field (a spinbutton) takes focus with its text selected, Enter applies, Escape closes and returns focus to the figure.',
   },
   {
+    slug: 'reason-picker',
+    name: 'Reason Picker',
+    description:
+      'Why someone rejects, parks or overrides something: a reason from a short list under a 12px label, and a note when the reason is "Other". The field only; the host owns Cancel and Confirm, and getPickedReason says when the pick is complete. EditableFigure uses it for its reason.',
+    category: 'Forms',
+    importName: 'ReasonPicker',
+    usageExample: `import { ReasonPicker, getPickedReason } from '@navanta-ai/design-system'
+
+export function RejectReason({ onReject }) {
+  const [reason, setReason] = React.useState('')
+  const [note, setNote] = React.useState('')
+  const picked = getPickedReason(reason, note)
+  return (
+    <>
+      <ReasonPicker
+        reasons={['Price too high', 'Already covered', 'Other']}
+        value={reason}
+        onChange={setReason}
+        note={note}
+        onNoteChange={setNote}
+        isRequired
+      />
+      <Button disabled={picked === ''} onClick={() => onReject(picked)}>Reject</Button>
+    </>
+  )
+}`,
+    props: [
+      { name: 'reasons', type: 'string[]', description: 'The short list. Put otherReason last.' },
+      { name: 'value / onChange', type: 'string / (reason) => void', description: 'Controlled. "" = nothing picked.' },
+      { name: 'note / onNoteChange', type: 'string / (note) => void', description: 'The note, shown once otherReason is picked.' },
+      { name: 'otherReason', type: 'string', default: "'Other'", description: 'The reason that asks for a note.' },
+      { name: 'label / placeholder', type: 'string', default: "'Reason' / 'Choose a reason'", description: 'Over the list (12px medium; also the list\'s name) and in it when empty.' },
+      { name: 'notePlaceholder / noteLabel', type: 'string', default: "'Say why' / 'Note'", description: 'In the empty note; its accessible name.' },
+      { name: 'isRequired', type: 'boolean', default: 'false', description: 'A red * after the label.' },
+      { name: 'error', type: 'string | boolean', description: 'Red edge on the missing part (the note for "Other" with no note, else the list); a string shows 12px under and is read with it.' },
+      { name: 'disabled', type: 'boolean', default: 'false', description: 'The list and the note can\'t change.' },
+      { name: 'getPickedReason(reason, note, otherReason?)', type: 'function', description: 'What to record: the trimmed note for otherReason, else the reason; "" until complete.' },
+    ],
+    knobs: [
+      { name: 'isRequired', type: 'boolean', default: false },
+      { name: 'error', type: 'text', default: '' },
+      { name: 'disabled', type: 'boolean', default: false },
+    ],
+    accessibility: 'The list is a combobox named by the label (aria-label); the note is an input named "Note". aria-invalid and aria-describedby (the error) go on the missing part. Keyboard as Select: Enter / Space / ArrowDown open it, arrows and Enter pick, Escape closes.',
+  },
+  {
     slug: 'filter-builder-window',
     name: 'Filter Builder Window',
     description:

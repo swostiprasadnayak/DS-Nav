@@ -1604,15 +1604,20 @@
   .ds-editable-figure__use-original:hover {
     text-decoration-line: underline;
   }
-  .ds-editable-figure__reason {
+  /* ReasonPicker: the 12px label over the list, the note under it (EditableFigure's reason). */
+  .ds-reason-picker {
     display: flex;
     flex-direction: column;
     gap: 4px;
   }
-  .ds-editable-figure__reason-label {
+  .ds-reason-picker__label {
     font-size: 12px;
     font-weight: 500;
     color: var(--text-primary);
+  }
+  .ds-reason-picker__error {
+    font-size: 12px;
+    color: var(--destructive);
   }
   .ds-editable-figure__hint {
     font-size: 12px;

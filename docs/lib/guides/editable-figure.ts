@@ -12,7 +12,7 @@ export const editableFigure: ComponentDocs = {
     rules: [
       { text: 'A change needs a reason, unless it goes back to the original.', source: 'code' },
       { text: 'Show the original in the card, and “Use original” once moved.', source: 'code' },
-      { text: 'Reasons are a short fixed list, plus “Other” with a note.', source: 'code' },
+      { text: 'Reasons are a short fixed list, plus “Other” with a note (the Reason Picker).', source: 'code' },
       { text: 'One card open at a time.', source: 'code' },
     ],
     doDont: [{ do: 'Value, pencil and a note under it.', dont: 'A bare number you can click.' }],
@@ -20,7 +20,7 @@ export const editableFigure: ComponentDocs = {
       { portal: 'LPS · /pricing-intelligence, /pricing-intelligence/decisions', built: 'FigureEditor', fix: '`EditableFigure` with the same reasons.', source: 'code' },
       { portal: 'Supply chain demo · /planning/demand, /planning/dome-demand', built: 'FigureEditor', fix: '`EditableFigure`.', source: 'code' },
     ],
-    related: ['number-stepper', 'kpi-figure-tile', 'popover'],
+    related: ['number-stepper', 'kpi-figure-tile', 'popover', 'reason-picker'],
   },
   a11y: {
     builtIn: ['The figure is a button named “Edit …, now 240”.', 'Opening moves focus into the card.', 'Escape closes and returns focus.', 'Enter in the note applies.'],
