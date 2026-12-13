@@ -9,8 +9,9 @@
    can pace the reveal itself; nothing animates on its own. */
 
 import { useState } from "react";
-import { CaretRight, CheckCircle, Circle, MinusCircle, User, WarningCircle, XCircle } from "@phosphor-icons/react";
+import { CaretRight, CheckCircle, Circle, MinusCircle, WarningCircle, XCircle } from "@phosphor-icons/react";
 import { AiStar } from "../../AiStar";
+import { TimelineActivityList, type TimelineActivity } from "../../panel/TimelineActivity";
 import { AgentFollowUpChips, type AgentFollowUp } from "./AgentFollowUpChips";
 import { AgentNameLine, T, TONE, TYPE } from "./shared";
 
@@ -22,15 +23,10 @@ export interface AgentRunStep {
   source?: string;
 }
 
-export interface AgentRunStage {
-  /** "02:14", or "11 Aug 02:14". */
-  at: string;
-  actor: string;
-  actorKind: "agent" | "person";
-  what: string;
+/** A stage of the run: the shared timeline row (PanelTimeline `activity`), with its note line called `detail`.
+ *  `at` is "02:14" or "11 Aug 02:14"; `ref` the record it touched. */
+export interface AgentRunStage extends Omit<TimelineActivity, "note"> {
   detail?: string;
-  /** The record it touched, e.g. "PO-4471". */
-  ref?: string;
 }
 
 export interface AgentRunTile {
@@ -123,36 +119,7 @@ function StepList({ steps, working }: { steps: AgentRunStep[]; working?: number 
 }
 
 function StageTimeline({ stages }: { stages: AgentRunStage[] }) {
-  return (
-    <ol className="m-0 flex list-none flex-col p-0" aria-label="What happened">
-      {stages.map((s, i) => {
-        const last = i === stages.length - 1;
-        return (
-          <li key={`${s.at}-${s.what}`} className="flex items-stretch" style={{ gap: 10 }}>
-            <div className="flex shrink-0 flex-col items-center" style={{ width: 20 }}>
-              <span
-                className="flex shrink-0 items-center justify-center rounded-full"
-                style={{ width: 20, height: 20, background: s.actorKind === "agent" ? T.aiWash : T.sunken, border: `1px solid ${s.actorKind === "agent" ? T.aiBorder : T.border}` }}
-                aria-hidden="true"
-              >
-                {s.actorKind === "agent" ? <AiStar size={10} variant="small" /> : <User size={11} style={{ color: T.textSecondary }} />}
-              </span>
-              {!last && <span className="flex-1" style={{ width: 1, background: T.border, margin: "2px 0" }} />}
-            </div>
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5" style={{ paddingBottom: last ? 0 : 12 }}>
-              <span className="flex flex-wrap items-baseline gap-x-1.5" style={TYPE.label}>
-                <span style={{ fontWeight: 600, color: s.actorKind === "agent" ? T.ai : T.text }}>{s.actor}</span>
-                <span style={{ color: T.textSecondary, fontVariantNumeric: "tabular-nums" }}>{s.at}</span>
-                {s.ref && <span style={{ color: T.textSecondary }}>· {s.ref}</span>}
-              </span>
-              <span style={{ ...TYPE.small, fontWeight: 500, color: T.text }}>{s.what}</span>
-              {s.detail && <span style={{ ...TYPE.label, color: T.textSecondary }}>{s.detail}</span>}
-            </div>
-          </li>
-        );
-      })}
-    </ol>
-  );
+  return <TimelineActivityList entries={stages.map(({ detail, ...s }) => ({ ...s, note: detail }))} label="What happened" />;
 }
 
 function OutcomeIcon({ state }: { state: AgentRunOutcome["state"] }) {

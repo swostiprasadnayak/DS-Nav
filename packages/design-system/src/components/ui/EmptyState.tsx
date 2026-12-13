@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { CircleNotch, Tray, WarningCircle, WifiSlash } from "@phosphor-icons/react";
 
 /* ─────────────────────────────────────────────
  *  EmptyState — standardized "nothing here" screen.
@@ -14,7 +15,21 @@ import type { ReactNode } from "react";
  *  136×139 / 102×103 / 66×66 concentric rounded rings around a 32px duotone icon,
  *  an 18px title, and a 14px description with an optional inline link directly
  *  beneath it.
+ *
+ *  `kind` (opt-in) gives the four states one layout: empty, loading (spinning,
+ *  announced politely), error and offline, each with a default icon. Without
+ *  `kind` the output is unchanged.
  * ───────────────────────────────────────────── */
+
+export type EmptyStateKind = "empty" | "loading" | "error" | "offline";
+
+/* Default icon per kind. Loading stays neutral (purple is for AI only); error is the one red, offline amber. */
+const KIND_ICON: Record<EmptyStateKind, { icon: ReactNode; color?: string }> = {
+  empty: { icon: <Tray weight="duotone" /> },
+  loading: { icon: <CircleNotch weight="bold" className="motion-safe:animate-spin" /> },
+  error: { icon: <WarningCircle weight="duotone" />, color: "var(--destructive)" },
+  offline: { icon: <WifiSlash weight="duotone" />, color: "var(--pill-warning-fg)" },
+};
 
 export interface EmptyStateProps {
   /** Optional icon shown inside concentric rings (pass a sized node, e.g. <Star weight="duotone" />). */
@@ -33,6 +48,12 @@ export interface EmptyStateProps {
   action?: ReactNode;
   /** Vertical padding scale (default "md"). */
   size?: "sm" | "md";
+  /**
+   * Which state this is: `empty`, `loading`, `error` or `offline`. Sets a default icon
+   * (an `icon` you pass wins) and, for `loading`, announces it politely. Omit for the
+   * plain empty state.
+   */
+  kind?: EmptyStateKind;
   className?: string;
 }
 
@@ -46,15 +67,23 @@ export function EmptyState({
   link,
   action,
   size = "md",
+  kind,
   className = "",
 }: EmptyStateProps) {
+  const kindIcon = kind ? KIND_ICON[kind] : undefined;
+  const shownIcon = icon ?? kindIcon?.icon;
+  const isLoading = kind === "loading";
   return (
     <div
       className={`flex w-full flex-col items-center justify-center text-center ${
         size === "sm" ? "gap-3 px-6 py-8" : "gap-4 px-6 py-10"
       } ${className}`}
+      role={isLoading ? "status" : undefined}
+      aria-live={isLoading ? "polite" : undefined}
+      aria-busy={isLoading ? true : undefined}
+      data-kind={kind}
     >
-      {icon && (
+      {shownIcon && (
         <div
           className="flex items-center justify-center rounded-[52px] border"
           style={{ width: 136, height: 139, borderColor: "rgba(192,203,224,0.31)" }}
@@ -65,9 +94,9 @@ export function EmptyState({
           >
             <div
               className="flex items-center justify-center rounded-[24px] border text-[var(--text-neutral)] [&>svg]:size-8"
-              style={{ width: 66, height: 66, borderColor: "rgba(159,172,189,0.65)" }}
+              style={{ width: 66, height: 66, borderColor: "rgba(159,172,189,0.65)", color: icon ? undefined : kindIcon?.color }}
             >
-              {icon}
+              {shownIcon}
             </div>
           </div>
         </div>

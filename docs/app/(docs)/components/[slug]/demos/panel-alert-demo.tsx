@@ -1,10 +1,11 @@
 'use client'
 
-import { PanelAlert } from '@navanta-ai/design-system'
+import { Button, PanelAlert } from '@navanta-ai/design-system'
+import { ArrowCounterClockwise } from '@phosphor-icons/react'
 import { ComponentPreview } from '@/app/components/component-preview'
 import type { ComponentMeta } from '@/lib/component-registry'
 
-type AlertType = 'danger' | 'warning' | 'info' | 'success' | 'cancelled'
+type AlertType = 'danger' | 'warning' | 'info' | 'success' | 'cancelled' | 'neutral'
 
 const COPY: Record<AlertType, { title: string; description: string }> = {
   danger: {
@@ -27,6 +28,10 @@ const COPY: Record<AlertType, { title: string; description: string }> = {
     title: 'Order cancelled',
     description: 'This order was cancelled before fulfilment.',
   },
+  neutral: {
+    title: 'Prices held until Friday',
+    description: 'Quotes after that need a new review.',
+  },
 }
 
 export function PanelAlertDemo({ meta }: { meta: ComponentMeta }) {
@@ -35,8 +40,9 @@ export function PanelAlertDemo({ meta }: { meta: ComponentMeta }) {
       meta={meta}
       codeTemplate={(props) => {
         const type = (props.type as AlertType) || 'warning'
-        const c = COPY[type]
-        return `import { PanelAlert } from '@navanta-ai/design-system'
+        const c = COPY[type] ?? COPY.warning
+        return `import { Button, PanelAlert } from '@navanta-ai/design-system'
+import { ArrowCounterClockwise } from '@phosphor-icons/react'
 
 export default function Example() {
   return (
@@ -46,17 +52,29 @@ export default function Example() {
       description="${c.description}"
     />
   )
-}`
+}
+
+// A done bar: no description, an Undo at the end
+<PanelAlert
+  type="success"
+  title="Approved"
+  action={<Button variant="outline" size="sm" iconLeft={<ArrowCounterClockwise size={14} />} onClick={undo}>Undo</Button>}
+/>`
       }}
       renderPreview={(props) => {
         const type = (props.type as AlertType) || 'warning'
-        const c = COPY[type]
+        const c = COPY[type] ?? COPY.warning
         return (
-          <div className="w-full max-w-[400px]">
+          <div className="flex w-full max-w-[400px] flex-col gap-3">
             <PanelAlert
               type={type}
               title={c.title}
               description={c.description}
+            />
+            <PanelAlert
+              type="success"
+              title="Approved"
+              action={<Button variant="outline" size="sm" iconLeft={<ArrowCounterClockwise size={14} />} onClick={() => {}}>Undo</Button>}
             />
           </div>
         )

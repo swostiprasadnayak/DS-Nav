@@ -1252,7 +1252,7 @@ export default function Example() {
     slug: 'empty-state',
     name: 'Empty State',
     description:
-      'A centered "nothing here" screen with an optional nested-ring icon, title, description, an optional inline link, and an action. Use it for first-time/empty states (offer a primary CTA) and no-results states (offer a way to clear). TableShell renders it automatically when a table is empty.',
+      'A centered "nothing here" screen with an optional nested-ring icon, title, description, an optional inline link, and an action. Use it for first-time/empty states (offer a primary CTA) and no-results states (offer a way to clear); set `kind` for loading, error and offline in the same layout. TableShell renders it automatically when a table is empty.',
     category: 'Feedback',
     importName: 'EmptyState',
     usageExample: `import { EmptyState, Button } from '@navanta-ai/design-system'
@@ -1275,6 +1275,7 @@ export default function Example() {
       { name: 'link', type: '{ label: string; onClick?: () => void; href?: string }', description: 'A text link rendered directly under the description (medium, underlined, --text-link). Use for "search instead" affordances; for a Button CTA use action.' },
       { name: 'action', type: 'ReactNode', description: 'Optional separated action area below — typically a Button (primary CTA or "Clear filters").' },
       { name: 'size', type: "'sm' | 'md'", default: "'md'", description: 'Vertical padding scale.' },
+      { name: 'kind', type: "'empty' | 'loading' | 'error' | 'offline'", description: 'Which state it is. Sets a default icon (empty: tray; loading: a spinner that holds still with reduced motion; error: red; offline: amber); an icon you pass wins. loading adds role="status" aria-live="polite" aria-busy. Omit for the plain empty state.' },
     ],
     knobs: [],
   },
@@ -1366,7 +1367,7 @@ export default function Example() {
     slug: 'panel-alert',
     name: 'Panel Alert',
     description:
-      'A colour-coded alert block for detail panels, with an icon, title, and description.',
+      'An alert block for detail panels: an icon, a title, an optional description and an optional action at the end (Undo, Reopen). Tones: danger, warning, info, success, neutral and cancelled, all on DS tokens so it follows dark mode.',
     category: 'Feedback',
     importName: 'PanelAlert',
     usageExample: `import { PanelAlert } from '@navanta-ai/design-system'
@@ -1381,12 +1382,14 @@ export default function Example() {
   )
 }`,
     props: [
-      { name: 'type', type: "'danger' | 'warning' | 'info' | 'success' | 'cancelled'", description: 'Severity, which drives colour and icon.' },
+      { name: 'type', type: "'danger' | 'warning' | 'info' | 'success' | 'cancelled' | 'neutral'", description: 'Tone, which drives the fill and the icon. neutral is a calm grey note.' },
       { name: 'title', type: 'string', description: 'Alert title.' },
-      { name: 'description', type: 'string', description: 'Description text below the title.' },
+      { name: 'description', type: 'string', description: 'Optional line below the title. Leave out for a one-line bar.' },
+      { name: 'action', type: 'ReactNode', description: 'A control at the end of the bar, e.g. an outline sm Button "Undo" or "Reopen".' },
+      { name: 'boldText', type: 'string', description: 'Legacy: a medium-weight line under the description.' },
     ],
     knobs: [
-      { name: 'type', type: 'select', options: ['danger', 'warning', 'info', 'success', 'cancelled'], default: 'warning' },
+      { name: 'type', type: 'select', options: ['danger', 'warning', 'info', 'success', 'cancelled', 'neutral'], default: 'warning' },
     ],
   },
   {
@@ -1421,7 +1424,7 @@ export default function Example() {
     slug: 'panel-timeline',
     name: 'Panel Timeline',
     description:
-      'A vertical status timeline for detail panels, with colour-coded milestone dots, connectors, dates, and event notes.',
+      'A vertical timeline for detail panels. Milestones: colour-coded status dots on a connector that runs into each circle, with dates, a note on any row and issue notes. Or, with `activity`, an activity log: who did what and when (a person, an agent or the system, "You" for your own rows), with a note, the record touched and a short tag, grouped by day when rows carry a day.',
     category: 'Data Display',
     importName: 'PanelTimeline',
     usageExample: `import { PanelTimeline } from '@navanta-ai/design-system'
@@ -1437,8 +1440,12 @@ export default function Example() {
 }`,
     props: [
       { name: 'title', type: 'string', default: "'Delivery Status'", description: 'Section title above the timeline.' },
-      { name: 'milestones', type: 'TimelineMilestone[]', description: 'Ordered milestones with status, date, and events.' },
+      { name: 'milestones', type: 'TimelineMilestone[]', default: '[]', description: 'Ordered milestones with status, date, events and an optional note (shown on any row).' },
       { name: 'idPrefix', type: 'string', default: "'ptl'", description: 'Unique prefix for SVG gradient ids to avoid collisions.' },
+      { name: 'activity', type: 'TimelineActivity[]', description: 'An activity log instead of milestones: { id?, at, actor, actorKind: person | agent | system, isYou?, what, note?, ref?, tag?, day? }. Rows with a day are grouped under day headings.' },
+      { name: 'newestFirst', type: 'boolean', default: 'false', description: 'Activity only: entries come oldest first; show the newest at the top.' },
+      { name: 'limit', type: 'number', description: 'Activity only: show only this many rows.' },
+      { name: 'emptyText', type: 'string', default: "'No activity yet.'", description: 'Activity only: shown when activity is an empty array.' },
     ],
     knobs: [],
   },
@@ -2018,6 +2025,26 @@ export function DeliveryProgress({ stepIndex, caption }) {
     ],
     knobs: [],
     accessibility: 'A region named "Ask {agentName}". The answer area is a polite live region; a failure is an alert. Enter sends, Shift+Enter breaks the line. Picking a prompt moves focus to the question box.',
+  },
+  {
+    slug: 'message-thread',
+    name: 'Message Thread',
+    description:
+      'The emails, calls and notes behind a record, newest first: each entry a card with a sent / received / call / note icon, who, when, the subject and the body; calls carry their outcome and a folded transcript. Opt-in: grouping by subject ("Re:" ignored, or an explicit topic), note entries, a reply box and an add-note box at the top (DS Textarea and Button; a box shows only when its handler is passed), placeholder cards while loading and an empty line. AgentEmailThread is this component with tone="agent".',
+    category: 'Data Display',
+    importName: 'MessageThread',
+    props: [
+      { name: 'entries', type: 'MessageThreadEntry[]', description: 'Oldest first, as written: { id, kind: email | call | note, outbound?, from, to?, when, subject?, body, topic?, citedAs?, outcome?, durationMin?, automated?, turns? }.' },
+      { name: 'newestFirst', type: 'boolean', default: 'true', description: 'Show the newest entry at the top.' },
+      { name: 'groupBySubject', type: 'boolean', default: 'false', description: 'One group per subject (or topic), newest group first.' },
+      { name: 'compose', type: 'MessageThreadCompose', description: '{ mode?, onModeChange?, replyTo?, draft?, onSend?, onAddNote?, isSending?, error?, isDisabled? }. Leave mode unset and the thread opens and closes its boxes itself: after a submit the box stays open while isSending is true or error is set. Clear error when you send again.' },
+      { name: 'tone', type: "'neutral' | 'agent'", default: "'neutral'", description: "agent: the agent's own mail and calls in the AI tint." },
+      { name: 'isLoading', type: 'boolean', default: 'false', description: 'Three placeholder cards, announced as loading.' },
+      { name: 'emptyText', type: 'string', description: 'Shown when there are no entries. Omit to show nothing.' },
+      { name: 'label', type: 'string', default: "'Thread'", description: 'Names the list for screen readers.' },
+    ],
+    knobs: [],
+    accessibility: 'An <ol aria-label="Thread"> of entries; with groupBySubject each group is role="group" named by its subject. Entry icons are role="img" named Sent, Received, Call or Note. Opening a box moves focus to its field (named by the box heading); Escape or Cancel closes it and returns focus to the button that opened it; compose.error is tied to the field with aria-describedby.',
   },
 ]
 

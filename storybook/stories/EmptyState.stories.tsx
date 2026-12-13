@@ -15,6 +15,7 @@ const meta = {
   },
   argTypes: {
     size: { control: 'inline-radio', options: ['sm', 'md'] },
+    kind: { control: 'inline-radio', options: [undefined, 'empty', 'loading', 'error', 'offline'] },
     icon: { control: false },
     action: { control: false },
   },
@@ -51,3 +52,39 @@ export const WithLink: Story = {
 export const Small: Story = { args: { size: 'sm' } }
 
 export const TitleOnly: Story = { args: { icon: undefined, description: undefined, action: undefined, title: 'No statements this cycle' } }
+
+/* ── kind (opt-in): one layout for the four states, each with its own icon ── */
+
+export const KindEmpty: Story = {
+  args: { kind: 'empty', icon: undefined, title: 'No requests yet', description: 'New requests land here.', action: undefined },
+}
+
+/** Spins (not with reduced motion) and is announced politely. */
+export const KindLoading: Story = {
+  args: { kind: 'loading', icon: undefined, title: 'Loading requests', description: undefined, action: undefined },
+}
+
+export const KindError: Story = {
+  args: {
+    kind: 'error',
+    icon: undefined,
+    title: 'Couldn’t load requests',
+    description: 'Try again in a minute.',
+    action: <Button variant="outline" size="sm" onClick={fn()}>Try again</Button>,
+  },
+}
+
+export const KindOffline: Story = {
+  args: { kind: 'offline', icon: undefined, title: 'Supplier system offline', description: 'Prices may be out of date.', action: undefined },
+}
+
+export const KindLongText: Story = {
+  args: {
+    kind: 'error',
+    icon: undefined,
+    size: 'sm',
+    title: 'Couldn’t reach the pricing service for the selected stores and dates',
+    description: 'Your changes are saved. The prices will load once the service is back; nothing needs to be done now.',
+    action: undefined,
+  },
+}

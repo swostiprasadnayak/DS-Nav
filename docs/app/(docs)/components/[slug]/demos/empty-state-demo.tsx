@@ -29,6 +29,11 @@ import { Package, Star } from '@phosphor-icons/react'
   action={<Button variant="outline" size="sm">Clear filters</Button>}
 />
 
+// kind: one layout for empty, loading, error and offline
+<EmptyState kind="loading" title="Loading requests" />
+<EmptyState kind="error" title="Couldn’t load requests" action={<Button variant="outline" size="sm">Try again</Button>} />
+<EmptyState kind="offline" title="Supplier system offline" description="Prices may be out of date." />
+
 // Inline link sits directly under the description (no Button)
 <EmptyState
   icon={<Star weight="duotone" />}
@@ -52,6 +57,17 @@ import { Package, Star } from '@phosphor-icons/react'
               title="No matching results"
               description="Try adjusting your search or filters."
               action={<Button variant="outline" size="sm">Clear filters</Button>}
+            />
+          </div>
+          <div className="rounded-xl border border-border">
+            <EmptyState size="sm" kind="loading" title="Loading requests" />
+          </div>
+          <div className="rounded-xl border border-border">
+            <EmptyState
+              size="sm"
+              kind="error"
+              title="Couldn’t load requests"
+              action={<Button variant="outline" size="sm">Try again</Button>}
             />
           </div>
           <div className="rounded-xl border border-border sm:col-span-2">
