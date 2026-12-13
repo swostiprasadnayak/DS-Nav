@@ -26,7 +26,7 @@ export const detailPanel: ComponentDocs = {
       { text: 'Pass the panel’s tab parameter to `clearOnClose`, so closing clears it.', source: 'code' },
     ],
     doDont: [{ do: 'Name and status on top.', dont: 'Actions spread through the body.' }],
-    debt: ['Not a dialog for screen readers.', 'Escape doesn’t close it.', 'Focus doesn’t move into it.', 'The close button has no name.', 'The title isn’t a heading.'],
+    debt: ['A router link to “?panel=” on the same page opens the panel only in browsers with the Navigation API. Use `open`.', 'Not a dialog for screen readers.', 'Escape doesn’t close it.', 'Focus doesn’t move into it.', 'The close button has no name.', 'The title isn’t a heading.'],
     replaces: [{ portal: 'Shaw dealer · every page', built: 'SideDrawer (cart, chat history)', fix: '`DetailPanelShell`.', source: 'code' }],
     related: ['dialog', 'two-pane-layout', 'record-page', 'panel-info-grid'],
   },
@@ -51,7 +51,8 @@ export const detailPanel: ComponentDocs = {
     forClaude: [
       '`<DetailPanelShell open={o} onClose={close} title="PO 4502" subtitle="Globex" footer={…}>…</DetailPanelShell>`.',
       'Until fixed: focus the panel heading on open.',
-      'From the address: `const panel = useUrlPanel({ clearOnClose: ["tab"] })`, `const [tab, setTab] = useTabParam("summary")`, then `<DetailPanelShell open={panel.isOpen} onClose={panel.close} title={panel.id ?? ""}>` and `panel.open(row.id)` from the list. No `next/*` needed; Next.js `useSearchParams` stays in step.',
+      'From the address: `const panel = useUrlPanel({ clearOnClose: ["tab"] })`, `const [tab, setTab] = useTabParam("summary")`, then `<DetailPanelShell open={panel.isOpen} onClose={panel.close} title={lastOpenId}>` (keep the last `panel.id`: it is null while the panel slides out) and `panel.open(row.id)` from the list. No `next/*` needed; the hooks’ writes reach Next.js `useSearchParams`.',
+      'Open panels with `panel.open(id)`. A router link to `?panel=` on the same page is only picked up where the browser has the Navigation API.',
     ],
   },
   anatomy: {

@@ -89,7 +89,9 @@ rebuilt on URLSearchParams + history + popstate (no `next/*`).
   it pushed, or just removes the parameters for a panel opened from a link. `useUrlPanelByKind(kinds)` → `{ kind, id,
   … }` for the reference's `?panel=<kind>&<kind>=<id>`. `useTabParam(defaultTab, param = 'tab')` → `[tab, setTab]`,
   replacing the entry and leaving the default tab out. One shared store (popstate + an own event), so the hooks see
-  each other's writes; SSR reads as closed. (`components/ui/panel/useUrlPanel.ts`, `components/ui/panel/index.ts`)
+  each other's writes; SSR reads as closed. A router push on the same page (a Next `<Link href="?panel=…">`) fires no
+  popstate: the hooks also listen to the Navigation API's `currententrychange` where the browser has it; elsewhere
+  open with `open` (noted as debt in the guide). (`components/ui/panel/useUrlPanel.ts`, `components/ui/panel/index.ts`)
 - Docs: an "Open from the address" options table, two rules and a forClaude line in the detail-panel guide; one line
   in the registry description. Story: DetailPanelShell / OpenFromTheAddress (prints the query string).
   (`docs/lib/guides/detail-panel.ts`, `docs/lib/component-registry.ts`, `storybook/stories/DetailPanelShell.stories.tsx`)

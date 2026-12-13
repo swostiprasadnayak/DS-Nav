@@ -1,4 +1,4 @@
-import { useState, type ComponentProps } from 'react'
+import { useEffect, useState, type ComponentProps } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import {
@@ -127,6 +127,11 @@ const URL_PANEL_TABS = [
 function OpenFromTheAddressExample(args: DetailPanelShellProps) {
   const panel = useUrlPanel({ clearOnClose: ['tab'] })
   const [tab, setTab] = useTabParam('summary')
+  // `panel.id` is null as soon as it closes; keep the last one so the title stays while it slides out.
+  const [lastOpenId, setLastOpenId] = useState(panel.id ?? '')
+  useEffect(() => {
+    if (panel.id) setLastOpenId(panel.id)
+  }, [panel.id])
   return (
     <div className="flex flex-col gap-3">
       <div className="flex gap-2">
@@ -142,7 +147,7 @@ function OpenFromTheAddressExample(args: DetailPanelShellProps) {
         {...args}
         open={panel.isOpen}
         onClose={panel.close}
-        title={panel.id ?? ''}
+        title={lastOpenId}
         statusRow={<Tabs tabs={URL_PANEL_TABS} activeTab={tab} onChange={setTab} />}
         footer={undefined}
       >
@@ -150,12 +155,12 @@ function OpenFromTheAddressExample(args: DetailPanelShellProps) {
           <PanelInfoGrid
             title="Order details"
             rows={[
-              { label: 'Order', value: panel.id ?? '', icon: Package },
+              { label: 'Order', value: lastOpenId, icon: Package },
               { label: 'Carrier', value: 'FedEx', icon: Truck },
             ]}
           />
         ) : (
-          <PanelTimeline title="Delivery progress" milestones={milestones} idPrefix={`url-${panel.id ?? 'none'}`} />
+          <PanelTimeline title="Delivery progress" milestones={milestones} idPrefix={`url-${lastOpenId || 'none'}`} />
         )}
       </DetailPanelShell>
     </div>

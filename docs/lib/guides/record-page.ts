@@ -26,7 +26,7 @@ export const recordPage: ComponentDocs = {
       { text: 'Always give `back`. People came from a list.', source: 'proposed' },
       { text: 'Opened from a list? Add `pager` so people don’t go back to open the next one.', source: 'proposed' },
       { text: 'Pills say what is wrong with the record. One or two.', source: 'team' },
-      { text: 'A StatusStepper goes first in the main column. `progress` is for a small bar only.', source: 'code' },
+      { text: 'A StatusStepper goes first in the main column. `progress` is for a small bar only.', source: 'proposed' },
       { text: 'What needs doing sits on the first screen, without scrolling.', source: 'team' },
       { text: 'Status colours: green done, red needs action, grey to come.', source: 'team' },
     ],

@@ -5,21 +5,30 @@ import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 /*
  * Open panels and active tabs kept in the address bar, so a link or a reload brings back the same
  * view. Plain browser APIs only (URLSearchParams, history, popstate): no router import, so any
- * React app can use them. In a Next.js app, `history.pushState` / `replaceState` stay in step with
- * `useSearchParams`.
+ * React app can use them. In a Next.js app, the writes here reach `useSearchParams` (Next patches
+ * `history.pushState` / `replaceState`).
  *
  * `pushState` and `replaceState` fire no event, so every write here also sends URL_CHANGE_EVENT:
  * each hook on the page re-reads the address, and a panel and its tab see each other's changes.
+ * The other way round, a router push on the same page (a Next `<Link href="?panel=…">`) fires no
+ * popstate; where the browser has the Navigation API its `currententrychange` covers that,
+ * elsewhere open panels with the hook's `open`.
  */
 
 const URL_CHANGE_EVENT = "navanta:url-search-change";
 
+/** The Navigation API, where the browser has it: it reports every change of entry, router pushes included. */
+type EntryChangeSource = Pick<EventTarget, "addEventListener" | "removeEventListener">;
+const navigationApi = () => (window as Window & { navigation?: EntryChangeSource }).navigation;
+
 function subscribe(onChange: () => void) {
   window.addEventListener("popstate", onChange);
   window.addEventListener(URL_CHANGE_EVENT, onChange);
+  navigationApi()?.addEventListener("currententrychange", onChange);
   return () => {
     window.removeEventListener("popstate", onChange);
     window.removeEventListener(URL_CHANGE_EVENT, onChange);
+    navigationApi()?.removeEventListener("currententrychange", onChange);
   };
 }
 
@@ -112,11 +121,12 @@ export interface UrlPanel {
 const NO_KEYS: readonly string[] = [];
 
 /**
- * The record open in a detail panel, kept in `?panel=<id>`. Pass `isOpen`, `id` and `close` to
- * `DetailPanelShell`; call `open(id)` from the list.
+ * The record open in a detail panel, kept in `?panel=<id>`. Pass `isOpen` and `close` to
+ * `DetailPanelShell`; call `open(id)` from the list. `id` is null as soon as the panel closes, so
+ * keep the last one for the title while the panel slides out.
  *
  *   const panel = useUrlPanel()
- *   <DetailPanelShell open={panel.isOpen} onClose={panel.close} title={panel.id ?? ''}>…</DetailPanelShell>
+ *   <DetailPanelShell open={panel.isOpen} onClose={panel.close} title={lastOpenId}>…</DetailPanelShell>
  */
 export function useUrlPanel({ param = "panel", clearOnClose = NO_KEYS }: UrlPanelOptions = {}): UrlPanel {
   const search = useSearch();
