@@ -84,3 +84,27 @@ no tone set and no way to pick one from a name.
   `docs/lib/component-guides.ts`): a `tone={avatarToneFromName(name)}` option and rule, PartyAvatar replace row,
   `forClaude` line, anatomy detail. Registry row; a "Tone from a name" section in the overview demo
   (`docs/app/(docs)/components/[slug]/demos/avatar-demo.tsx`).
+
+### Money
+
+**Suggestion:** gap list row 26. Baladna AP hand-builds `Money` (6 + 2 uses): lists there mix currencies whose amounts
+differ by 25×, so the code needs its own shape to read as the currency, not part of the number.
+
+- New `Money` (`amount: number | string | null`, `currency?`, `fractionDigits?`, `locale?` default `'en-US'`,
+  `size?: 'sm' | 'md' | 'lg'` 12/14/16px, `weight?: 'regular' | 'medium' | 'semibold'`, `isLoading?`, `emptyLabel?`,
+  `loadingLabel?`). The figure in tabular numerals, then the ISO code in an outlined 11px/600 grey tag (18px tall, 16
+  at `sm`), 6px apart. A string amount may carry its code first or last ("EUR 4,980.50"). Empty shows a grey dash read
+  as "No amount"; loading a pulsing bar (`motion-safe`) read as "Loading amount". Colour is inherited; the tag stays
+  grey. Core tokens only (`border-border`, `text-muted-foreground`, `bg-muted`).
+  (`packages/design-system/src/components/Money.tsx`, export in `src/index.ts`)
+- Not shared with `KPI.tsx`: its split raises a leading symbol ($ € £ ₹) at 15px on a hero figure; Money splits an ISO
+  code into a tag. `KPI.tsx` is also another builder's file. `MoneyText` (an amount inside a sentence) stays in Baladna.
+- Story `storybook/stories/Money.stories.tsx`; guide `docs/lib/guides/money.ts`, demos `docs/app/components/demos/money.tsx`,
+  overview `docs/app/(docs)/components/[slug]/demos/money-demo.tsx`, registry entry, both index files, page demo map.
+
+COMPONENTS.md: ### Money — `import { Money } from '@navanta-ai/design-system'` (Data Display). An amount as tables and
+records show it: the figure in tabular numerals, then the ISO currency code in a small outlined grey tag. Props: `amount`
+(number, or a formatted string that may carry its code: "EUR 4,980.50"; `null` / `''` shows a dash read as "No amount"),
+`currency?` (the code), `fractionDigits?` (default 0 for whole numbers, else 2; set it in a column), `locale?`
+(`'en-US'`), `size?` (`'sm'` 12px, `'md'` 14px default, `'lg'` 16px), `weight?` (`'regular'` default, `'medium'`,
+`'semibold'`), `isLoading?`, `emptyLabel?`, `loadingLabel?`. Colour comes from the parent; the tag stays grey.

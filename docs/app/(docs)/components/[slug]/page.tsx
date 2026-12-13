@@ -81,6 +81,7 @@ const demoMap: Record<string, DemoComponent> = {
   'agent-explain-popover': dynamic(() => import('./demos/agent-chat-demo').then((m) => m.AgentExplainPopoverDemo)),
   'floating-atlas': dynamic(() => import('./demos/agent-chat-demo').then((m) => m.FloatingAtlasDemo)),
   'copy-button': dynamic(() => import('./demos/copy-button-demo').then((m) => m.CopyButtonDemo)),
+  money: dynamic(() => import('./demos/money-demo').then((m) => m.MoneyDemo)),
 }
 
 export function generateStaticParams() {

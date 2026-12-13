@@ -1986,6 +1986,30 @@ export function DeliveryProgress({ stepIndex, caption }) {
     ],
     accessibility: 'A real button named "Copy <label>"; after a copy a polite role="status" region reads "<Label> copied". Focus shows a 2px ring.',
   },
+  {
+    slug: 'money',
+    name: 'Money',
+    description:
+      'An amount as tables and records show it: the figure in tabular numerals, then the ISO currency code in a small outlined grey tag, so a list that mixes currencies reads the code as the currency. Takes a number (formatted in en-US by default) or a preformatted string, with the code from `currency` or from the string. Empty shows a dash; loading a pulsing bar.',
+    category: 'Data Display',
+    importName: 'Money',
+    props: [
+      { name: 'amount', type: 'number | string | null', description: 'A number, or a formatted string ("122,700" or "EUR 4,980.50"). null / "" shows a dash.' },
+      { name: 'currency', type: 'string', description: 'ISO code for the tag. Omitted: taken from a string that starts or ends with one.' },
+      { name: 'fractionDigits', type: 'number', description: 'Decimals for a number. Default: 0 for a whole number, else 2.' },
+      { name: 'locale', type: 'string', default: "'en-US'", description: 'Number formatting locale.' },
+      { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Figure 12 / 14 / 16px.' },
+      { name: 'weight', type: "'regular' | 'medium' | 'semibold'", default: "'regular'", description: 'Figure weight.' },
+      { name: 'isLoading', type: 'boolean', default: 'false', description: 'A pulsing bar, aria-busy, "Loading amount" for screen readers.' },
+      { name: 'emptyLabel / loadingLabel', type: 'string', default: "'No amount' / 'Loading amount'", description: 'Screen-reader text for the empty and loading states.' },
+    ],
+    knobs: [
+      { name: 'size', type: 'select', options: ['sm', 'md', 'lg'], default: 'md' },
+      { name: 'weight', type: 'select', options: ['regular', 'medium', 'semibold'], default: 'regular' },
+      { name: 'isLoading', type: 'boolean', default: false },
+    ],
+    accessibility: 'Plain text, not focusable: read as "122,700 USD". Empty reads "No amount"; loading reads "Loading amount".',
+  },
 ]
 
 export function getComponentBySlug(slug: string): ComponentMeta | undefined {
