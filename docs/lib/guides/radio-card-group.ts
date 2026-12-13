@@ -51,9 +51,9 @@ export const radioCardGroup: ComponentDocs = {
       'The error is read with the group.',
     ],
     yourJob: [
-      'Give a `label` that asks the question.',
+      'Give it a label that asks the question.',
       'Hiding the label? A heading next to it must ask the question.',
-      'Give the agent’s star a `title`, so the pick is heard.',
+      'Give the agent’s star a name, so the pick is heard.',
     ],
     specs: [
       { item: 'Card', spec: 'The whole card picks. 38px or taller' },

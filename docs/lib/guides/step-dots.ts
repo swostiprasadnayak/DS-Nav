@@ -44,7 +44,7 @@ export const stepDots: ComponentDocs = {
     keyboard: [{ key: '—', does: 'Not focusable.' }],
     screenReader: [
       { when: 'With `label`', reads: '“Shipped, step 3 of 5, image”', ok: true },
-      { when: 'Red, with “needs action” in `label`', reads: '“Shipped, step 3 of 5, needs action, image”', ok: true },
+      { when: 'Red, with “needs action” in the label', reads: '“Shipped, step 3 of 5, needs action, image”', ok: true },
       { when: 'Red, label without it', reads: '“Shipped, step 3 of 5, image”. The red is lost.', ok: false },
       { when: 'No label, no caption', reads: 'Nothing', ok: false },
     ],

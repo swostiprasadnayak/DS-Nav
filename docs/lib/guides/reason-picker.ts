@@ -42,7 +42,7 @@ export const reasonPicker: ComponentDocs = {
       'The note shows only for “Other”.',
       'The error is read with the part that’s missing.',
     ],
-    yourJob: ['Name the field with `label`; it also names the list.', 'Show `error` after a confirm, not while people pick.'],
+    yourJob: ['Give the field a name; it also names the list.', 'Show the error after a confirm, not while people pick.'],
     specs: [
       { item: 'List and note', spec: '32px tall' },
       { item: 'Label', spec: '12px medium' },
