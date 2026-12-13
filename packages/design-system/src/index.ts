@@ -214,3 +214,4 @@ export { CopyButton, type CopyButtonProps, type CopyButtonSize } from './compone
 export { formatPageRange, getPageRange, type PageRange } from './components/Pagination'
 export { avatarToneFromName, avatarTones, AVATAR_TONE_NAMES, type AvatarToneName } from './components/Avatar'
 export { Money, type MoneyProps, type MoneySize, type MoneyWeight } from './components/Money'
+export { ProductCell, type ProductCellProps } from './components/ProductCell'

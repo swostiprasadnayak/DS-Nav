@@ -108,3 +108,27 @@ records show it: the figure in tabular numerals, then the ISO currency code in a
 `currency?` (the code), `fractionDigits?` (default 0 for whole numbers, else 2; set it in a column), `locale?`
 (`'en-US'`), `size?` (`'sm'` 12px, `'md'` 14px default, `'lg'` 16px), `weight?` (`'regular'` default, `'medium'`,
 `'semibold'`), `isLoading?`, `emptyLabel?`, `loadingLabel?`. Colour comes from the parent; the tag stays grey.
+
+### Product cell
+
+**Suggestion:** gap list row 23. The supply-chain family's `ProductCell` (14 uses) is the agreed item column: thumbnail,
+the code as the link, the name under it. The DS had only `TwoLineCell` (title and subtitle, no picture or link).
+
+- New `ProductCell` (`code`, `name?`, `thumbnail?`, `imageSrc?`, `href?`, `onOpen?`, `isLoading?`, `loadingLabel?`), built
+  on `TwoLineCell` (truncated) and the `TextLinkButton` link style. 32px thumbnail with 8px corners and 10px gap: your
+  own mark (`thumbnail`, e.g. the portal's drawn swatch, which stays local), or a photo (`imageSrc`, `alt=""`) that falls
+  back to a package icon if it fails, also when it failed before hydration. `href` alone is a plain `<a>` (no
+  `next/link`); `onOpen` alone is a `TextLinkButton`; both: a click opens in place and a cmd/ctrl/shift/alt-click follows
+  the link. Clicks on the code stop propagation. Loading draws placeholder blocks (`motion-safe` pulse) with
+  `aria-busy` and "Loading item".
+  (`packages/design-system/src/components/ProductCell.tsx`, export in `src/index.ts`)
+- Story `storybook/stories/ProductCell.stories.tsx` (default, photo, photo fails, link only, not a link, code only,
+  loading, long text, inside a clickable row); guide `docs/lib/guides/product-cell.ts`, demos
+  `docs/app/components/demos/product-cell.tsx`, overview `docs/app/(docs)/components/[slug]/demos/product-cell-demo.tsx`,
+  registry entry, both index files, page demo map.
+
+COMPONENTS.md: ### Product Cell — `import { ProductCell } from '@navanta-ai/design-system'` (Data Display). An item as a
+table draws it: a 32px thumbnail, the code (14/500, tabular) as the link and the name under it (12px grey), both cut
+with "…". Props: `code`, `name?`, `thumbnail?` (your own 32px mark; wins), `imageSrc?` (a photo; a package icon if it
+fails), `href?` (plain `<a>`), `onOpen?` (opens in place; with `href`, modifier-clicks follow the link), `isLoading?`,
+`loadingLabel?`. Clicks on the code don't reach the row.

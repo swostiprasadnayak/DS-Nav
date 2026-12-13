@@ -2010,6 +2010,28 @@ export function DeliveryProgress({ stepIndex, caption }) {
     ],
     accessibility: 'Plain text, not focusable: read as "122,700 USD". Empty reads "No amount"; loading reads "Loading amount".',
   },
+  {
+    slug: 'product-cell',
+    name: 'Product Cell',
+    description:
+      'An item as a table draws it: a 32px thumbnail (a photo, your own mark, or a package icon if the photo fails), the code as a link (14/500, tabular) and the name under it (12px grey), both cut with "…". href navigates; onOpen opens in place (cmd-click still follows href); with neither the code is plain text. A click on the code does not reach the row.',
+    category: 'Data Display',
+    importName: 'ProductCell',
+    props: [
+      { name: 'code', type: 'string', description: 'SKU or part number: the top line and the link.' },
+      { name: 'name', type: 'ReactNode', description: 'The line under the code.' },
+      { name: 'thumbnail', type: 'ReactNode', description: 'Your own 32px mark (a swatch, an icon tile). Wins over imageSrc.' },
+      { name: 'imageSrc', type: 'string', description: 'A photo in a 32px box with 8px corners; a package icon if it fails.' },
+      { name: 'href', type: 'string', description: 'The item\'s page. A plain <a>, no framework router.' },
+      { name: 'onOpen', type: '() => void', description: 'Opens the item in place. Without href the code is a button.' },
+      { name: 'isLoading', type: 'boolean', default: 'false', description: 'Placeholder blocks, aria-busy, "Loading item" for screen readers.' },
+    ],
+    knobs: [
+      { name: 'link', type: 'select', options: ['both', 'href', 'onOpen', 'none'], default: 'both' },
+      { name: 'isLoading', type: 'boolean', default: false },
+    ],
+    accessibility: 'The code is an <a> (href) or a button (onOpen only), underlined on focus. The thumbnail is decorative (alt="").',
+  },
 ]
 
 export function getComponentBySlug(slug: string): ComponentMeta | undefined {
