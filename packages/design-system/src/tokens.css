@@ -135,6 +135,8 @@
   --surface-hover: var(--accent);
   /* Subtle grey fill for disabled form controls (Figma: Surface/Grey, Neutral-50). */
   --surface-grey: #fafafa;
+  /* Dialog's default 60px footer bar: a hair off the panel in light, the panel itself in dark. */
+  --dialog-footer-bg: #f9f9f9;
   --surface-accent: color-mix(in oklab, var(--kds-color-brand-accent) 10%, var(--background));
   --surface-info: color-mix(in oklab, var(--info) 10%, var(--background));
   --surface-success-alt: color-mix(in oklab, var(--success) 12%, var(--background));
@@ -323,6 +325,7 @@
   --surface-raised: #18181b;
   /* Disabled form-control fill — subtle grey above the dark background. */
   --surface-grey: #18181b;
+  --dialog-footer-bg: var(--background);
   --text-neutral: #94a3b8;
   --text-heading: var(--foreground); /* lift the page-heading title for dark mode */
   --text-inverse-muted: #e2e8f0;

@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { ArrowLeft, CaretLeft, CaretRight, ClockCounterClockwise, Storefront } from '@phosphor-icons/react'
-import { Button, Dialog, Input, type DialogProps } from '@navanta-ai/design-system'
+import { Button, Dialog, Input, Pill, Tabs, type DialogProps } from '@navanta-ai/design-system'
 import { ComponentPreview } from '@/app/components/component-preview'
 import type { ComponentMeta } from '@/lib/component-registry'
 
@@ -184,6 +184,106 @@ export function DialogWindowExamples({ meta }: { meta: ComponentMeta }) {
               <div className="px-6 py-5 text-sm text-[var(--text-secondary)]">
                 The store&apos;s window is hidden underneath (<code>isHidden</code>), not closed. Escape or Back
                 returns to it as it was.
+              </div>
+            </Dialog>
+          </div>
+        )}
+      />
+      <RecordWindowExample meta={meta} />
+    </div>
+  )
+}
+
+const RECORDS = [
+  { id: 'PO 4502', supplier: 'Globex', units: '1,240 units', due: 'Due 12 Mar', status: 'Short', isShort: true },
+  { id: 'PO 4503', supplier: 'Initech', units: '320 units', due: 'Due 14 Mar', status: 'On time', isShort: false },
+  { id: 'PO 4507', supplier: 'Umbrella', units: '86 units', due: 'Due 15 Mar', status: 'Short', isShort: true },
+]
+const RECORD_TABS = [
+  { id: 'lines', label: 'Lines' },
+  { id: 'history', label: 'History' },
+]
+
+const RECORD_WINDOW_CODE = `import { Button, Dialog, Pill, Tabs } from '@navanta-ai/design-system'
+
+<Dialog
+  {...WINDOW_DIALOG_PROPS}           // the window look, above
+  open={open}
+  onClose={close}
+  title={record.id}
+  ariaLabel={record.id}
+  maxWidth={758}
+  pills={<Pill variant="danger" size="sm">Short</Pill>}
+  meta={<><span>{record.supplier}</span><span>{record.units}</span><span>{record.due}</span></>}
+  pager={{ index, count: records.length, onPrevious: () => setIndex(index - 1), onNext: () => setIndex(index + 1) }}
+  pinnedTop={<Tabs tabs={tabs} activeTab={tab} onChange={setTab} />}
+  scrollKey={\`\${record.id}:\${tab}\`}
+  footerNote="Received today"
+  footer={<><Button variant="outline">Hold</Button><Button>Approve</Button></>}
+>
+  …
+</Dialog>`
+
+/** The record window: pills and facts by the title, the pager, a pinned tab bar and a footer note. */
+function RecordWindowExample({ meta }: { meta: ComponentMeta }) {
+  const [isOpen, setIsOpen] = React.useState(false)
+  const [index, setIndex] = React.useState(0)
+  const [tab, setTab] = React.useState('lines')
+  const record = RECORDS[index]
+  return (
+    <div className="space-y-4">
+      <h3 className="font-semibold text-lg border-b border-border pb-2">
+        Record window · pills · meta · pager · pinned band · footer note
+      </h3>
+      <ComponentPreview
+        meta={meta}
+        hideKnobs
+        defaultChildren=""
+        codeTemplate={() => RECORD_WINDOW_CODE}
+        renderPreview={() => (
+          <div className="flex flex-wrap gap-3">
+            <Button onClick={() => setIsOpen(true)} data-demo="open-record-window">
+              Open record window
+            </Button>
+            <Dialog
+              {...WINDOW_DIALOG_PROPS}
+              open={isOpen}
+              onClose={() => setIsOpen(false)}
+              title={record.id}
+              ariaLabel={record.id}
+              maxWidth={758}
+              pills={<Pill variant={record.isShort ? 'danger' : 'neutral'} size="sm">{record.status}</Pill>}
+              meta={
+                <>
+                  <span>{record.supplier}</span>
+                  <span>{record.units}</span>
+                  <span>{record.due}</span>
+                </>
+              }
+              pager={{
+                index,
+                count: RECORDS.length,
+                onPrevious: () => setIndex((current) => Math.max(0, current - 1)),
+                onNext: () => setIndex((current) => Math.min(RECORDS.length - 1, current + 1)),
+              }}
+              pinnedTop={
+                <div className="border-b border-border px-6">
+                  <Tabs tabs={RECORD_TABS} activeTab={tab} onChange={setTab} className="[&_[role=tablist]]:border-b-0" />
+                </div>
+              }
+              scrollKey={`${record.id}:${tab}`}
+              footerNote="Received today"
+              footer={
+                <>
+                  <Button variant="outline" onClick={() => setIsOpen(false)}>Hold</Button>
+                  <Button onClick={() => setIsOpen(false)}>Approve</Button>
+                </>
+              }
+            >
+              <div className="flex flex-col gap-3 px-6 py-5 text-sm text-muted-foreground">
+                {tab === 'lines'
+                  ? Array.from({ length: 12 }, (_, line) => <p key={line}>Line {line + 1} · 40 units</p>)
+                  : <p>Opened 10 Mar · Approved 11 Mar</p>}
               </div>
             </Dialog>
           </div>

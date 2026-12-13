@@ -557,6 +557,12 @@ export default function Example() {
       { name: 'ariaLabel', type: 'string', description: "The panel's aria-label." },
       { name: 'keepInitialFocus', type: 'boolean', default: 'false', description: 'On open, leave focus where the content put it; otherwise the first enabled, visible control.' },
       { name: 'headerContent', type: 'ReactNode', description: 'Convenience mode: replaces the icon/title/subtitle block in the header row.' },
+      { name: 'pills', type: 'ReactNode', description: 'Convenience mode: status pills beside the title; they wrap under it when the row is full.' },
+      { name: 'meta', type: 'ReactNode', description: 'Convenience mode: a wrapping row of short facts (ids, amount, dates) under the title and subtitle, 13px grey.' },
+      { name: 'pager', type: 'RecordPager', description: 'Convenience mode: { index, count, onPrevious?, onNext?, previousLabel?, nextLabel?, formatPosition? }. Previous / next with "3 of 7" at the end of the header row; hidden below 2 records; an arrow is off (aria-disabled, still focusable) without its handler or at the ends. With a pager the close moves into the header row after a divider, and paging scrolls the body to the top.' },
+      { name: 'pinnedTop', type: 'ReactNode', description: 'Convenience mode: content pinned between the header and the scrolling body (a summary band, a stepper, tabs).' },
+      { name: 'footerNote', type: 'ReactNode', description: 'Convenience mode: one line of context at the footer\'s start, 13px grey; the footer buttons sit at the end and the footer grows to fit.' },
+      { name: 'scrollKey', type: 'string | number', description: 'Convenience mode: when it changes the body scrolls back to the top (e.g. `${recordId}:${tab}`).' },
     ],
     knobs: [
       { name: 'size', type: 'select', options: ['sm', 'md', 'lg', 'full'], default: 'md' },

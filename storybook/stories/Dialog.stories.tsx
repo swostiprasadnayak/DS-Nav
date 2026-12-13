@@ -11,8 +11,13 @@ import {
   DialogHeader,
   DialogIcon,
   DialogTitle,
+  EmptyState,
   Input,
+  Pill,
   Select,
+  Skeleton,
+  SkeletonGroup,
+  Tabs,
   SelectContent,
   SelectItem,
   SelectTrigger,
@@ -478,4 +483,157 @@ function WindowOverWindowExample(args: Partial<DialogProps>) {
 export const WindowOverWindow: Story = {
   args: WINDOW_DIALOG_PROPS,
   render: (args) => <WindowOverWindowExample {...args} />,
+}
+
+const RECORDS = [
+  { id: 'PO 4502', supplier: 'Globex', units: '1,240 units', due: 'Due 12 Mar', status: 'Short', isShort: true },
+  { id: 'PO 4503', supplier: 'Initech', units: '320 units', due: 'Due 14 Mar', status: 'On time', isShort: false },
+  { id: 'PO 4507', supplier: 'Umbrella', units: '86 units', due: 'Due 15 Mar', status: 'Short', isShort: true },
+]
+const RECORD_TABS = [
+  { id: 'lines', label: 'Lines' },
+  { id: 'history', label: 'History' },
+]
+
+type RecordState = 'default' | 'loading' | 'empty' | 'error' | 'long'
+
+/** A record window opened from a list: pills and facts by the title, the pager, a pinned tab bar and a footer note. */
+function RecordWindowExample({
+  state = 'default',
+  startIndex = 0,
+  recordCount = RECORDS.length,
+  ...args
+}: Partial<DialogProps> & { state?: RecordState; startIndex?: number; recordCount?: number }) {
+  const [open, setOpen] = React.useState(false)
+  const [index, setIndex] = React.useState(startIndex)
+  const [tab, setTab] = React.useState('lines')
+  const record = RECORDS[index % RECORDS.length]
+  const isLong = state === 'long'
+  const title = isLong ? `${record.id} · Globex replenishment for the north-east distribution centres` : record.id
+  const close = () => {
+    setOpen(false)
+    args.onClose?.()
+  }
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open {record.id}</Button>
+      <Dialog
+        {...args}
+        open={open}
+        onClose={close}
+        title={title}
+        ariaLabel={title}
+        pills={
+          state === 'error' ? (
+            <Pill variant="danger" size="sm">Price mismatch</Pill>
+          ) : isLong ? (
+            <>
+              <Pill variant="danger" size="sm">Short</Pill>
+              <Pill variant="warning" size="sm">Late</Pill>
+              <Pill variant="neutral" size="sm">Split delivery</Pill>
+            </>
+          ) : (
+            <Pill variant={record.isShort ? 'danger' : 'neutral'} size="sm">{record.status}</Pill>
+          )
+        }
+        meta={
+          state === 'loading' ? (
+            <Skeleton width={180} height={12} className="mb-0" />
+          ) : (
+            <>
+              <span>{record.supplier}</span>
+              <span>{record.units}</span>
+              <span>{record.due}</span>
+              {isLong && <span>Dock 4 · Carrier booked · Two pallets on hold at the cross-dock</span>}
+            </>
+          )
+        }
+        pager={{
+          index,
+          count: recordCount,
+          onPrevious: () => setIndex(index - 1),
+          onNext: () => setIndex(index + 1),
+        }}
+        pinnedTop={
+          <div className="border-b border-border px-6">
+            <Tabs tabs={RECORD_TABS} activeTab={tab} onChange={setTab} className="[&_[role=tablist]]:border-b-0" />
+          </div>
+        }
+        scrollKey={`${index}:${tab}`}
+        footerNote={
+          isLong
+            ? 'Received today from the supplier portal; the second delivery note is still to come and the carrier has not confirmed the slot'
+            : 'Received today'
+        }
+        footer={
+          <>
+            <Button variant="outline" onClick={close}>Hold</Button>
+            <Button onClick={close} disabled={state === 'loading' || state === 'error'}>Approve</Button>
+          </>
+        }
+      >
+        {state === 'loading' ? (
+          <SkeletonGroup label="Loading the order…" className="flex flex-col gap-3 px-6 py-5">
+            <Skeleton count={6} />
+          </SkeletonGroup>
+        ) : state === 'empty' ? (
+          <EmptyState title="No lines yet" description="Lines show once the supplier confirms." />
+        ) : state === 'error' ? (
+          <div className="flex flex-col gap-2 px-6 py-5 text-sm">
+            <p className="font-medium text-foreground">The invoice price is 4% over the order.</p>
+            <p className="text-muted-foreground">Hold it, or approve once the supplier sends a new price.</p>
+          </div>
+        ) : (
+          <ul className="m-0 flex list-none flex-col gap-3 px-6 py-5 text-sm text-muted-foreground">
+            {Array.from({ length: isLong ? 30 : 12 }, (_, line) => (
+              <li key={line}>Line {line + 1} · 40 units</li>
+            ))}
+          </ul>
+        )}
+      </Dialog>
+    </>
+  )
+}
+
+const RECORD_WINDOW_PROPS = { ...WINDOW_DIALOG_PROPS, maxWidth: 758 } satisfies Partial<DialogProps>
+
+/** Record window: `pills`, `meta`, `pager` ("1 of 3"), `pinnedTop` (a tab bar), `footerNote` and `scrollKey`. */
+export const RecordWindow: Story = {
+  args: RECORD_WINDOW_PROPS,
+  render: (args) => <RecordWindowExample {...args} />,
+}
+
+/** While the record loads: placeholders in the meta row and the body; Approve is off. */
+export const RecordWindowLoading: Story = {
+  args: RECORD_WINDOW_PROPS,
+  render: (args) => <RecordWindowExample {...args} state="loading" />,
+}
+
+/** A record with nothing to list yet. */
+export const RecordWindowEmpty: Story = {
+  args: RECORD_WINDOW_PROPS,
+  render: (args) => <RecordWindowExample {...args} state="empty" />,
+}
+
+/** A record with a problem: a red pill says what is wrong. */
+export const RecordWindowError: Story = {
+  args: RECORD_WINDOW_PROPS,
+  render: (args) => <RecordWindowExample {...args} state="error" />,
+}
+
+/** On the last record the Next arrow is off but keeps focus; a list of one hides the pager. */
+export const RecordWindowAtLastRecord: Story = {
+  args: RECORD_WINDOW_PROPS,
+  render: (args) => (
+    <div className="flex gap-3">
+      <RecordWindowExample {...args} startIndex={RECORDS.length - 1} />
+      <RecordWindowExample {...args} recordCount={1} />
+    </div>
+  ),
+}
+
+/** A long title, three pills, a long meta row and a long footer note wrap instead of overflowing. */
+export const RecordWindowLongText: Story = {
+  args: RECORD_WINDOW_PROPS,
+  render: (args) => <RecordWindowExample {...args} state="long" />,
 }

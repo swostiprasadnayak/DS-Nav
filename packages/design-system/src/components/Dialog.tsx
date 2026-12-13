@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { X } from '@phosphor-icons/react'
 import { cn } from '../utils/cn'
 import { Button } from './Button'
+import { RecordPagerControls, isRecordPagerShown, type RecordPager } from './RecordPager'
 
 /** Header chrome density: the roomy tinted default, or the tighter transparent header. */
 export type DialogHeaderVariant = 'default' | 'compact'
@@ -163,6 +164,39 @@ export interface DialogProps {
    * button, input, select, textarea or tabbable element.
    */
   keepInitialFocus?: boolean
+  /**
+   * Status pills beside the title; they wrap under it when the row is full
+   * (convenience header mode). Default: none.
+   */
+  pills?: React.ReactNode
+  /**
+   * A wrapping row of short facts under the title and subtitle — ids, amount,
+   * dates (convenience header mode). Default: none.
+   */
+  meta?: React.ReactNode
+  /**
+   * Previous / next through a list of records, with "3 of 7" between the arrows,
+   * at the end of the header row (convenience header mode). Hidden below 2
+   * records. With a pager the close button moves into the header row, after a
+   * divider. Paging scrolls the body back to the top. Default: none.
+   */
+  pager?: RecordPager
+  /**
+   * Content pinned between the header and the scrolling body — a summary band, a
+   * stepper, a tab bar. It never scrolls (convenience header mode). Default: none.
+   */
+  pinnedTop?: React.ReactNode
+  /**
+   * One line of context at the start of the footer; the `footer` buttons sit at
+   * the end. The footer then grows to fit and wraps on narrow screens
+   * (convenience header mode). Default: none.
+   */
+  footerNote?: React.ReactNode
+  /**
+   * When this value changes, the body scrolls back to the top — e.g. a record
+   * or tab id (convenience header mode). Default: none (only paging resets it).
+   */
+  scrollKey?: string | number
 }
 
 interface DialogAppearance {
@@ -338,7 +372,7 @@ const DialogFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLD
         className={cn(
           isCompactFooter
             ? 'border-t border-border bg-[var(--surface-sunken)]'
-            : 'h-[60px] border-t border-border bg-[#f9f9f9] dark:bg-zinc-950',
+            : 'h-[60px] border-t border-border bg-[var(--dialog-footer-bg)]',
           footerLayoutClassName,
           // After the layout classes so tailwind-merge drops the layout's px-6.
           isCompactFooter && 'px-3 py-3 md:px-6 md:py-4',
@@ -431,10 +465,17 @@ const Dialog = React.forwardRef<HTMLDivElement, DialogProps>(
       closeLabel = DEFAULT_CLOSE_LABEL,
       ariaLabel,
       keepInitialFocus = false,
+      pills,
+      meta,
+      pager,
+      pinnedTop,
+      footerNote,
+      scrollKey,
     },
     ref
   ) => {
     const dialogRef = React.useRef<HTMLDivElement>(null)
+    const bodyRef = React.useRef<HTMLDivElement>(null)
     const dialogStackEntry = React.useRef<object>({})
     const [rendered, setRendered] = React.useState(Boolean(open))
     const [visible, setVisible] = React.useState(false)
@@ -453,14 +494,33 @@ const Dialog = React.forwardRef<HTMLDivElement, DialogProps>(
     const convenience = title != null
     const isCompactHeader = headerVariant === 'compact'
     const hasCloseButton = showCloseButton && Boolean(onClose)
-    const isCloseButtonInHeader = convenience && closeButtonPlacement === 'header'
+    const hasPager = convenience && isRecordPagerShown(pager)
+    // A pager takes the header row's end, where the corner close would sit, so the close joins the row.
+    const isCloseButtonInHeader = convenience && (closeButtonPlacement === 'header' || hasPager)
     const hasHeaderRow =
-      headerLeading != null || headerActions != null || (isCloseButtonInHeader && hasCloseButton)
+      headerLeading != null || headerActions != null || hasPager || (isCloseButtonInHeader && hasCloseButton)
 
     const titleText = (
       <>
-        <DialogTitle>{title}</DialogTitle>
+        {pills != null ? (
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <DialogTitle>{title}</DialogTitle>
+            {pills}
+          </div>
+        ) : (
+          <DialogTitle>{title}</DialogTitle>
+        )}
         {subtitle && <DialogDescription>{subtitle}</DialogDescription>}
+        {meta != null && (
+          <div
+            className={cn(
+              'flex flex-wrap items-center gap-2 text-[13px] leading-[18px] tabular-nums text-muted-foreground',
+              isCompactHeader && 'mt-1'
+            )}
+          >
+            {meta}
+          </div>
+        )}
       </>
     )
     const titleTextColumn = (
@@ -487,17 +547,40 @@ const Dialog = React.forwardRef<HTMLDivElement, DialogProps>(
         </Button>
       ) : null
 
+    const pagerControls = hasPager && pager ? (
+      <>
+        <RecordPagerControls pager={pager} />
+        {headerCloseButton && <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-border" />}
+      </>
+    ) : null
+
+    const hasFooterNote = footerNote != null
+    const footerContent = hasFooterNote ? (
+      <DialogFooter
+        className={cn(
+          'flex flex-row flex-wrap justify-between gap-3 sm:justify-between [&>*]:w-auto',
+          footerVariant === 'default' && 'h-auto min-h-[60px] py-3'
+        )}
+      >
+        <span className="min-w-0 flex-[1_1_200px] text-[13px] leading-[18px] text-muted-foreground">{footerNote}</span>
+        {footer && <div className="flex flex-wrap items-center justify-end gap-2">{footer}</div>}
+      </DialogFooter>
+    ) : footer ? (
+      <DialogFooter>{footer}</DialogFooter>
+    ) : null
+
     const content = convenience ? (
       <>
         <DialogHeader>
           {hasHeaderRow ? (
-            <div className={cn('flex items-start justify-between', !isCompactHeader && 'gap-3')}>
+            <div className={cn('flex items-start justify-between', (!isCompactHeader || hasPager) && 'gap-3')}>
               <div className="flex min-w-0 items-center gap-2.5">
                 {headerLeading}
                 {titleBlock}
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 {headerActions}
+                {pagerControls}
                 {headerCloseButton}
               </div>
             </div>
@@ -505,12 +588,26 @@ const Dialog = React.forwardRef<HTMLDivElement, DialogProps>(
             titleBlock
           )}
         </DialogHeader>
-        <DialogBody>{children}</DialogBody>
-        {footer && <DialogFooter>{footer}</DialogFooter>}
+        {pinnedTop != null && <div className="shrink-0">{pinnedTop}</div>}
+        <DialogBody ref={bodyRef}>{children}</DialogBody>
+        {footerContent}
       </>
     ) : (
       children
     )
+
+    // Back to the top of the body when the record changes (paging, or a new `scrollKey`). A child
+    // may scroll something into view as it mounts, so it resets again on the next frame.
+    const pagerIndex = hasPager ? pager?.index : undefined
+    React.useEffect(() => {
+      if (pagerIndex === undefined && scrollKey === undefined) return
+      const toTop = () => {
+        if (bodyRef.current) bodyRef.current.scrollTop = 0
+      }
+      toTop()
+      const frame = window.requestAnimationFrame(toTop)
+      return () => window.cancelAnimationFrame(frame)
+    }, [pagerIndex, scrollKey])
 
     const hasBody = React.useMemo(
       () => (convenience ? true : hasDialogBodyChild(children)),
