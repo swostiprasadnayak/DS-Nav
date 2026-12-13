@@ -6,3 +6,11 @@ export { PanelInfoGrid } from "./PanelInfoGrid";
 export type { InfoRow } from "./PanelInfoGrid";
 export { ChristySuggestions } from "./ChristySuggestions";
 export type { SuggestionOption } from "./ChristySuggestions";
+export {
+  useUrlPanel,
+  useUrlPanelByKind,
+  useTabParam,
+  type UrlPanel,
+  type UrlPanelByKind,
+  type UrlPanelOptions,
+} from "./useUrlPanel";

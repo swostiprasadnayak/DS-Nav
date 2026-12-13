@@ -1,7 +1,18 @@
 import { useState, type ComponentProps } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { Button, DetailPanelShell, PanelAlert, PanelInfoGrid, PanelTimeline, Pill, type TimelineMilestone } from '@navanta-ai/design-system'
+import {
+  Button,
+  DetailPanelShell,
+  PanelAlert,
+  PanelInfoGrid,
+  PanelTimeline,
+  Pill,
+  Tabs,
+  useTabParam,
+  useUrlPanel,
+  type TimelineMilestone,
+} from '@navanta-ai/design-system'
 import { CurrencyDollar, MapPin, Package, Truck } from '@phosphor-icons/react'
 
 const milestones: TimelineMilestone[] = [
@@ -104,4 +115,59 @@ export const WithStatusRow: Story = {
 
 export const Minimal: Story = {
   args: { subtitle: undefined, externalHref: undefined, actions: undefined, footer: undefined, width: 360 },
+}
+
+const URL_ORDERS = ['ORD-1847', 'ORD-1852', 'ORD-1860']
+const URL_PANEL_TABS = [
+  { id: 'summary', label: 'Summary' },
+  { id: 'history', label: 'History' },
+]
+
+/** `useUrlPanel` keeps the open order in `?panel=`, `useTabParam` its tab in `?tab=`. */
+function OpenFromTheAddressExample(args: DetailPanelShellProps) {
+  const panel = useUrlPanel({ clearOnClose: ['tab'] })
+  const [tab, setTab] = useTabParam('summary')
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex gap-2">
+        {URL_ORDERS.map((id) => (
+          <Button key={id} variant="outline" onClick={() => panel.open(id)}>
+            {id}
+          </Button>
+        ))}
+      </div>
+      {/* The canvas iframe hides its address, so the query string is printed here. */}
+      <code className="text-[13px]">Address: {window.location.search || '(no query)'}</code>
+      <DetailPanelShell
+        {...args}
+        open={panel.isOpen}
+        onClose={panel.close}
+        title={panel.id ?? ''}
+        statusRow={<Tabs tabs={URL_PANEL_TABS} activeTab={tab} onChange={setTab} />}
+        footer={undefined}
+      >
+        {tab === 'summary' ? (
+          <PanelInfoGrid
+            title="Order details"
+            rows={[
+              { label: 'Order', value: panel.id ?? '', icon: Package },
+              { label: 'Carrier', value: 'FedEx', icon: Truck },
+            ]}
+          />
+        ) : (
+          <PanelTimeline title="Delivery progress" milestones={milestones} idPrefix={`url-${panel.id ?? 'none'}`} />
+        )}
+      </DetailPanelShell>
+    </div>
+  )
+}
+
+/**
+ * Open a panel from the address: click an order, then use the browser's Back (or the panel's close).
+ * A reload keeps the panel and its tab open.
+ */
+export const OpenFromTheAddress: Story = {
+  args: { actions: undefined, externalHref: undefined },
+  render: (args) => <OpenFromTheAddressExample {...args} />,
+  tags: ['!autodocs'],
 }
