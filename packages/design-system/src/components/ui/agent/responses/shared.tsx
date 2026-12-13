@@ -80,15 +80,9 @@ export function AgentStatusChip({ tone = "neutral", children }: { tone?: AgentTo
   );
 }
 
-/** The agent's name over its answer, as the panel's own AgentBubble writes it. */
-export function AgentNameLine({ agentName }: { agentName: string }) {
-  return (
-    <span className="flex items-center gap-1" style={{ ...TYPE.label, fontWeight: 500, color: T.ai }}>
-      <AiStar size={12} variant="small" />
-      {agentName}
-    </span>
-  );
-}
+/** The agent's name over its answer, as the panel's own AgentBubble writes it: AgentNameTag, plain (the star and the
+ *  name in the AI ink). One copy, in AgentMark.tsx. */
+export { AgentNameLine } from "../AgentMark";
 
 /** The white card every transcript card sits on (ClaimFlow's Card, PoStateCard, CsrCards' CardShell). */
 export function CardFrame({ children, className = "", style, label }: { children: ReactNode; className?: string; style?: React.CSSProperties; label?: string }) {

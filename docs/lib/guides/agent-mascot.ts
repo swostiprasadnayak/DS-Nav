@@ -8,6 +8,7 @@ export const agentMascot: ComponentDocs = {
     useFor: ['Giving the agent a face: in the ask bar, the chat header, an empty state.'],
     avoid: [
       { when: 'A small AI mark in text', use: 'Tone Icon', slug: 'tone-icon', source: 'proposed' },
+      { when: 'A small agent mark in a row or header', use: 'Agent Mark', slug: 'agent-mark', source: 'proposed' },
     ],
     options: [
       { title: 'Form', rows: [
