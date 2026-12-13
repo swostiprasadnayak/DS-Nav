@@ -46,3 +46,21 @@ per-row options without a breaking type change).
   rows for the supply-chain demo, shaw-mfg and Baladna. Registry props, overview demo.
   (`docs/lib/guides/panel-info-grid.ts`, `docs/app/components/demos/panel-info-grid.tsx`,
   `docs/app/(docs)/components/[slug]/demos/panel-info-grid-demo.tsx`, `docs/lib/component-registry.ts`)
+
+### Pagination range label
+
+**Suggestion:** gap list row 25. The supply-chain family hand-builds `PagerRange` (8 uses) because `Pagination` has no
+"1–10 of 15". `TableShell` already printed one in its footer, from its own inline maths.
+
+- `Pagination` takes `showRange?: boolean` (default false): "21–40 of 312" on the left (14px, 16px at `lg`, tabular
+  figures, `text-foreground`), pages on the right, in an `aria-live="polite"` span inside the nav. Like the pages, it
+  hides when everything fits on one page. (`packages/design-system/src/components/Pagination.tsx`)
+- New helpers `getPageRange(page, pageSize, total)` and `formatPageRange(...)`, exported from `src/index.ts`.
+  `TableShell`'s footer now calls `formatPageRange`; its text is unchanged.
+  (`packages/design-system/src/components/ui/TableShell.tsx`: 1 import, 2 lines removed, 1 line changed)
+- Stories `WithRange`, `WithRangeLastPage`, `WithRangeSmall`, `WithRangeLargeTotal`, `WithRangeOnePage`. Guide: the
+  "show the range" and "hide at one page" rules are now `code`, PagerRange replace row points at `showRange`, a
+  Range anatomy part and column, a11y read-out rows; the demos use the prop instead of a hand-built range. Registry
+  prop and knob; the overview demo takes the knob.
+  (`storybook/stories/Pagination.stories.tsx`, `docs/lib/guides/pagination.ts`, `docs/app/components/demos/pagination.tsx`,
+  `docs/app/(docs)/components/[slug]/demos/pagination-demo.tsx`, `docs/lib/component-registry.ts`)

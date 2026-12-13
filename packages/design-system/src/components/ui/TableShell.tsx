@@ -10,7 +10,7 @@ import {
   SelectContent,
   SelectItem,
 } from "../Select";
-import { Pagination } from "../Pagination";
+import { Pagination, formatPageRange } from "../Pagination";
 import { Input } from "../Input";
 import { Button } from "../Button";
 import { Tabs, type TabItem } from "../Tabs";
@@ -580,8 +580,6 @@ export function TableShell({
 }: TableShellProps) {
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   const safePage = Math.min(Math.max(1, currentPage), totalPages);
-  const rangeStart = totalItems === 0 ? 0 : (safePage - 1) * pageSize + 1;
-  const rangeEnd = Math.min(safePage * pageSize, totalItems);
 
   const facetList = facets ?? [];
   const hasFacets = facetList.length > 0;
@@ -916,7 +914,7 @@ export function TableShell({
             <Skeleton className="mb-0" width={FOOTER_COUNT_SKELETON_WIDTH} height={FOOTER_COUNT_SKELETON_HEIGHT} />
           ) : (
             <span className="text-[14px] text-[var(--text-primary)]">
-              {totalItems === 0 ? "No results" : `${rangeStart}–${rangeEnd} of ${totalItems}`}
+              {totalItems === 0 ? "No results" : formatPageRange(safePage, pageSize, totalItems)}
             </span>
           )}
 

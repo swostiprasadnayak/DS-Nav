@@ -888,12 +888,14 @@ export default function Example() {
       { name: 'siblingCount', type: 'number', default: '1', description: 'Number of pages to show around current page before folding.' },
       { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Size of the pagination items.' },
       { name: 'showEdges', type: 'boolean', default: 'true', description: 'Whether to show previous/next buttons.' },
+      { name: 'showRange', type: 'boolean', default: 'false', description: '"21–40 of 312" on the left, pages on the right; read out when the page changes. formatPageRange(page, pageSize, total) gives the same text.' },
     ],
     knobs: [
       { name: 'total', type: 'select', options: ['10', '50', '100', '1000'], default: '100' },
       { name: 'size', type: 'select', options: ['sm', 'md', 'lg'], default: 'md' },
       { name: 'siblingCount', type: 'select', options: ['0', '1', '2'], default: '1' },
       { name: 'showEdges', type: 'boolean', default: true },
+      { name: 'showRange', type: 'boolean', default: false },
     ],
   },
   {

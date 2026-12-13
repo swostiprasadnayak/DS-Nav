@@ -209,5 +209,6 @@ export {
 // AI chat experience: the agent's rail, chat panel (docked / floating), ask bar, explain callout and mascot.
 export * from './components/ui/agent'
 
-// Record kit: copy button, money, product cell
+// Record kit: copy button, page range, avatar tone, money, product cell
 export { CopyButton, type CopyButtonProps, type CopyButtonSize } from './components/CopyButton'
+export { formatPageRange, getPageRange, type PageRange } from './components/Pagination'

@@ -37,3 +37,11 @@ export const Small: Story = { args: { size: 'sm' } }
 export const Large: Story = { args: { size: 'lg' } }
 export const WithoutEdges: Story = { args: { showEdges: false, page: 5 } }
 export const WiderSiblings: Story = { args: { siblingCount: 2, page: 12 } }
+
+/** "1–10 of 240" on the left, the pages on the right. */
+export const WithRange: Story = { args: { showRange: true } }
+export const WithRangeLastPage: Story = { args: { showRange: true, total: 237, page: 24 } }
+export const WithRangeSmall: Story = { args: { showRange: true, size: 'sm', showEdges: false, page: 3 } }
+export const WithRangeLargeTotal: Story = { args: { showRange: true, total: 1284093, pageSize: 50, page: 12841 } }
+/** One page: nothing renders, range included. */
+export const WithRangeOnePage: Story = { args: { showRange: true, total: 8 } }
