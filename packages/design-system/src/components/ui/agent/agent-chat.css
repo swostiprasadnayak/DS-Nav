@@ -15,11 +15,11 @@
   --color-iris-500: var(--chart-series-iris-medium);
   --color-iris-600: var(--chart-series-iris);
   --color-iris-700: var(--chart-series-iris-dark);
-  /* The AI tokens: the wash, the hairline and the agent's ink (they lift in dark on their own) */
+  /* The AI tokens: the wash and the agent's ink (they lift in dark on their own) */
   --color-iris-100: var(--ai-surface);
-  --color-iris-200: var(--ai-border);
   --color-iris-800: var(--ai-ink);
-  /* Portal values with no DS equal (focus ring and the mascot's swirl) */
+  /* Portal values with no DS equal (focus ring, hairlines and the mascot's swirl, which needs them bright in dark) */
+  --color-iris-200: #decdff;
   --color-iris-400: #ab83fb;
   --color-iris-950: #2a1650;
   --color-blue-600: #2563eb;
@@ -33,7 +33,6 @@
 /* Dark: the swirl's deepest iris lifts. The AI tokens above re-resolve here, so a .dark below the root gets them too. */
 .dark {
   --color-iris-100: var(--ai-surface);
-  --color-iris-200: var(--ai-border);
   --color-iris-800: var(--ai-ink);
   --color-iris-950: #e9ddff;
   --color-neutral-200: #3f3f46;

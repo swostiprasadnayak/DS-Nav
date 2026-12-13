@@ -1,7 +1,7 @@
 'use client'
 
 import { Pill } from '@navanta-ai/design-system'
-import { Info, WarningCircle, Warning, Tag, Truck, ArrowRight, CheckCircle } from '@phosphor-icons/react'
+import { Info, WarningCircle, Warning, Tag, Truck, ArrowRight, CheckCircle, Sparkle } from '@phosphor-icons/react'
 import { ComponentPreview } from '@/app/components/component-preview'
 import type { ComponentMeta } from '@/lib/component-registry'
 
@@ -9,7 +9,7 @@ interface PillDemoProps {
   meta: ComponentMeta
 }
 
-type Variant = 'info' | 'danger' | 'warning' | 'neutral'
+type Variant = 'info' | 'danger' | 'warning' | 'neutral' | 'ai'
 type Size = 'sm' | 'md' | 'lg'
 
 // Pill icons use the Phosphor duotone weight.
@@ -18,6 +18,7 @@ const iconFor: Record<Variant, React.ReactNode> = {
   danger: <WarningCircle weight="duotone" />,
   warning: <Warning weight="duotone" />,
   neutral: <Tag weight="duotone" />,
+  ai: <Sparkle weight="duotone" />,
 }
 
 const variants: { key: Variant; label: string }[] = [
@@ -25,6 +26,7 @@ const variants: { key: Variant; label: string }[] = [
   { key: 'danger', label: 'Critical' },
   { key: 'warning', label: 'On Hold' },
   { key: 'neutral', label: 'Draft' },
+  { key: 'ai', label: 'Drafted by AI' },
 ]
 
 const sizes: Size[] = ['sm', 'md', 'lg']
@@ -64,7 +66,7 @@ export function PillDemo({ meta }: PillDemoProps) {
           const variant = (props.variant as Variant) ?? 'danger'
           const size = (props.size as Size) ?? 'sm'
           const withIcon = props.icon !== false
-          const iconImport = { info: 'Info', danger: 'WarningCircle', warning: 'Warning', neutral: 'Tag' }[variant]
+          const iconImport = { info: 'Info', danger: 'WarningCircle', warning: 'Warning', neutral: 'Tag', ai: 'Sparkle' }[variant]
           const label = (props.label as string) || 'Critical'
           return [
             `import { Pill } from '@navanta-ai/design-system'`,

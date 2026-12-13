@@ -141,7 +141,7 @@ export default function Example() {
       { name: 'children', type: 'React.ReactNode', description: 'The pill label.' },
     ],
     knobs: [
-      { name: 'variant', type: 'select', options: ['info', 'danger', 'warning', 'neutral'], default: 'danger' },
+      { name: 'variant', type: 'select', options: ['info', 'danger', 'warning', 'neutral', 'ai'], default: 'danger' },
       { name: 'size', type: 'select', options: ['sm', 'md', 'lg'], default: 'sm' },
       { name: 'label', type: 'text', default: 'Critical' },
       { name: 'icon', type: 'boolean', default: true },
