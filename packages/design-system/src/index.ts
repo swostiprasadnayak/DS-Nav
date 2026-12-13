@@ -174,6 +174,7 @@ export type {
   DataTableRowHoverTransition,
 } from './components/data-table'
 export type { DialogShadow, DialogAnimation, DialogViewportMargin } from './components/Dialog'
+export type { RecordPager } from './components/RecordPager'
 
 // Store planner kit: extensions to existing components
 export type { SelectTriggerAppearance } from './components/Select'

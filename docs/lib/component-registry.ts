@@ -559,6 +559,12 @@ export default function Example() {
       { name: 'ariaLabel', type: 'string', description: "The panel's aria-label." },
       { name: 'keepInitialFocus', type: 'boolean', default: 'false', description: 'On open, leave focus where the content put it; otherwise the first enabled, visible control.' },
       { name: 'headerContent', type: 'ReactNode', description: 'Convenience mode: replaces the icon/title/subtitle block in the header row.' },
+      { name: 'pills', type: 'ReactNode', description: 'Convenience mode: status pills beside the title; they wrap under it when the row is full.' },
+      { name: 'meta', type: 'ReactNode', description: 'Convenience mode: a wrapping row of short facts (ids, amount, dates) under the title and subtitle, 13px grey.' },
+      { name: 'pager', type: 'RecordPager', description: 'Convenience mode: { index, count, onPrevious?, onNext?, previousLabel?, nextLabel?, formatPosition? }. Previous / next with "3 of 7" at the end of the header row; hidden below 2 records; an arrow is off (aria-disabled, still focusable) without its handler or at the ends. With a pager the close moves into the header row after a divider, and paging scrolls the body to the top.' },
+      { name: 'pinnedTop', type: 'ReactNode', description: 'Convenience mode: content pinned between the header and the scrolling body (a summary band, a stepper, tabs).' },
+      { name: 'footerNote', type: 'ReactNode', description: 'Convenience mode: one line of context at the footer\'s start, 13px grey; the footer buttons sit at the end and the footer grows to fit.' },
+      { name: 'scrollKey', type: 'string | number', description: 'Convenience mode: when it changes the body scrolls back to the top (e.g. `${recordId}:${tab}`).' },
     ],
     knobs: [
       { name: 'size', type: 'select', options: ['sm', 'md', 'lg', 'full'], default: 'md' },
@@ -1115,21 +1121,23 @@ export default function Example() {
     slug: 'page-heading',
     name: 'Page Heading',
     description:
-      'A page header with the large Christy AI star (single four-point spark, AiStar variant="large"), a neutral title, and a subtitle. Used at the top of a view.',
+      'A page header with the large Christy AI star (single four-point spark, AiStar variant="large"), a neutral title, an optional subtitle and optional page actions at the end of the row (they wrap under the title when the heading has less than 280px). Used at the top of a view.',
     category: 'Layout',
     importName: 'PageHeading',
-    usageExample: `import { PageHeading } from '@navanta-ai/design-system'
+    usageExample: `import { Button, PageHeading } from '@navanta-ai/design-system'
 
 export default function Example() {
-  return <PageHeading title="Order Dashboard" subtitle="Track shipments and resolve claims in one place" />
+  return <PageHeading title="Order Dashboard" actions={<Button variant="outline">Upload a document</Button>} />
 }`,
     props: [
       { name: 'title', type: 'string', description: 'Page title (neutral text-primary).' },
-      { name: 'subtitle', type: 'string', description: 'Subtitle below the title (neutral text-secondary).' },
+      { name: 'subtitle', type: 'string', description: 'Optional line below the title (neutral text-secondary). Leave it out unless people act on it; a lone title centres on the star.' },
+      { name: 'actions', type: 'ReactNode', description: 'Optional page buttons at the end of the heading row, 8px apart. With less than 280px for the heading they wrap under it.' },
     ],
     knobs: [
       { name: 'title', type: 'text', default: 'Order Dashboard' },
-      { name: 'subtitle', type: 'text', default: 'Track shipments and resolve claims in one place' },
+      { name: 'subtitle', type: 'text', default: '' },
+      { name: 'actions', type: 'boolean', default: true },
     ],
   },
   {
@@ -1331,7 +1339,7 @@ export default function Example() {
     slug: 'detail-panel',
     name: 'Detail Panel',
     description:
-      'A slide-out right-side panel (drawer) with a header, optional actions and status row, scrollable content, and a sticky footer. Compose panel parts inside it.',
+      'A slide-out right-side panel (drawer) with a header, optional actions and status row, scrollable content, and a sticky footer. Compose panel parts inside it. To open it from the address, pair it with useUrlPanel (?panel=<id>; Back closes it) and useTabParam (?tab=), or useUrlPanelByKind for several kinds of record.',
     category: 'Layout',
     importName: 'DetailPanelShell',
     usageExample: `import { DetailPanelShell, PanelInfoGrid, Button } from '@navanta-ai/design-system'
@@ -2093,6 +2101,47 @@ export function DeliveryProgress({ stepIndex, caption }) {
     ],
     knobs: [],
     accessibility: 'An <ol aria-label="Thread"> of entries; with groupBySubject each group is role="group" named by its subject. Entry icons are role="img" named Sent, Received, Call or Note. Opening a box moves focus to its field (named by the box heading); Escape or Cancel closes it and returns focus to the button that opened it; compose.error is tied to the field with aria-describedby.',
+  },
+  {
+    slug: 'record-page',
+    name: 'Record Page',
+    description:
+      'A full page for one record opened from a list: a back link and the pager ("3 of 7") on top; a header card (16px padding, 12px corners, flat) with the record id (12px grey), the title (an h1, 18px/600), a wrapping facts line (13px grey) and the pills at its end, and an optional small progress bar under a hairline; the main column under it; side panels in an <aside> beside it — 8/4 (narrow) or 7/5 (wide) from 1024px, held 24px from the top as the page scrolls. With fillHeightOffset the page fills the window and each column scrolls on its own. Under 1024px it is one column, side panels last.',
+    category: 'Layout',
+    importName: 'RecordPage',
+    usageExample: `import { Card, Pill, RecordPage, StatusStepper } from '@navanta-ai/design-system'
+
+export default function Example() {
+  return (
+    <RecordPage
+      back={{ label: 'Orders', href: '/orders' }}
+      pager={{ index: 2, count: 7, onPrevious: goPrevious, onNext: goNext }}
+      recordId="PO 4502"
+      title="Globex"
+      meta={<><span>1,240 units</span><span>· Due 12 Mar</span></>}
+      pills={<Pill variant="danger" size="sm">Short</Pill>}
+      aside={<Card>…</Card>}
+    >
+      <StatusStepper title="Order status" steps={steps} totalItems={3} />
+      <Card>…</Card>
+    </RecordPage>
+  )
+}`,
+    props: [
+      { name: 'title', type: 'ReactNode', description: 'The record\'s name: the page\'s h1.' },
+      { name: 'recordId / meta / pills', type: 'ReactNode', description: 'The id above the title; one wrapping line of facts under it; status pills at the header\'s end.' },
+      { name: 'progress', type: 'ReactNode', description: 'A small progress bar (StepDots) in the header card under a hairline. A StatusStepper is a card: put it first in children.' },
+      { name: 'back', type: '{ label, href?, onClick? }', description: 'Back to the list, top left: a link with href, else a button.' },
+      { name: 'pager', type: 'RecordPager', description: '{ index, count, onPrevious?, onNext?, previousLabel?, nextLabel?, formatPosition? }. Top right; hidden below 2 records; arrows stay focusable when off.' },
+      { name: 'children', type: 'ReactNode', description: 'The main column under the header card (12px gaps).' },
+      { name: 'aside / asideLabel', type: 'ReactNode / string', default: "— / 'Details'", description: 'Side panels in a named <aside>; under the main column below 1024px.' },
+      { name: 'asideWidth', type: "'narrow' | 'wide'", default: "'narrow'", description: 'Main / side: 8 / 4 or 7 / 5.' },
+      { name: 'stickyTop', type: 'number', default: '24', description: 'Where the side column sticks (px) as the page scrolls; it scrolls inside when taller than the window.' },
+      { name: 'fillHeightOffset', type: 'number', description: 'From 1024px: fill the window less this many px; each column scrolls on its own and nothing sticks.' },
+      { name: 'isLoading / loadingLabel', type: 'boolean / string', default: "false / 'Loading…'", description: 'Placeholders in the header card; the page is aria-busy and a status reads the label.' },
+    ],
+    knobs: [],
+    accessibility: 'The title is the h1; the side column is an <aside> named by asideLabel; the back control is a link (href) or a button; the pager arrows are named Previous / Next and stay focusable (aria-disabled) at the ends, and the position is a polite live region.',
   },
 ]
 

@@ -10,3 +10,11 @@ export type { PanelAlertProps, PanelAlertType } from "./PanelAlert";
 export type { PanelTimelineProps } from "./PanelTimeline";
 export { TimelineActivityRow, TimelineActivityList } from "./TimelineActivity";
 export type { TimelineActivity, TimelineActorKind, TimelineActivityListProps } from "./TimelineActivity";
+export {
+  useUrlPanel,
+  useUrlPanelByKind,
+  useTabParam,
+  type UrlPanel,
+  type UrlPanelByKind,
+  type UrlPanelOptions,
+} from "./useUrlPanel";

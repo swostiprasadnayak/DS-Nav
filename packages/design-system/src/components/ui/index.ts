@@ -43,3 +43,5 @@ export {
   type MessageThreadCompose,
   type MessageThreadComposeMode,
 } from "./MessageThread";
+export type { PageHeadingProps } from "./PageHeading";
+export { RecordPage, type RecordPageProps, type RecordPageBack, type RecordPageAsideWidth } from "./RecordPage";
