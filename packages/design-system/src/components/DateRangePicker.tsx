@@ -208,10 +208,29 @@ function DateRangePicker({
   const sameYear =
     !!startDate && !!endDate && startDate.slice(0, 4) === endDate.slice(0, 4);
 
-  /** Restore the draft from props — on (re)open and on Cancel. */
+  /* A week cut by minDate or maxDate stops at that day. */
+  const clampToRange = (day: Date) => {
+    if (minDate) {
+      const floor = new Date(minDate.getFullYear(), minDate.getMonth(), minDate.getDate());
+      if (day < floor) return floor;
+    }
+    if (maxDate) {
+      const ceil = new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate());
+      if (day > ceil) return ceil;
+    }
+    return day;
+  };
+
+  /** Restore the draft from props — on (re)open and on Cancel. In week mode
+      it snaps to whole weeks (a locked start stays put), so Done with no
+      click still gives a Monday and a Sunday. */
   const resetDraft = () => {
-    setDraftStart(startDate ? parseIso(startDate) : null);
-    setDraftEnd(endDate ? parseIso(endDate) : null);
+    const committedStart = startDate ? parseIso(startDate) : null;
+    const committedEnd = endDate ? parseIso(endDate) : null;
+    setDraftStart(
+      committedStart && isWeekMode && !startLocked ? clampToRange(startOfWeek(committedStart)) : committedStart,
+    );
+    setDraftEnd(committedEnd && isWeekMode ? clampToRange(endOfWeek(committedEnd)) : committedEnd);
     setHoverDate(null);
     /* Open on the month the user can act in. Anchoring to the start is right
        when the whole range is in play, but a locked start would land them on
@@ -230,19 +249,6 @@ function DateRangePicker({
           ? ceilMonth
           : month,
     );
-  };
-
-  /* A week cut by minDate or maxDate stops at that day. */
-  const clampToRange = (day: Date) => {
-    if (minDate) {
-      const floor = new Date(minDate.getFullYear(), minDate.getMonth(), minDate.getDate());
-      if (day < floor) return floor;
-    }
-    if (maxDate) {
-      const ceil = new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate());
-      if (day > ceil) return ceil;
-    }
-    return day;
   };
 
   /* Week mode: any day takes its week. The first click starts the span at the
@@ -582,7 +588,8 @@ function DateRangePicker({
       }}
     >
       {({ close }) => (
-        <div ref={panelContentRef}>
+        /* A press inside stays inside: the field may sit in a row or card that opens on a click. */
+        <div ref={panelContentRef} onClick={(event) => event.stopPropagation()}>
           {/* Year on the left, month carets grouped right — the jump is a
               destination, the carets a nudge, so they don't interleave. */}
           <div className="mb-2 flex items-center justify-between">

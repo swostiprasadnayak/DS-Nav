@@ -169,7 +169,8 @@ const DatePicker: React.FC<DatePickerProps> = ({
         className="contents"
         panelClassName="w-[min(280px,calc(100vw-2rem))] min-w-0 max-w-[calc(100vw-2rem)] p-4 bg-popover border-border rounded-md ds-datepicker-in"
       >
-        <div ref={calendarRef}>
+        {/* A press inside stays inside: the field may sit in a row or card that opens on a click. */}
+        <div ref={calendarRef} onClick={(event) => event.stopPropagation()}>
           <div className="flex items-center justify-between mb-2">
             <button 
               type="button" 

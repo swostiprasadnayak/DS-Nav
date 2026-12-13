@@ -17,9 +17,9 @@ export interface ReasonPickerProps {
   value: string
   /** Called with the reason picked. */
   onChange: (reason: string) => void
-  /** The note, shown once `otherReason` is picked. */
+  /** The note, shown once `otherReason` is picked. Omit to let the field keep its own. */
   note?: string
-  /** Called as the note is typed. */
+  /** Called as the note is typed (also to read it when `note` is omitted). */
   onNoteChange?: (note: string) => void
   /** The reason that asks for a note. Default "Other". */
   otherReason?: string
@@ -57,13 +57,14 @@ function getPickedReason(reason: string, note = '', otherReason = DEFAULT_OTHER_
 /**
  * Why a person rejects, parks or overrides something: a reason from a short
  * list, and a note when the reason is "Other". The field only, under a 12px
- * label; the host owns the buttons. Controlled: hold `value` and `note`.
+ * label; the host owns the buttons. Hold `value`; hold `note` too, or let
+ * the field keep it and read it from `onNoteChange`.
  */
 function ReasonPicker({
   reasons,
   value,
   onChange,
-  note = '',
+  note: noteProp,
   onNoteChange,
   otherReason = DEFAULT_OTHER_REASON,
   label = DEFAULT_LABEL,
@@ -76,6 +77,8 @@ function ReasonPicker({
   className,
 }: ReasonPickerProps) {
   const errorId = `${React.useId()}-error`
+  const [ownNote, setOwnNote] = React.useState('')
+  const note = noteProp ?? ownNote
   const hasError = Boolean(error)
   const errorMessage = typeof error === 'string' && error !== '' ? error : undefined
   const isNoteShown = value !== '' && value === otherReason
@@ -112,7 +115,10 @@ function ReasonPicker({
         <Input
           size="md"
           value={note}
-          onChange={(event) => onNoteChange?.(event.target.value)}
+          onChange={(event) => {
+            if (noteProp === undefined) setOwnNote(event.target.value)
+            onNoteChange?.(event.target.value)
+          }}
           placeholder={notePlaceholder}
           aria-label={noteLabel}
           aria-describedby={isNoteInvalid && errorMessage ? errorId : undefined}

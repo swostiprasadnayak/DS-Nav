@@ -1075,7 +1075,7 @@ export default function Example() {
       { name: 'align', type: "'start' | 'end'", default: "'start'", description: 'Which edge the panel anchors to.' },
       { name: 'disabled', type: 'boolean', default: 'false', description: 'Render a read-only field with no popover.' },
       { name: 'label', type: 'string', default: "'Select date range'", description: 'Accessible name for the panel.' },
-      { name: 'unit', type: "'day' | 'week'", default: "'day'", description: 'What a click picks. week: its whole week, Monday to Sunday (rows start on Monday); onChange gets the first Monday and the last Sunday. A week cut by minDate or maxDate stops at that day.' },
+      { name: 'unit', type: "'day' | 'week'", default: "'day'", description: 'What a click picks. week: its whole week, Monday to Sunday (rows start on Monday); onChange gets the first Monday and the last Sunday. A week cut by minDate or maxDate stops at that day; a committed range that isn\'t whole weeks snaps to them on open.' },
     ],
     knobs: [
       { name: 'unit', type: 'select', options: ['day', 'week'], default: 'day' },
@@ -1889,7 +1889,7 @@ export function RejectReason({ onReject }) {
     props: [
       { name: 'reasons', type: 'string[]', description: 'The short list. Put otherReason last.' },
       { name: 'value / onChange', type: 'string / (reason) => void', description: 'Controlled. "" = nothing picked.' },
-      { name: 'note / onNoteChange', type: 'string / (note) => void', description: 'The note, shown once otherReason is picked.' },
+      { name: 'note / onNoteChange', type: 'string / (note) => void', description: 'The note, shown once otherReason is picked. Omit note to let the field keep it; read it from onNoteChange.' },
       { name: 'otherReason', type: 'string', default: "'Other'", description: 'The reason that asks for a note.' },
       { name: 'label / placeholder', type: 'string', default: "'Reason' / 'Choose a reason'", description: 'Over the list (12px medium; also the list\'s name) and in it when empty.' },
       { name: 'notePlaceholder / noteLabel', type: 'string', default: "'Say why' / 'Note'", description: 'In the empty note; its accessible name.' },

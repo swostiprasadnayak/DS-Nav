@@ -60,7 +60,7 @@ export const radioCardGroup: ComponentDocs = {
       { item: 'Circle', spec: '16px. Ring 4.8 : 1' },
       { item: 'Picked', spec: 'Dark edge and grey fill; AI: ink edge, lavender fill' },
       { item: 'Focus', spec: '2px outline in the text colour, 2px out' },
-      { item: 'Detail', spec: '12px. 7.7 : 1' },
+      { item: 'Detail', spec: '12px. 7.6 : 1 on white, 6.6 : 1 on a picked card' },
     ],
     keyboard: [
       { key: 'Tab', does: 'Moves to the picked card, or the first.' },
