@@ -33,6 +33,9 @@ const PAIRS = [
   ['--success', '--success-foreground'],
   ['--warning', '--warning-foreground'],
   ['--info', '--info-foreground'],
+  ['--ai-surface', '--ai-ink'],
+  ['--ai-surface-strong', '--ai-ink'],
+  ['--pill-ai-bg', '--pill-ai-fg'],
 ];
 
 function hexToRgb(hex) {

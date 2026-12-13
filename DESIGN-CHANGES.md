@@ -10,6 +10,16 @@ user guidance / suggestions that drove each one. Newest session at the top.
 
 ## Unreleased
 
+### AI colour tokens
+
+**Suggestion:** "pull all new components from supply chain demos and other projects". Portals copy the AI lavender
+(`#f3ecfe`, `#ebdfff`) and iris ink (`#59349c`) by hand (wb-services ~40 lines, allison-procurement, shaw-dealer-health,
+the supply-chain bands). The components coming over next need one name for them.
+
+- New tokens, light and dark: `--ai-surface`, `--ai-surface-strong`, `--ai-ink`, `--ai-border`, and the pill pair
+  `--pill-ai-bg` / `--pill-ai-fg`. Use only for agent / AI content. (`packages/design-system/src/tokens.css`)
+- The contrast check now also covers the AI pairs. (`scripts/check-token-contrast.mjs`)
+
 ### AI chat experience, ported from the supply-chain portal
 
 **Suggestion:** "don't rebuild from scratch. Port the actual portal code." The agent chat in the supply-chain portal
