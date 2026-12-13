@@ -2,8 +2,8 @@
 
 /* Shared pieces of the AI chat response cards (DS port of the portals' transcript cards).
 
-   One token map. The portals hard-code hex (PoStateCard's #0D9467 / #2B58A1, the Mercer chips' #F5EFFF / #59349C, the
-   W&B panel's #18181B, the Baladna record card's #C64A0B) and lean on variables the DS does not define
+   One token map. The portals hard-code hex (PoStateCard's green and blue, the Mercer chips' lavender and iris, the
+   W&B panel's near-black, the Baladna record card's orange) and lean on variables the DS does not define
    (--ds-border-subtle, --text-danger, --text-warning, --surface-danger). Every one of those routes through `T` below,
    which only reads DS tokens, so each card follows the `.dark` class with no stylesheet of its own.
 
@@ -25,12 +25,12 @@ export const T = {
   border: "var(--border)",
   borderSubtle: "color-mix(in oklab, var(--border) 70%, var(--card))",
   borderStrong: "var(--border-strong)",
-  /** The agent's name and headings in the AI tint (agent-chat.css lifts it in dark). */
-  ai: "var(--color-iris-800, #492a7e)",
-  /** Accent marks (dots, bars) in the AI hue. */
-  aiMark: "var(--color-iris-500, #8b5cf6)",
-  aiWash: "var(--color-iris-50, #f7f2ff)",
-  aiBorder: "color-mix(in oklab, var(--color-iris-500, #8b5cf6) 28%, var(--card))",
+  /** The agent's name and headings in the AI ink (lifts in dark). */
+  ai: "var(--ai-ink)",
+  /** Accent marks (dots, bars) in the AI hue, the chart iris. */
+  aiMark: "var(--color-iris-500)",
+  aiWash: "var(--ai-surface)",
+  aiBorder: "var(--ai-border)",
   success: mixText("var(--success)"),
   successMark: "var(--success)",
   successWash: mixWash("var(--success)"),
@@ -54,7 +54,8 @@ export const TONE: Record<AgentTone, { fg: string; bg: string; mark: string }> =
   warning: { fg: "var(--pill-warning-fg)", bg: "var(--pill-warning-bg)", mark: T.warningMark },
   danger: { fg: "var(--pill-danger-fg)", bg: "var(--pill-danger-bg)", mark: T.dangerMark },
   info: { fg: "var(--pill-info-fg)", bg: "var(--pill-info-bg)", mark: T.infoMark },
-  ai: { fg: T.ai, bg: T.aiWash, mark: T.aiMark },
+  /** The AI chip: the same pair as the DS Pill's `ai` variant. */
+  ai: { fg: "var(--pill-ai-fg)", bg: "var(--pill-ai-bg)", mark: T.aiMark },
 };
 
 /** Type scale the portals use in the 360px panel (they lean on .ds-body / .ds-label, which the DS does not ship). */

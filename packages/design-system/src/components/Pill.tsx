@@ -10,6 +10,8 @@ import { cn } from '../utils/cn'
  * neutral=grey, success=green) across three sizes. Each variant is a 50/800 tonal pair sourced
  * from Figma (Iris-Shareable "Stable Table Cell"): the `danger` pair is
  * Destructive/50 + Destructive/800; `neutral` is Neutral/100 + Neutral/900.
+ * A sixth, `ai` (lavender and iris, `--pill-ai-bg` / `--pill-ai-fg`), marks
+ * something the agent did or said: never a status.
  *
  * Icons use the Phosphor `duotone` weight. They render inline and size to the
  * text (`1em`) — a glyph at `sm` renders at 12px, matching the Figma spec. Pass
@@ -30,6 +32,7 @@ const pillVariants = cva(
         warning: 'bg-[var(--pill-warning-bg)] text-[var(--pill-warning-fg)]',
         neutral: 'bg-[var(--pill-neutral-bg)] text-[var(--pill-neutral-fg)]',
         success: 'bg-[var(--color-green-50,#f0fdf4)] text-[var(--color-green-800,#166534)]',
+        ai: 'bg-[var(--pill-ai-bg)] text-[var(--pill-ai-fg)]',
       },
       size: {
         sm: 'gap-[4px] px-[8px] py-[2px] rounded-[4px] text-[12px] leading-[1.33]',

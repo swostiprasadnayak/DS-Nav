@@ -53,9 +53,7 @@ export function AgentCitationChips({ citations, variant = "refs", label }: Agent
   }
   return (
     <div className="flex flex-wrap items-center gap-1">
-      <span className="mr-0.5 text-[10px] font-medium uppercase tracking-wide" style={{ color: T.textSecondary }}>
-        {label ?? "Sources"}
-      </span>
+      <span className="ds-overline mr-0.5">{label ?? "Sources"}</span>
       {citations.map((c) => {
         const title = [tableLabel(c.table), c.summary].filter(Boolean).join(" — ");
         const chip = (

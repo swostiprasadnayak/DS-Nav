@@ -52,7 +52,8 @@ export const pillDemos: ComponentDemos = {
       ),
     },
     {
-      markers: [1, 2, 3, 4, 5].map((n) => ({ target: `[data-anatomy] > span:nth-child(${n})`, side: 'left' as const })),
+      height: 290,
+      markers: [1, 2, 3, 4, 5, 6].map((n) => ({ target: `[data-anatomy] > span:nth-child(${n})`, side: 'left' as const })),
       view: (
         <div data-anatomy className="flex scale-[1.4] flex-col items-start gap-2.5">
           <Pill variant="neutral">Draft</Pill>
@@ -60,6 +61,7 @@ export const pillDemos: ComponentDemos = {
           <Pill variant="warning">In review</Pill>
           <Pill variant="danger">Late</Pill>
           <Pill variant="success">Paid</Pill>
+          <Pill variant="ai">Drafted</Pill>
         </div>
       ),
     },

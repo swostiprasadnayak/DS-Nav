@@ -18,7 +18,7 @@ export type AgentArtifact =
 function Header({ kicker, title }: { kicker?: string; title: string }) {
   return (
     <div className="flex flex-col gap-0.5 px-3 pt-3">
-      {kicker && <span className="uppercase tracking-wide" style={{ ...TYPE.micro, fontWeight: 600, color: T.textSecondary }}>{kicker}</span>}
+      {kicker && <span className="ds-overline">{kicker}</span>}
       <span style={{ ...TYPE.bodyMedium, color: T.text }}>{title}</span>
     </div>
   );

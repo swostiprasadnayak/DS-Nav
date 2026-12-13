@@ -118,7 +118,7 @@ export default function Example() {
     slug: 'pill',
     name: 'Pill',
     description:
-      'A compact status tag — soft tinted background with strong tonal text and an optional leading icon. Four semantic variants (info=blue, danger=red, warning=amber, neutral=grey) across three sizes. Each variant is a 50/800 tonal pair; the danger pair is the exact Figma spec (Iris-Shareable "Stable Table Cell"). Use for status, counts, and labels — keep brand color reserved for Christy (AI) chrome.',
+      'A compact status tag — soft tinted background with strong tonal text and an optional leading icon. Five semantic variants (info=blue, danger=red, warning=amber, neutral=grey, success=green) across three sizes, plus ai (lavender, for what the agent did or said). Each variant is a 50/800 tonal pair; the danger pair is the exact Figma spec (Iris-Shareable "Stable Table Cell"). Use for status, counts, and labels — keep brand color reserved for Christy (AI) chrome.',
     category: 'Data Display',
     importName: 'Pill',
     usageExample: `import { Pill } from '@navanta-ai/design-system'
@@ -133,7 +133,7 @@ export default function Example() {
   )
 }`,
     props: [
-      { name: 'variant', type: `'info' | 'danger' | 'warning' | 'neutral' | 'success'`, default: 'neutral', description: 'Semantic tone — blue / red / amber / grey / green.' },
+      { name: 'variant', type: `'info' | 'danger' | 'warning' | 'neutral' | 'success' | 'ai'`, default: 'neutral', description: 'Semantic tone — blue / red / amber / grey / green; ai = lavender (--pill-ai-bg / --pill-ai-fg), for agent content, never a status.' },
       { name: 'shape', type: `'rounded' | 'full'`, default: 'rounded', description: 'full = capsule ends (at sm: 1px pad around an 18px line, still 20px tall).' },
       { name: 'fill', type: `'soft' | 'light'`, default: 'soft', description: 'light = a lighter tint of the same hue (#fff0f2 / #fff8de / #f0f6ff / #f4f4f5; override with --pill-<variant>-bg-light), for grey rows and dense tables.' },
       { name: 'size', type: `'sm' | 'md' | 'lg'`, default: 'sm', description: 'Pill size. Small matches the Figma table-cell spec.' },
@@ -1836,19 +1836,22 @@ export function DeliveryProgress({ stepIndex, caption }) {
     slug: 'ai-recommendation-band',
     name: 'AI Recommendation Band',
     description:
-      'An AI agent\'s read and the move it recommends: a lavender panel (12px corners) with the agent\'s heading, its finding as prose, the figures behind it, over a gradient footer with the caption ("Recommended action · Confidence 82%"), the move named, and the buttons — an outline override (its panel replaces the footer), secondary actions, the christy confirm. Without an actionLine there is no footer; isBare drops the tint round the read.',
+      'An AI agent\'s read and the move it recommends: a lavender panel (12px corners) with the agent\'s heading, its finding as prose, the reasons behind it (a "Why? · N reasons" toggle), the figures behind it, over a gradient footer with the caption ("Recommended action · Confidence 82%"), the move named, and the buttons — an outline override (its panel replaces the footer), secondary actions, the christy confirm, or Undo once decided. tone turns the footer red (hold) or grey (quiet). Without an actionLine there is no footer; isBare drops the tint round the read.',
     category: 'Data Display',
     importName: 'AiRecommendationBand',
     props: [
       { name: 'leading / title / summary / aside', type: 'ReactNode', description: 'Agent mark (16px), "<agent> Summary", the paragraph, the heading line\'s end. The heading shows with a summary or an aside.' },
-      { name: 'belowSummary / meta / facts', type: 'ReactNode', description: 'Under the paragraph; the fact it turns on; the figures (cards).' },
+      { name: 'belowSummary / meta / facts', type: 'ReactNode', description: 'Under the paragraph; the fact it turns on; the figures (cards). A figure the move changes: KpiBreakdownCard compact with valueNext ("value → next").' },
+      { name: 'reasons / reasonsLabel / defaultReasonsOpen', type: 'ReactNode[] / string / boolean', default: "— / 'Why? · N reasons' / false", description: 'The reasons behind the read, behind a toggle after the title; shown under the summary.' },
+      { name: 'tone', type: "'ask' | 'hold' | 'quiet'", default: "'ask'", description: 'Whose turn the footer says it is: lavender, red (waits on someone else), grey (nothing asked).' },
       { name: 'isBare', type: 'boolean', default: 'false', description: 'No tint round the read (1px inset, 12px below).' },
       { name: 'actionLine / confidencePercent / isDecided / recommendationLabel', type: 'ReactNode / number / boolean / string', default: "— / — / false / 'Recommended action'", description: 'The footer\'s move and caption.' },
       { name: 'confirmLabel / onConfirm', type: 'string / () => void', description: 'The christy confirm button.' },
       { name: 'override / secondaryActions', type: 'AiRecommendationBandOverride / ReactNode', description: '{ label?, isOpen, onOpen, panel }; other footer buttons.' },
+      { name: 'onUndo / undoLabel', type: "() => void / string", default: "— / 'Undo'", description: 'Once isDecided, an outline Undo in the confirm\'s place.' },
     ],
     knobs: [],
-    guidelines: 'Theme hooks: --ai-recommendation-band-background (#f5efff), --ai-recommendation-band-footer-background (the lavender gradient), --ai-recommendation-band-caption-color (#59349c), --ai-recommendation-band-heading-color (#181a1b).',
+    guidelines: 'Theme hooks over the AI tokens: --ai-recommendation-band-background (--ai-surface), --ai-recommendation-band-footer-background (--ai-surface to --ai-surface-strong), --ai-recommendation-band-caption-color (--ai-ink), --ai-recommendation-band-heading-color (--foreground).',
   },
   {
     slug: 'agent-chat-panel',
