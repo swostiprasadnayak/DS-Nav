@@ -18,3 +18,4 @@ export {
   type UrlPanelByKind,
   type UrlPanelOptions,
 } from "./useUrlPanel";
+export type { PanelInfoGridProps, InfoGridLayout, InfoGridColumns, InfoRowTone } from "./PanelInfoGrid";

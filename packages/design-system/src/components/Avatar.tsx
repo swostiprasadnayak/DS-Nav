@@ -20,6 +20,35 @@ export interface AvatarTone {
   foreground: string;
 }
 
+/** The tone set `avatarToneFromName` picks from: no purple (brand = AI only), no red (red = needs action). */
+export const AVATAR_TONE_NAMES = ['blue', 'sky', 'cyan', 'teal', 'green', 'amber', 'orange', 'slate'] as const;
+export type AvatarToneName = (typeof AVATAR_TONE_NAMES)[number];
+
+/** Each tone as an `AvatarTone`: a light fill and a dark ink, from tokens (light and dark). */
+export const avatarTones: Readonly<Record<AvatarToneName, AvatarTone>> = Object.fromEntries(
+  AVATAR_TONE_NAMES.map((toneName) => [
+    toneName,
+    { background: `var(--avatar-tone-${toneName}-bg)`, foreground: `var(--avatar-tone-${toneName}-fg)` },
+  ])
+) as Record<AvatarToneName, AvatarTone>;
+
+/**
+ * A stable `tone` for a name: the same name (trimmed, any case) always gets the
+ * same colour, so a company or person reads the same on every page.
+ * Pass the part that names them ("Northwind", not "Northwind · Dock 4") when
+ * every site should share one colour.
+ */
+export function avatarToneFromName(name: string): AvatarTone {
+  const key = name.trim().toLowerCase();
+  /* FNV-1a, then a final mix, so the low bits (the pick among 8) spread well. */
+  let hash = 0x811c9dc5;
+  for (const character of key) hash = Math.imul(hash ^ (character.codePointAt(0) ?? 0), 0x01000193);
+  hash ^= hash >>> 16;
+  hash = Math.imul(hash, 0x45d9f3b);
+  hash ^= hash >>> 16;
+  return avatarTones[AVATAR_TONE_NAMES[(hash >>> 0) % AVATAR_TONE_NAMES.length]];
+}
+
 export interface AvatarProps extends React.HTMLAttributes<HTMLSpanElement> {
   src?: string;
   alt?: string;

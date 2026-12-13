@@ -21,6 +21,7 @@ export function PaginationDemo({ meta }: { meta: ComponentMeta }) {
             siblingCount={props.siblingCount ? Number(props.siblingCount) : 1}
             size={props.size as 'sm' | 'md' | 'lg' | undefined}
             showEdges={props.showEdges !== false}
+            showRange={Boolean(props.showRange)}
           />
         </div>
       )}

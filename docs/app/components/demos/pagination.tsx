@@ -6,12 +6,7 @@ import type { ComponentDemos } from './types'
 
 function Pager({ range = true, size = 'sm' as 'sm' | 'md' }) {
   const [p, setP] = React.useState(3)
-  return (
-    <div className="flex items-center gap-3">
-      {range && <span className="text-xs text-muted-foreground">{(p - 1) * 20 + 1}–{p * 20} of 312</span>}
-      <Pagination total={312} pageSize={20} page={p} onChange={setP} size={size} showEdges={false} />
-    </div>
-  )
+  return <Pagination total={312} pageSize={20} page={p} onChange={setP} size={size} showEdges={false} showRange={range} className="w-auto gap-4" />
 }
 
 export const paginationDemos: ComponentDemos = {
@@ -28,13 +23,14 @@ export const paginationDemos: ComponentDemos = {
     {
       height: 200,
       markers: [
+        { target: '[data-anatomy] .ds-pagination__range', side: 'top' },
         { target: '[data-anatomy] [aria-label="Previous page"]', side: 'bottom' },
         { target: '[data-anatomy] [aria-label="Page 1"]', side: 'top' },
         { target: '[data-anatomy] [aria-current=page]', side: 'bottom' },
         { target: '[data-anatomy] li span.tracking-widest', side: 'top' },
         { target: '[data-anatomy] [aria-label="Next page"]', side: 'bottom' },
       ],
-      view: <div data-anatomy className="scale-[1.3]"><Pagination total={200} pageSize={20} page={5} onChange={() => {}} size="sm" /></div>,
+      view: <div data-anatomy className="scale-[1.3]"><Pagination total={200} pageSize={20} page={5} onChange={() => {}} size="sm" showRange className="w-auto gap-6" /></div>,
     },
   ],
   preview: <div className="origin-center scale-[0.8]"><Pagination total={60} pageSize={20} page={2} onChange={() => {}} size="sm" /></div>,

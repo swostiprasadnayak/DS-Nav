@@ -10,6 +10,36 @@ export interface PaginationProps extends Omit<React.HTMLAttributes<HTMLElement>,
   siblingCount?: number;
   size?: 'sm' | 'md' | 'lg';
   showEdges?: boolean;
+  /**
+   * Show where the page sits in the list, "21–40 of 312", on the left; the page
+   * buttons move to the right. Read out when the page changes. Default false.
+   */
+  showRange?: boolean;
+}
+
+/** The first and last item on a page, and the list's total. */
+export interface PageRange {
+  start: number;
+  end: number;
+  total: number;
+}
+
+/**
+ * The items a page shows. The page is kept between 1 and the last page; an
+ * empty list gives 0–0.
+ */
+export function getPageRange(page: number, pageSize: number, total: number): PageRange {
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const safePage = Math.min(Math.max(1, page), totalPages);
+  const start = total === 0 ? 0 : (safePage - 1) * pageSize + 1;
+  const end = Math.min(safePage * pageSize, total);
+  return { start, end, total };
+}
+
+/** "21–40 of 312": the range label shared by `Pagination` and `TableShell`'s footer. */
+export function formatPageRange(page: number, pageSize: number, total: number): string {
+  const { start, end } = getPageRange(page, pageSize, total);
+  return `${start}–${end} of ${total}`;
 }
 
 function getRange(start: number, end: number) {
@@ -32,6 +62,7 @@ const Pagination = forwardRef<HTMLElement, PaginationProps>(
       siblingCount = 1,
       size = 'md',
       showEdges = true,
+      showRange = false,
       className,
       ...props
     },
@@ -77,10 +108,19 @@ const Pagination = forwardRef<HTMLElement, PaginationProps>(
     return (
       <nav
         ref={ref}
-        className={cn('mx-auto flex w-full justify-center', className)}
+        className={cn('mx-auto flex w-full justify-center', showRange && 'items-center justify-between gap-3', className)}
         aria-label="Pagination"
         {...props}
       >
+        {showRange && (
+          <span
+            className={cn('ds-pagination__range tabular-nums text-foreground', size === 'lg' ? 'text-base' : 'text-sm')}
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            {formatPageRange(page, pageSize, total)}
+          </span>
+        )}
         <ul className="flex flex-row items-center gap-1">
           {showEdges && (
             <li>

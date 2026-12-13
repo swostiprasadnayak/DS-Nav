@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Avatar } from '@navanta-ai/design-system'
+import { Avatar, AVATAR_TONE_NAMES, avatarToneFromName, avatarTones } from '@navanta-ai/design-system'
 
 const storeTones = [
   { initials: 'RC', background: 'color-mix(in oklab, #eff6ff 45%, #93c5fd)', foreground: '#1e40af' },
@@ -77,3 +77,47 @@ export const Group: Story = {
     </Avatar.Group>
   ),
 }
+
+/** Made-up company names. */
+const companyNames = ['Northwind', 'Globex', 'Initech', 'Umbrella Supply', 'Acme Freight', 'Harbor Mills', 'Blue Ridge Co', 'Summit Parts']
+const initialsOf = (name: string) => name.split(' ').slice(0, 2).map((word) => word[0]).join('')
+
+/** `avatarToneFromName`: the same name always gets the same colour. */
+export const ToneFromName: Story = {
+  render: () => (
+    <div className="grid grid-cols-2 gap-x-8 gap-y-3">
+      {companyNames.map((name) => (
+        <span key={name} className="flex items-center gap-2 text-sm">
+          <Avatar size="sm" initials={initialsOf(name)} tone={avatarToneFromName(name)} aria-hidden="true" />
+          {name}
+        </span>
+      ))}
+    </div>
+  ),
+}
+
+/** The whole set `avatarToneFromName` picks from, flat and plate. */
+export const ToneSet: Story = {
+  render: () => (
+    <div className="flex flex-col gap-3">
+      {(['flat', 'plate'] as const).map((appearance) => (
+        <div key={appearance} className="flex items-center gap-3">
+          {AVATAR_TONE_NAMES.map((toneName) => (
+            <Avatar key={toneName} size="md" initials={toneName.slice(0, 2)} appearance={appearance} tone={avatarTones[toneName]} />
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
+}
+
+/** A long name gets a tone like any other; the name beside it truncates. */
+export const ToneFromLongName: Story = {
+  render: () => (
+    <span className="flex max-w-[240px] items-center gap-2 text-sm">
+      <Avatar size="sm" initials="NR" tone={avatarToneFromName('Northern Regional Distribution Cooperative of the Lakes')} aria-hidden="true" />
+      <span className="truncate">Northern Regional Distribution Cooperative of the Lakes</span>
+    </span>
+  ),
+}
+

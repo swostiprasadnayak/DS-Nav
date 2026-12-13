@@ -871,6 +871,7 @@ export default function Example() {
       { name: 'status', type: "'online' | 'offline' | 'away' | 'busy' | 'none'", description: 'An optional status indicator bubble.' },
       { name: 'appearance', type: "'flat' | 'plate'", default: "'flat'", description: 'plate = a small glass plate: lit top, shaded bottom, a glint inside the rim, a tight drop shadow, initials in 600 centred on their capitals.' },
       { name: 'tone', type: '{ background: string; foreground: string }', description: 'The disc fill and initials colour (any CSS colour, e.g. a color-mix of two shades).' },
+      { name: 'avatarToneFromName(name)', type: '(name: string) => AvatarTone', description: 'A stable tone for a name (trimmed, any case) from 8 token pairs, light and dark: blue, sky, cyan, teal, green, amber, orange, slate. avatarTones holds the set.' },
     ],
     knobs: [
       { name: 'size', type: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], default: 'md' },
@@ -938,12 +939,14 @@ export default function Example() {
       { name: 'siblingCount', type: 'number', default: '1', description: 'Number of pages to show around current page before folding.' },
       { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Size of the pagination items.' },
       { name: 'showEdges', type: 'boolean', default: 'true', description: 'Whether to show previous/next buttons.' },
+      { name: 'showRange', type: 'boolean', default: 'false', description: '"21–40 of 312" on the left, pages on the right; read out when the page changes. formatPageRange(page, pageSize, total) gives the same text.' },
     ],
     knobs: [
       { name: 'total', type: 'select', options: ['10', '50', '100', '1000'], default: '100' },
       { name: 'size', type: 'select', options: ['sm', 'md', 'lg'], default: 'md' },
       { name: 'siblingCount', type: 'select', options: ['0', '1', '2'], default: '1' },
       { name: 'showEdges', type: 'boolean', default: true },
+      { name: 'showRange', type: 'boolean', default: false },
     ],
   },
   {
@@ -1452,7 +1455,7 @@ export default function Example() {
     slug: 'panel-info-grid',
     name: 'Panel Info Grid',
     description:
-      'A label-value grid for detail panels, with optional leading icons and clickable link values.',
+      'A label-value grid for detail panels, with optional leading icons and clickable link values. layout="stacked" puts each label over its value in a grid of 2–4 columns (a <dl>), with an optional copy button, a source line, a link that opens the fact and a danger tone.',
     category: 'Data Display',
     importName: 'PanelInfoGrid',
     usageExample: `import { PanelInfoGrid } from '@navanta-ai/design-system'
@@ -1473,6 +1476,12 @@ export default function Example() {
     props: [
       { name: 'title', type: 'string', description: 'Section title above the grid.' },
       { name: 'rows', type: 'InfoRow[]', description: 'Rows with label, value, optional icon, and optional link/href.' },
+      { name: 'layout', type: "'inline' | 'stacked'", default: "'inline'", description: 'inline: label left, value right, ruled rows. stacked: label over value, in a grid.' },
+      { name: 'columns', type: '1 | 2 | 3 | 4', default: '2', description: 'Stacked only: facts side by side.' },
+      { name: 'InfoRow.copyValue', type: 'string', description: 'Adds a CopyButton after the value, named after the label ("Copy order number").' },
+      { name: 'InfoRow.source', type: 'string', description: 'Where the value came from: one 12px grey line under it.' },
+      { name: 'InfoRow.tone', type: "'default' | 'danger'", default: "'default'", description: 'danger: a plain value in the danger red.' },
+      { name: 'InfoRow.onSelect', type: '() => void', description: 'The value becomes a link-styled button that opens where the fact is detailed.' },
     ],
     knobs: [],
   },
@@ -2142,6 +2151,73 @@ export default function Example() {
     ],
     knobs: [],
     accessibility: 'The title is the h1; the side column is an <aside> named by asideLabel; the back control is a link (href) or a button; the pager arrows are named Previous / Next and stay focusable (aria-disabled) at the ends, and the position is a polite live region.',
+  },
+  {
+    slug: 'copy-button',
+    name: 'Copy Button',
+    description:
+      'A small icon button that puts a value on the clipboard and shows a green tick for 1.5 s. It is named after what it copies ("Copy order number", then "Order number copied"), and a click does not reach the row or card around it.',
+    category: 'Data Display',
+    importName: 'CopyButton',
+    props: [
+      { name: 'value', type: 'string', description: 'The exact text put on the clipboard.' },
+      { name: 'label', type: 'string', description: 'What the value is, in a few words ("order number"). Without it, the value itself names the button.' },
+      { name: 'size', type: "'sm' | 'md'", default: "'sm'", description: 'Icon 12px (table cells) or 14px (record fields).' },
+      { name: 'onCopy', type: '(value: string) => void', description: 'Called after the value is on the clipboard.' },
+      { name: '…button attributes', type: 'ButtonHTMLAttributes', description: 'disabled, className, onClick and the rest pass through.' },
+    ],
+    knobs: [
+      { name: 'size', type: 'select', options: ['sm', 'md'], default: 'sm' },
+      { name: 'isNamed', type: 'boolean', default: true },
+      { name: 'disabled', type: 'boolean', default: false },
+    ],
+    accessibility: 'A real button named "Copy <label>"; after a copy a polite role="status" region reads "<Label> copied". Focus shows a 2px ring.',
+  },
+  {
+    slug: 'money',
+    name: 'Money',
+    description:
+      'An amount as tables and records show it: the figure in tabular numerals, then the ISO currency code in a small outlined grey tag, so a list that mixes currencies reads the code as the currency. Takes a number (formatted in en-US by default) or a preformatted string, with the code from `currency` or from the string. Empty shows a dash; loading a pulsing bar.',
+    category: 'Data Display',
+    importName: 'Money',
+    props: [
+      { name: 'amount', type: 'number | string | null', description: 'A number, or a formatted string ("122,700" or "EUR 4,980.50"). null / "" shows a dash.' },
+      { name: 'currency', type: 'string', description: 'ISO code for the tag. Omitted: taken from a string that starts or ends with one.' },
+      { name: 'fractionDigits', type: 'number', description: 'Decimals for a number. Default: 0 for a whole number, else 2.' },
+      { name: 'locale', type: 'string', default: "'en-US'", description: 'Number formatting locale.' },
+      { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Figure 12 / 14 / 16px.' },
+      { name: 'weight', type: "'regular' | 'medium' | 'semibold'", default: "'regular'", description: 'Figure weight.' },
+      { name: 'isLoading', type: 'boolean', default: 'false', description: 'A pulsing bar, aria-busy, "Loading amount" for screen readers.' },
+      { name: 'emptyLabel / loadingLabel', type: 'string', default: "'No amount' / 'Loading amount'", description: 'Screen-reader text for the empty and loading states.' },
+    ],
+    knobs: [
+      { name: 'size', type: 'select', options: ['sm', 'md', 'lg'], default: 'md' },
+      { name: 'weight', type: 'select', options: ['regular', 'medium', 'semibold'], default: 'regular' },
+      { name: 'isLoading', type: 'boolean', default: false },
+    ],
+    accessibility: 'Plain text, not focusable: read as "122,700 USD". Empty reads "No amount"; loading reads "Loading amount".',
+  },
+  {
+    slug: 'product-cell',
+    name: 'Product Cell',
+    description:
+      'An item as a table draws it: a 32px thumbnail (a photo, your own mark, or a package icon if the photo fails), the code as a link (14/500, tabular) and the name under it (12px grey), both cut with "…". href navigates; onOpen opens in place (cmd-click still follows href); with neither the code is plain text. A click on the code does not reach the row.',
+    category: 'Data Display',
+    importName: 'ProductCell',
+    props: [
+      { name: 'code', type: 'string', description: 'SKU or part number: the top line and the link.' },
+      { name: 'name', type: 'ReactNode', description: 'The line under the code.' },
+      { name: 'thumbnail', type: 'ReactNode', description: 'Your own 32px mark (a swatch, an icon tile). Wins over imageSrc.' },
+      { name: 'imageSrc', type: 'string', description: 'A photo in a 32px box with 8px corners; a package icon if it fails.' },
+      { name: 'href', type: 'string', description: 'The item\'s page. A plain <a>, no framework router.' },
+      { name: 'onOpen', type: '() => void', description: 'Opens the item in place. Without href the code is a button.' },
+      { name: 'isLoading', type: 'boolean', default: 'false', description: 'Placeholder blocks, aria-busy, "Loading item" for screen readers.' },
+    ],
+    knobs: [
+      { name: 'link', type: 'select', options: ['both', 'href', 'onOpen', 'none'], default: 'both' },
+      { name: 'isLoading', type: 'boolean', default: false },
+    ],
+    accessibility: 'The code is an <a> (href) or a button (onOpen only), underlined on focus. The thumbnail is decorative (alt="").',
   },
 ]
 

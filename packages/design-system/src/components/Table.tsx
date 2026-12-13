@@ -6,12 +6,13 @@
  * functional for now — `TableShell` still composes it — and will be removed in v0.5.0.
  * New work should use `DataTable`.
  */
-import React, { forwardRef, createContext, useContext, useState } from 'react';
-import { CaretUp, CaretDown, CaretUpDown, Copy, Check } from '@phosphor-icons/react';
+import React, { forwardRef, createContext, useContext } from 'react';
+import { CaretUp, CaretDown, CaretUpDown } from '@phosphor-icons/react';
 import { cn } from '../utils/cn';
 import { Input } from './Input';
 import { Pill, type PillProps } from './Pill';
 import { AiStar } from './ui/AiStar';
+import { CopyButton } from './CopyButton';
 import {
   TABLE_STATUSES,
   statusToneColor,
@@ -20,29 +21,6 @@ import {
   type TableStatusKey,
   type TableStatusTone,
 } from './table-cell-utils';
-
-/* Small inline copy-to-clipboard button used by `id` cells. */
-function CopyButton({ value }: { value: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <button
-      type="button"
-      aria-label="Copy"
-      onClick={() => {
-        navigator.clipboard?.writeText(value).then(
-          () => {
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1200);
-          },
-          () => {},
-        );
-      }}
-      className="inline-flex items-center py-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-    >
-      {copied ? <Check size={12} weight="bold" className="text-[var(--success)]" /> : <Copy size={12} weight="regular" />}
-    </button>
-  );
-}
 
 /** Row chrome: the white, divided default rows, or transparent rows with no dividers. */
 export type TableVariant = 'default' | 'borderless';

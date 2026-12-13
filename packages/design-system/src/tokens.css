@@ -238,6 +238,26 @@
   --pill-ai-bg: #f3ecfe;
   --pill-ai-fg: #59349c;
 
+  /* Avatar tones — a light fill and a dark ink per hue (100 / 800), so initials read on
+     every one. avatarToneFromName() picks one from a name, so a company keeps its colour.
+     No purple (brand = AI only) and no red (red = needs action). */
+  --avatar-tone-blue-bg: #dbeafe;
+  --avatar-tone-blue-fg: #1e40af;
+  --avatar-tone-sky-bg: #e0f2fe;
+  --avatar-tone-sky-fg: #075985;
+  --avatar-tone-cyan-bg: #cffafe;
+  --avatar-tone-cyan-fg: #155e75;
+  --avatar-tone-teal-bg: #ccfbf1;
+  --avatar-tone-teal-fg: #115e59;
+  --avatar-tone-green-bg: #dcfce7;
+  --avatar-tone-green-fg: #166534;
+  --avatar-tone-amber-bg: #fef3c7;
+  --avatar-tone-amber-fg: #92400e;
+  --avatar-tone-orange-bg: #ffedd5;
+  --avatar-tone-orange-fg: #9a3412;
+  --avatar-tone-slate-bg: #e2e8f0;
+  --avatar-tone-slate-fg: #1e293b;
+
   /* TableShell search field — fixed width (Figma: Iris-Shareable toolbar). */
   --table-search-width: 320px;
 
@@ -368,6 +388,23 @@
   --pill-neutral-fg: #d4d4d8;
   --pill-ai-bg: #2e1065;
   --pill-ai-fg: #ddd6fe;
+
+  --avatar-tone-blue-bg: #172554;
+  --avatar-tone-blue-fg: #bfdbfe;
+  --avatar-tone-sky-bg: #082f49;
+  --avatar-tone-sky-fg: #bae6fd;
+  --avatar-tone-cyan-bg: #083344;
+  --avatar-tone-cyan-fg: #a5f3fc;
+  --avatar-tone-teal-bg: #042f2e;
+  --avatar-tone-teal-fg: #99f6e4;
+  --avatar-tone-green-bg: #052e16;
+  --avatar-tone-green-fg: #bbf7d0;
+  --avatar-tone-amber-bg: #451a03;
+  --avatar-tone-amber-fg: #fde68a;
+  --avatar-tone-orange-bg: #431407;
+  --avatar-tone-orange-fg: #fed7aa;
+  --avatar-tone-slate-bg: #1e293b;
+  --avatar-tone-slate-fg: #cbd5e1;
 
   /* AI surface and ink (dark) */
   --ai-surface: #241a38;
