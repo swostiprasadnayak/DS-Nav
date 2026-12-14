@@ -144,7 +144,10 @@ export function ColumnFilterMenu({
     "flex items-center w-full text-left rounded-[6px] transition-colors hover:bg-[var(--surface-hover,#f4f4f5)]";
 
   return (
-    <span className="inline-flex items-center" style={{ gap: 6 }}>
+    // Clicks stay here. The menu is portalled, but React still bubbles its clicks
+    // (and the funnel's) up the component tree, so without this a sortable
+    // header cell sorted the table on every press in the menu.
+    <span className="inline-flex items-center" style={{ gap: 6 }} onClick={(event) => event.stopPropagation()}>
       <span style={{ fontSize: 13, fontWeight: 600, color: TEXT_1, whiteSpace: "nowrap" }}>{label}</span>
       <button
         ref={btnRef}

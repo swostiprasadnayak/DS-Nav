@@ -420,6 +420,47 @@ export default function Example() {
     ],
   },
   {
+    slug: 'radio-card-group',
+    name: 'Radio Card Group',
+    description:
+      'Pick one of a few options shown as cards, each with a line on what it does or costs. A radio group with one tab stop: arrow keys move and pick, wrapping and skipping disabled cards. The picked card is neutral, or in the AI colours for options an agent put forward.',
+    category: 'Forms',
+    importName: 'RadioCardGroup',
+    usageExample: `import { RadioCardGroup } from '@navanta-ai/design-system'
+
+export function ShipBy() {
+  const [shipBy, setShipBy] = React.useState<string | null>('sea')
+  return (
+    <RadioCardGroup
+      label="How to ship"
+      options={[
+        { value: 'air', label: 'Ship by air', detail: 'Arrives Tue. Costs $1,240 more.' },
+        { value: 'sea', label: 'Ship by sea', detail: 'Arrives in 3 weeks. No extra cost.' },
+      ]}
+      value={shipBy}
+      onChange={setShipBy}
+    />
+  )
+}`,
+    props: [
+      { name: 'label', type: 'string', description: 'The question the cards answer. Names the group; shown over it (12px) unless isLabelHidden.' },
+      { name: 'options', type: 'RadioCardOption[]', description: 'Each: value, label, detail? (ReactNode, under the label), badge? (beside the label), disabled?. Empty: nothing renders.' },
+      { name: 'value / onChange', type: 'string | null / (value) => void', description: 'Controlled. null = nothing picked; Tab then lands on the first card.' },
+      { name: 'columns', type: '1 | 2 | 3', default: '1', description: 'Cards per row, 8px apart.' },
+      { name: 'tone', type: "'neutral' | 'ai'", default: "'neutral'", description: 'Picked card: --primary edge on --accent, or --ai-ink edge on --ai-surface. ai only for agent options.' },
+      { name: 'disabled', type: 'boolean', default: 'false', description: 'Every card shows at 60% and none can be picked.' },
+      { name: 'error', type: 'string | boolean', description: 'Red card edges; a string also shows under the cards and is read with the group.' },
+      { name: 'isLabelHidden', type: 'boolean', default: 'false', description: 'Keep the label for screen readers only.' },
+    ],
+    knobs: [
+      { name: 'tone', type: 'select', options: ['neutral', 'ai'], default: 'neutral' },
+      { name: 'columns', type: 'select', options: ['1', '2', '3'], default: '1' },
+      { name: 'error', type: 'text', default: '' },
+      { name: 'disabled', type: 'boolean', default: false },
+    ],
+    accessibility: 'role="radiogroup" named by its label (aria-labelledby); each card is a button role="radio" with aria-checked and a roving tabIndex (the picked card, else the first enabled). Arrow keys move and pick, Home / End go to the ends; a string error is linked by aria-describedby with aria-invalid. Focus: 2px outline in the text colour.',
+  },
+  {
     slug: 'switch',
     name: 'Switch',
     description: 'A control that toggles a single setting on or off — a flat, fully-rounded track with a wide white pill knob (HMTX Portal / Apple HIG). On = info blue, off = neutral translucent gray. Use for instant on/off settings (for a form value that submits, prefer a Checkbox).',
@@ -673,7 +714,7 @@ export default function Example() {
       { name: 'renderBulkBar', type: '(selectedRows: T[]) => ReactNode', description: 'Sticky bulk-action bar rendered above the table whenever the selection is non-empty. Requires selection.' },
       { name: 'Column.stopRowClick', type: 'boolean (per column)', description: 'Set on a data column so clicks in that cell (a Select/dropdown, inline input) don’t bubble to onRowClick.' },
       { name: 'GroupConfig.emptyState', type: 'ReactNode (per group)', description: 'Rendered as a full-width row under a group’s band when that group has zero rows after filtering — per-group empty messaging.' },
-      { name: 'ColumnFilterMenu', type: 'component', description: 'Column-header filter + sort popover (funnel icon → Sort A→Z/Z→A + a checkbox filter list), portaled with viewport flip/clamp and the shared DS Popover chrome (border + --shadow-menu). Lists longer than 7 values auto-gain a search field (list scrolls internally). Render it from a column’s headerCell. Fully controlled — bind its selected/onToggle/onClear to the same state as a TableShell toggle-group facet and the applied filter reflects in the filter band above the table.' },
+      { name: 'ColumnFilterMenu', type: 'component', description: 'Column-header filter + sort popover (funnel icon → Sort A→Z/Z→A + a checkbox filter list), portaled with viewport flip/clamp and the shared DS Popover chrome (border + --shadow-menu). Lists longer than 7 values auto-gain a search field (list scrolls internally). Render it from a column’s headerCell; its clicks (label, funnel, menu) stay inside it, so a sortable header only sorts from the menu’s Sort rows. Fully controlled — bind its selected/onToggle/onClear to the same state as a TableShell toggle-group facet and the applied filter reflects in the filter band above the table.' },
       { name: 'isLoading', type: 'boolean', description: 'Initial-load state: skeleton rows (and skeleton cards on the mobile path) replace the data, emptyState/mobileEmpty are suppressed, the table is aria-busy and announces loadingLabel. Inside a TableShell it defaults to the shell’s isLoading (pass it here only to override).' },
       { name: 'loadingRowCount', type: 'number', description: 'Skeleton row count. Defaults to the rows on screen right before loading (no height jump), else the enclosing TableShell’s pageSize, else DATA_TABLE_DEFAULTS.loadingRowCount (8).' },
       { name: 'loadingRow / loadingLabel', type: "ReactNode, string", default: "—, 'Loading…'", description: 'loadingRow replaces the built-in skeleton row (rendered loadingRowCount times); loadingLabel is the screen-reader announcement.' },
@@ -1051,7 +1092,7 @@ export default function Example() {
   {
     slug: 'datepicker',
     name: 'Date Picker',
-    description: 'A component that allows users to select a date from a calendar.',
+    description: 'A component that allows users to select a date from a calendar. The calendar is portalled and fixed against the field, so a Dialog or a scrolling parent never clips it; one click picks and closes.',
     category: 'Forms',
     importName: 'DatePicker',
     props: [
@@ -1064,6 +1105,7 @@ export default function Example() {
       { name: 'disabled', type: 'boolean', default: 'false', description: 'Whether the picker is intractable.' },
       { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Trigger dimensions height.' },
     ],
+    accessibility: 'The field is a button (aria-haspopup="dialog", aria-expanded). The calendar is a non-modal dialog ("Date picker") portalled to <body>, fixed under the field (over it when only that fits), z 110. Opening moves focus to the picked day, else today, else the first open day; Tab stays in the calendar; Escape closes it and returns focus to the field, without closing a Dialog around it; a pick closes it and returns focus.',
     knobs: [
       { name: 'size', type: 'select', options: ['sm', 'md', 'lg'], default: 'md' },
       { name: 'disabled', type: 'boolean', default: false },
@@ -1075,7 +1117,7 @@ export default function Example() {
     slug: 'daterangepicker',
     name: 'Date Range Picker',
     description:
-      'A two-segment field that picks a start and end date on a dual-month calendar. The start can be locked so only the end moves.',
+      'A two-segment field that picks a start and end date on a dual-month calendar. The start can be locked so only the end moves; unit="week" picks whole weeks, Monday to Sunday. The panel is portalled and fixed against the field, so a Dialog never clips it.',
     category: 'Forms',
     importName: 'DateRangePicker',
     props: [
@@ -1090,8 +1132,10 @@ export default function Example() {
       { name: 'align', type: "'start' | 'end'", default: "'start'", description: 'Which edge the panel anchors to.' },
       { name: 'disabled', type: 'boolean', default: 'false', description: 'Render a read-only field with no popover.' },
       { name: 'label', type: 'string', default: "'Select date range'", description: 'Accessible name for the panel.' },
+      { name: 'unit', type: "'day' | 'week'", default: "'day'", description: 'What a click picks. week: its whole week, Monday to Sunday (rows start on Monday); onChange gets the first Monday and the last Sunday. A week cut by minDate or maxDate stops at that day; a committed range that isn\'t whole weeks snaps to them on open.' },
     ],
     knobs: [
+      { name: 'unit', type: 'select', options: ['day', 'week'], default: 'day' },
       { name: 'startLocked', type: 'boolean', default: false },
       { name: 'minDate', type: 'boolean', default: true },
       { name: 'disabled', type: 'boolean', default: false },
@@ -1518,7 +1562,7 @@ export default function Example() {
     slug: 'step-dots',
     name: 'Step Dots',
     description:
-      'How far along a run of steps is, as a row of dots: every step reached (the current one included) is a filled success dot, every step still ahead an outline. Pair it with a caption, or give it a label to stand alone.',
+      'How far along a run of steps is, as a row of dots: every step reached (the current one included) is a filled success dot, every step still ahead an outline. The current dot can turn red where the user must act. Pair it with a caption, or give it a label to stand alone.',
     category: 'Feedback',
     importName: 'StepDots',
     usageExample: `import { StepDots } from '@navanta-ai/design-system'
@@ -1535,13 +1579,15 @@ export function DeliveryProgress({ stepIndex, caption }) {
       { name: 'count', type: 'number', description: 'How many steps — one dot each.' },
       { name: 'reached', type: 'number', description: 'Index of the step reached; every step up to and including it is filled. -1 for none.' },
       { name: 'size', type: 'number', default: '8', description: 'Dot diameter (px). Dots sit 3px apart; an outline is 1.5px.' },
+      { name: 'currentTone', type: "'success' | 'danger'", default: "'success'", description: 'Colour of the dot at `reached`. danger = red, where the user must act; say "needs action" in the label or caption too.' },
       { name: 'label', type: 'string', description: 'Accessible description ("Shipped, step 3 of 5"). With it the dots are one role="img"; without it they are aria-hidden and the caption carries the meaning.' },
     ],
     knobs: [
       { name: 'reached', type: 'select', options: ['-1', '0', '1', '2', '3', '4'], default: '2' },
       { name: 'size', type: 'select', options: ['6', '8', '10'], default: '8' },
+      { name: 'currentTone', type: 'select', options: ['success', 'danger'], default: 'success' },
     ],
-    guidelines: 'Theme hooks: --step-dots-reached-color (default #008234) and --step-dots-ahead-color (default --text-secondary).',
+    guidelines: 'Theme hooks: --step-dots-reached-color (default --icon-success, #008234), --step-dots-danger-color (default --destructive) and --step-dots-ahead-color (default the muted text colour). Named steps in a small bar: use AgentStepper.',
   },
   {
     slug: 'status-stepper',
@@ -1884,6 +1930,52 @@ export function DeliveryProgress({ stepIndex, caption }) {
     ],
     knobs: [],
     accessibility: 'The figure is a button named "Edit <label> <figure>, now <value>" (aria-haspopup="dialog"); the card is a non-modal dialog; the field (a spinbutton) takes focus with its text selected, Enter applies, Escape closes and returns focus to the figure.',
+  },
+  {
+    slug: 'reason-picker',
+    name: 'Reason Picker',
+    description:
+      'Why someone rejects, parks or overrides something: a reason from a short list under a 12px label, and a note when the reason is "Other". The field only; the host owns Cancel and Confirm, and getPickedReason says when the pick is complete. EditableFigure uses it for its reason.',
+    category: 'Forms',
+    importName: 'ReasonPicker',
+    usageExample: `import { ReasonPicker, getPickedReason } from '@navanta-ai/design-system'
+
+export function RejectReason({ onReject }) {
+  const [reason, setReason] = React.useState('')
+  const [note, setNote] = React.useState('')
+  const picked = getPickedReason(reason, note)
+  return (
+    <>
+      <ReasonPicker
+        reasons={['Price too high', 'Already covered', 'Other']}
+        value={reason}
+        onChange={setReason}
+        note={note}
+        onNoteChange={setNote}
+        isRequired
+      />
+      <Button disabled={picked === ''} onClick={() => onReject(picked)}>Reject</Button>
+    </>
+  )
+}`,
+    props: [
+      { name: 'reasons', type: 'string[]', description: 'The short list. Put otherReason last.' },
+      { name: 'value / onChange', type: 'string / (reason) => void', description: 'Controlled. "" = nothing picked.' },
+      { name: 'note / onNoteChange', type: 'string / (note) => void', description: 'The note, shown once otherReason is picked. Omit note to let the field keep it; read it from onNoteChange.' },
+      { name: 'otherReason', type: 'string', default: "'Other'", description: 'The reason that asks for a note.' },
+      { name: 'label / placeholder', type: 'string', default: "'Reason' / 'Choose a reason'", description: 'Over the list (12px medium; also the list\'s name) and in it when empty.' },
+      { name: 'notePlaceholder / noteLabel', type: 'string', default: "'Say why' / 'Note'", description: 'In the empty note; its accessible name.' },
+      { name: 'isRequired', type: 'boolean', default: 'false', description: 'A red * after the label.' },
+      { name: 'error', type: 'string | boolean', description: 'Red edge on the missing part (the note for "Other" with no note, else the list); a string shows 12px under and is read with it.' },
+      { name: 'disabled', type: 'boolean', default: 'false', description: 'The list and the note can\'t change.' },
+      { name: 'getPickedReason(reason, note, otherReason?)', type: 'function', description: 'What to record: the trimmed note for otherReason, else the reason; "" until complete.' },
+    ],
+    knobs: [
+      { name: 'isRequired', type: 'boolean', default: false },
+      { name: 'error', type: 'text', default: '' },
+      { name: 'disabled', type: 'boolean', default: false },
+    ],
+    accessibility: 'The list is a combobox named by the label (aria-label); the note is an input named "Note". aria-invalid and aria-describedby (the error) go on the missing part. Keyboard as Select: Enter / Space / ArrowDown open it, arrows and Enter pick, Escape closes.',
   },
   {
     slug: 'filter-builder-window',

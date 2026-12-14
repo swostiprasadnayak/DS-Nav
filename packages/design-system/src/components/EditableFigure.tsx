@@ -3,9 +3,8 @@ import * as React from 'react'
 import { PencilSimple } from '@phosphor-icons/react'
 import { cn } from '../utils/cn'
 import { Button } from './Button'
-import { Input } from './Input'
 import { NumberStepper } from './NumberStepper'
-import { Select } from './Select'
+import { ReasonPicker } from './ReasonPicker'
 import { Popover, type PopoverViewportPosition } from './ui/Popover'
 
 /** Window event an editor sends as it opens, so the one open before it closes. */
@@ -253,24 +252,15 @@ function EditableFigure({
             </span>
             {fieldBeforeReason}
             {!isBackToOriginal && (
-              <span className="ds-editable-figure__reason">
-                <span className="ds-editable-figure__reason-label">Reason</span>
-                <Select value={reason} onValueChange={setReason}>
-                  <Select.Trigger size="md" aria-label="Reason">
-                    <Select.Value placeholder="Choose a reason" />
-                  </Select.Trigger>
-                  <Select.Content>
-                    {reasons.map((reasonOption) => (
-                      <Select.Item key={reasonOption} value={reasonOption}>
-                        {reasonOption}
-                      </Select.Item>
-                    ))}
-                  </Select.Content>
-                </Select>
-                {reason === otherReason && (
-                  <Input size="md" value={otherNote} onChange={(event) => setOtherNote(event.target.value)} placeholder="Say why" aria-label="Note" />
-                )}
-              </span>
+              <ReasonPicker
+                className="ds-editable-figure__reason"
+                reasons={reasons}
+                value={reason}
+                onChange={setReason}
+                note={otherNote}
+                onNoteChange={setOtherNote}
+                otherReason={otherReason}
+              />
             )}
             <span className={cn('ds-editable-figure__hint', !isValid && 'ds-editable-figure__hint--invalid')}>
               {isValid ? hintText : (brokenRule ?? `Between ${formatValue(lowest)} and ${formatValue(highest)}`)}

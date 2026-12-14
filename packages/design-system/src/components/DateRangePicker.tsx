@@ -8,6 +8,7 @@ import {
   ArrowsLeftRight,
 } from "@phosphor-icons/react";
 import { cn } from "../utils/cn";
+import { useAnchoredPanel } from "../utils/anchoredPanel";
 import { Button } from "./Button";
 import { Select } from "./Select";
 import { Popover } from "./ui/Popover";
@@ -23,6 +24,12 @@ import { Popover } from "./ui/Popover";
  *
  * Nothing commits until Done: Cancel (and reopening) restores the committed
  * value, so a half-drafted range never leaks out through `onChange`.
+ *
+ * The panel is portalled to <body>, fixed under the field (over it when only
+ * that fits), so a Dialog or a scrolling parent can't clip it.
+ *
+ * `unit="week"` picks whole weeks, Monday to Sunday: a click on any day takes
+ * its week, the first click starts the span and the second ends it.
  */
 export interface DateRangePickerProps {
   /** ISO `yyyy-mm-dd`. An empty string renders the placeholder. */
@@ -53,9 +60,27 @@ export interface DateRangePickerProps {
   /** Accessible name for the panel. */
   label?: string;
   className?: string;
+  /**
+   * What a click picks. `"day"` (default): a day. `"week"`: its whole week,
+   * Monday to Sunday, so `onChange` gets the first Monday and the last Sunday.
+   * Rows then start on Monday. A week cut by `minDate` or `maxDate` stops at
+   * that day.
+   */
+  unit?: "day" | "week";
 }
 
 const WEEKDAY_LABELS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+/** Week mode's rows run Monday to Sunday. */
+const MONDAY_FIRST_WEEKDAY_LABELS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+/** The panel's layer: over a Dialog (z 50) it opens from, as EditableFigure's card. */
+const PANEL_Z_INDEX = 110;
+/** Space between the field and the panel (px). */
+const PANEL_GAP = 8;
+/** A press in the year list stays inside; one anywhere else, a surrounding Dialog included, closes the panel. */
+const PANEL_DISMISS_EXEMPT_SELECTOR = '[role="listbox"]';
+/** Corner of a day cell, and of a week band's ends (px). */
+const DAY_RADIUS = 6;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 function parseIso(iso: string): Date {
   const [y, m, d] = iso.split("-").map(Number);
@@ -94,10 +119,25 @@ function addMonths(date: Date, n: number): Date {
   return new Date(date.getFullYear(), date.getMonth() + n, 1);
 }
 
-function buildMonthGrid(viewMonth: Date): (Date | null)[] {
+function addDays(date: Date, n: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
+}
+
+/** The Monday of a day's week. */
+function startOfWeek(date: Date): Date {
+  return addDays(date, -((date.getDay() + 6) % 7));
+}
+
+/** The Sunday of a day's week. */
+function endOfWeek(date: Date): Date {
+  return addDays(startOfWeek(date), 6);
+}
+
+function buildMonthGrid(viewMonth: Date, mondayFirst = false): (Date | null)[] {
   const year = viewMonth.getFullYear();
   const month = viewMonth.getMonth();
-  const startWeekday = new Date(year, month, 1).getDay();
+  const firstWeekday = new Date(year, month, 1).getDay();
+  const startWeekday = mondayFirst ? (firstWeekday + 6) % 7 : firstWeekday;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const cells: (Date | null)[] = [];
   for (let i = 0; i < startWeekday; i++) cells.push(null);
@@ -118,7 +158,21 @@ function DateRangePicker({
   align = "start",
   label = "Select date range",
   className,
+  unit = "day",
 }: DateRangePickerProps) {
+  const isWeekMode = unit === "week";
+  const [isOpen, setIsOpen] = React.useState(false);
+  const fieldRef = React.useRef<HTMLSpanElement>(null);
+  const endSegmentRef = React.useRef<HTMLButtonElement | null>(null);
+  const panelContentRef = React.useRef<HTMLDivElement>(null);
+  /* Fixed against the whole field, so either segment can open it. */
+  const panelPosition = useAnchoredPanel(
+    isOpen,
+    fieldRef,
+    () => panelContentRef.current?.parentElement ?? null,
+    { align, gap: PANEL_GAP },
+  );
+
   /* Compared at day granularity, so the boundary day itself stays selectable. */
   const isOutOfRange = (day: Date) =>
     (minDate != null &&
@@ -154,10 +208,29 @@ function DateRangePicker({
   const sameYear =
     !!startDate && !!endDate && startDate.slice(0, 4) === endDate.slice(0, 4);
 
-  /** Restore the draft from props — on (re)open and on Cancel. */
+  /* A week cut by minDate or maxDate stops at that day. */
+  const clampToRange = (day: Date) => {
+    if (minDate) {
+      const floor = new Date(minDate.getFullYear(), minDate.getMonth(), minDate.getDate());
+      if (day < floor) return floor;
+    }
+    if (maxDate) {
+      const ceil = new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate());
+      if (day > ceil) return ceil;
+    }
+    return day;
+  };
+
+  /** Restore the draft from props — on (re)open and on Cancel. In week mode
+      it snaps to whole weeks (a locked start stays put), so Done with no
+      click still gives a Monday and a Sunday. */
   const resetDraft = () => {
-    setDraftStart(startDate ? parseIso(startDate) : null);
-    setDraftEnd(endDate ? parseIso(endDate) : null);
+    const committedStart = startDate ? parseIso(startDate) : null;
+    const committedEnd = endDate ? parseIso(endDate) : null;
+    setDraftStart(
+      committedStart && isWeekMode && !startLocked ? clampToRange(startOfWeek(committedStart)) : committedStart,
+    );
+    setDraftEnd(committedEnd && isWeekMode ? clampToRange(endOfWeek(committedEnd)) : committedEnd);
     setHoverDate(null);
     /* Open on the month the user can act in. Anchoring to the start is right
        when the whole range is in play, but a locked start would land them on
@@ -178,10 +251,40 @@ function DateRangePicker({
     );
   };
 
+  /* Week mode: any day takes its week. The first click starts the span at the
+     week's Monday, the second ends it at the other week's Sunday (or, before
+     the first, moves the start back and ends on the first week's Sunday). */
+  const handleWeekClick = (day: Date) => {
+    if (startLocked) {
+      const weekEnd = clampToRange(endOfWeek(day));
+      if (draftStart && weekEnd < draftStart) return;
+      setDraftEnd(weekEnd);
+      setHoverDate(null);
+      return;
+    }
+    if (!draftStart || (draftStart && draftEnd)) {
+      setDraftStart(clampToRange(startOfWeek(day)));
+      setDraftEnd(null);
+      setHoverDate(null);
+      return;
+    }
+    if (day < draftStart) {
+      setDraftEnd(clampToRange(endOfWeek(draftStart)));
+      setDraftStart(clampToRange(startOfWeek(day)));
+    } else {
+      setDraftEnd(clampToRange(endOfWeek(day)));
+    }
+    setHoverDate(null);
+  };
+
   // First click (or a click after a complete range) starts a new range; the next
   // click sets the other end. Nothing commits until Done.
   const handleDayClick = (day: Date) => {
     if (isOutOfRange(day)) return;
+    if (isWeekMode) {
+      handleWeekClick(day);
+      return;
+    }
     if (startLocked) {
       /* Only the end is in play; a day before the fixed start is meaningless. */
       if (draftStart && day < draftStart) return;
@@ -203,6 +306,21 @@ function DateRangePicker({
 
   const selecting = draftStart !== null && draftEnd === null;
   const previewEnd = selecting ? (hoverDate ?? draftStart) : draftEnd;
+
+  /* Week mode's band: whole weeks from the start to the hovered week while
+     picking, else the drafted span. Its first and last days are filled. */
+  const weekBand = (() => {
+    if (!isWeekMode || !draftStart) return null;
+    if (!selecting) return draftEnd ? { lo: draftStart, hi: draftEnd } : null;
+    const hovered = hoverDate ?? draftStart;
+    return hovered < draftStart
+      ? { lo: clampToRange(startOfWeek(hovered)), hi: clampToRange(endOfWeek(draftStart)) }
+      : { lo: draftStart, hi: clampToRange(endOfWeek(hovered)) };
+  })();
+  const weekCount =
+    isWeekMode && draftStart && draftEnd
+      ? Math.round((startOfWeek(draftEnd).getTime() - startOfWeek(draftStart).getTime()) / (7 * DAY_MS)) + 1
+      : 0;
 
   const atFloor =
     floorMonth != null &&
@@ -229,14 +347,16 @@ function DateRangePicker({
   }, [floorMonth, ceilMonth, viewMonth, yearsAhead]);
 
   const renderMonth = (monthDate: Date) => {
-    const lo =
-      draftStart && previewEnd
+    const lo = weekBand
+      ? weekBand.lo
+      : draftStart && previewEnd
         ? draftStart <= previewEnd
           ? draftStart
           : previewEnd
         : null;
-    const hi =
-      draftStart && previewEnd
+    const hi = weekBand
+      ? weekBand.hi
+      : draftStart && previewEnd
         ? draftStart <= previewEnd
           ? previewEnd
           : draftStart
@@ -252,7 +372,7 @@ function DateRangePicker({
         </div>
 
         <div className="mb-1 grid grid-cols-7">
-          {WEEKDAY_LABELS.map((w) => (
+          {(isWeekMode ? MONDAY_FIRST_WEEKDAY_LABELS : WEEKDAY_LABELS).map((w) => (
             <span
               key={w}
               className="text-center text-xs text-[var(--text-secondary,#4b5563)]"
@@ -263,14 +383,30 @@ function DateRangePicker({
         </div>
 
         <div className="grid grid-cols-7 gap-y-0.5">
-          {buildMonthGrid(monthDate).map((day, i) => {
+          {buildMonthGrid(monthDate, isWeekMode).map((day, i) => {
             if (!day) return <span key={`empty-${i}`} />;
 
             const inRange = lo && hi ? day >= lo && day <= hi : false;
-            const isEndpoint = Boolean(
-              (draftStart && sameDay(day, draftStart)) ||
-                (previewEnd && sameDay(day, previewEnd)),
-            );
+            const isEndpoint = weekBand
+              ? sameDay(day, weekBand.lo) || sameDay(day, weekBand.hi)
+              : Boolean(
+                  (draftStart && sameDay(day, draftStart)) ||
+                    (previewEnd && sameDay(day, previewEnd)),
+                );
+            /* A week band is one strip per row: rounded at its ends, where a
+               row or the month starts or stops, square between. */
+            const bandRadius =
+              isWeekMode && inRange
+                ? (() => {
+                    const column = (day.getDay() + 6) % 7;
+                    const isLastOfMonth = addDays(day, 1).getMonth() !== day.getMonth();
+                    const left = (lo != null && sameDay(day, lo)) || column === 0 || day.getDate() === 1;
+                    const right = (hi != null && sameDay(day, hi)) || column === 6 || isLastOfMonth;
+                    const l = left ? DAY_RADIUS : 0;
+                    const r = right ? DAY_RADIUS : 0;
+                    return `${l}px ${r}px ${r}px ${l}px`;
+                  })()
+                : undefined;
             const blocked =
               isOutOfRange(day) ||
               (startLocked && draftStart != null && day < draftStart);
@@ -280,15 +416,20 @@ function DateRangePicker({
                 key={toIso(day)}
                 type="button"
                 disabled={blocked}
-                aria-pressed={isEndpoint}
+                /* Week mode picks whole weeks, so every day in the span is on. */
+                aria-pressed={isWeekMode ? inRange : isEndpoint}
                 /* Day buttons would otherwise announce as bare numbers, and
                    "14" out of two months of context says nothing. */
-                aria-label={day.toLocaleDateString("en-US", {
+                aria-label={`${day.toLocaleDateString("en-US", {
                   weekday: "long",
                   month: "long",
                   day: "numeric",
                   year: "numeric",
-                })}
+                })}${
+                  isWeekMode
+                    ? `, week of ${startOfWeek(day).toLocaleDateString("en-US", { month: "long", day: "numeric" })}`
+                    : ""
+                }`}
                 onClick={() => handleDayClick(day)}
                 onMouseEnter={() => selecting && !blocked && setHoverDate(day)}
                 className={cn(
@@ -299,6 +440,7 @@ function DateRangePicker({
                     "hover:bg-[var(--surface-hover,#f4f4f5)]",
                 )}
                 style={{
+                  ...(bandRadius ? { borderRadius: bandRadius } : null),
                   /* Info blue, not the brand accent: the range is the user's own
                      pick, and the accent is reserved for product voice. */
                   background: isEndpoint
@@ -353,12 +495,25 @@ function DateRangePicker({
 
   return (
     <Popover
+      open={isOpen}
+      onOpenChange={setIsOpen}
+      anchorRef={fieldRef}
+      viewportPosition={panelPosition ?? undefined}
+      withinPortal
+      zIndex={PANEL_Z_INDEX}
+      dismissExemptSelector={PANEL_DISMISS_EXEMPT_SELECTOR}
       align={align}
       label={label}
       className={cn("w-full", className)}
       panelClassName="w-[496px] p-3"
       trigger={({ triggerProps }) => {
-        const { onClick: triggerOnClick, ...rest } = triggerProps;
+        const { onClick: triggerOnClick, ref: triggerRef, ...rest } = triggerProps;
+        /* The popover's ref, and ours for returning focus after Done or Cancel. */
+        const setEndSegment = (node: HTMLButtonElement | null) => {
+          endSegmentRef.current = node;
+          if (typeof triggerRef === "function") triggerRef(node);
+          else if (triggerRef) (triggerRef as React.MutableRefObject<HTMLButtonElement | null>).current = node;
+        };
         const open = () => {
           resetDraft();
           triggerOnClick?.();
@@ -370,6 +525,7 @@ function DateRangePicker({
           which: "start" | "end",
         ) => (
           <button
+            ref={which === "end" ? setEndSegment : undefined}
             /* The popover's ref lives on the end segment; the start opens the
                same panel, so it advertises the same relationship. */
             {...(which === "end"
@@ -406,7 +562,7 @@ function DateRangePicker({
           </button>
         );
         return (
-          <span className="flex w-full items-center gap-1.5 rounded-lg border border-[var(--border-default,#e4e4e7)] bg-[var(--surface-base,#ffffff)] p-[3px]">
+          <span ref={fieldRef} className="flex w-full items-center gap-1.5 rounded-lg border border-[var(--border-default,#e4e4e7)] bg-[var(--surface-base,#ffffff)] p-[3px]">
             <CalendarBlank
               size={14}
               weight="regular"
@@ -432,7 +588,8 @@ function DateRangePicker({
       }}
     >
       {({ close }) => (
-        <div>
+        /* A press inside stays inside: the field may sit in a row or card that opens on a click. */
+        <div ref={panelContentRef} onClick={(event) => event.stopPropagation()}>
           {/* Year on the left, month carets grouped right — the jump is a
               destination, the carets a nudge, so they don't interleave. */}
           <div className="mb-2 flex items-center justify-between">
@@ -517,7 +674,13 @@ function DateRangePicker({
             {/* A half-picked range disables Done, so say what's missing rather
                 than leaving a dead button to explain itself. */}
             <span className="text-xs text-[var(--text-secondary,#4b5563)]">
-              {selecting ? "Pick an end date" : ""}
+              {selecting
+                ? isWeekMode
+                  ? "Pick the last week"
+                  : "Pick an end date"
+                : weekCount > 0
+                  ? `${weekCount} ${weekCount === 1 ? "week" : "weeks"}`
+                  : ""}
             </span>
             <span className="flex items-center gap-2">
               <Button
@@ -526,6 +689,7 @@ function DateRangePicker({
                 onClick={() => {
                   resetDraft();
                   close();
+                  endSegmentRef.current?.focus();
                 }}
               >
                 Cancel
@@ -537,6 +701,7 @@ function DateRangePicker({
                   if (draftStart && draftEnd) {
                     onChange(toIso(draftStart), toIso(draftEnd));
                     close();
+                    endSegmentRef.current?.focus();
                   }
                 }}
               >

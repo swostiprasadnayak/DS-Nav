@@ -89,6 +89,8 @@ const demoMap: Record<string, DemoComponent> = {
   'copy-button': dynamic(() => import('./demos/copy-button-demo').then((m) => m.CopyButtonDemo)),
   money: dynamic(() => import('./demos/money-demo').then((m) => m.MoneyDemo)),
   'product-cell': dynamic(() => import('./demos/product-cell-demo').then((m) => m.ProductCellDemo)),
+  'radio-card-group': dynamic(() => import('./demos/radio-card-group-demo').then((m) => m.RadioCardGroupDemo)),
+  'reason-picker': dynamic(() => import('./demos/reason-picker-demo').then((m) => m.ReasonPickerDemo)),
 }
 
 export function generateStaticParams() {

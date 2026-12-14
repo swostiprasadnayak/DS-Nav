@@ -9,6 +9,7 @@ const meta = {
   args: { count: 5, reached: 2, size: 8, label: 'Shipped, step 3 of 5' },
   argTypes: {
     reached: { control: { type: 'range', min: -1, max: 4, step: 1 } },
+    currentTone: { control: 'inline-radio', options: ['success', 'danger'] },
     size: { control: { type: 'range', min: 4, max: 16, step: 1 } },
   },
 } satisfies Meta<typeof StepDots>
@@ -30,6 +31,27 @@ export const WithCaptions: Story = {
           <span className="text-xs text-[var(--text-secondary)]">{stepLabel}</span>
         </span>
       ))}
+    </div>
+  ),
+}
+
+/** The current step needs the user: its dot turns red, the steps before it stay green. The label says so. */
+export const CurrentNeedsAction: Story = {
+  args: { currentTone: 'danger', label: 'Shipped, step 3 of 5, needs action' },
+}
+
+/** Red only marks the step to act on; the caption carries the same words. */
+export const NeedsActionWithCaption: Story = {
+  render: () => (
+    <div className="flex flex-wrap gap-8">
+      <span className="flex flex-col items-start gap-1">
+        <StepDots count={5} reached={1} />
+        <span className="text-xs text-muted-foreground">Picked</span>
+      </span>
+      <span className="flex flex-col items-start gap-1">
+        <StepDots count={5} reached={2} currentTone="danger" />
+        <span className="text-xs text-muted-foreground">Shipped · needs action</span>
+      </span>
     </div>
   ),
 }

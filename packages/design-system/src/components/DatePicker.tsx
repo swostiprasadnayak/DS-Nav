@@ -2,6 +2,8 @@
 import React, { useState, useRef, useEffect, useId } from 'react';
 import { CalendarBlank, CaretLeft, CaretRight } from '@phosphor-icons/react';
 import { cn } from '../utils/cn';
+import { useAnchoredPanel } from '../utils/anchoredPanel';
+import { Popover } from './ui/Popover';
 
 export interface DatePickerProps {
   value?: Date | null;
@@ -35,6 +37,11 @@ function formatDate(date: Date): string {
   return `${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
 }
 
+/** The calendar's layer: over a Dialog (z 50) it opens from, as EditableFigure's card. */
+const CALENDAR_Z_INDEX = 110;
+/** A press in another listbox stays inside; one anywhere else, a surrounding Dialog included, closes the calendar. */
+const CALENDAR_DISMISS_EXEMPT_SELECTOR = '[role="listbox"]';
+
 const sizeClasses = {
   sm: 'h-8 px-3 text-sm',
   md: 'h-10 px-4 text-base',
@@ -57,7 +64,8 @@ const DatePicker: React.FC<DatePickerProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const [viewYear, setViewYear] = useState(() => (value || new Date()).getFullYear());
   const [viewMonth, setViewMonth] = useState(() => (value || new Date()).getMonth());
-  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const calendarRef = useRef<HTMLDivElement>(null);
   const id = useId();
   const helperId = `${id}-helper`;
 
@@ -65,16 +73,21 @@ const DatePicker: React.FC<DatePickerProps> = ({
   const errorMessage = typeof error === 'string' ? error : undefined;
   const displayHelper = errorMessage || helperText;
 
+  /* The calendar is portalled to <body> so a Dialog or a scrolling parent can't
+     clip it: fixed under the field (over it when only that fits), following it. */
+  const calendarPosition = useAnchoredPanel(isOpen, triggerRef, () => calendarRef.current?.parentElement ?? null);
+
+  /* Opening moves focus into the calendar, which no longer follows the field in
+     the tab order: onto the picked day, else today, else the first day open
+     (else the calendar itself, so Escape still closes it). */
   useEffect(() => {
-    const handleClick = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClick);
-      return () => document.removeEventListener('mousedown', handleClick);
-    }
+    if (!isOpen) return;
+    const calendar = calendarRef.current;
+    const day =
+      calendar?.querySelector<HTMLButtonElement>('[data-day][aria-selected="true"]:not(:disabled)') ??
+      calendar?.querySelector<HTMLButtonElement>('[data-day][data-today]:not(:disabled)') ??
+      calendar?.querySelector<HTMLButtonElement>('[data-day]:not(:disabled)');
+    (day ?? calendar?.parentElement)?.focus({ preventScroll: true });
   }, [isOpen]);
 
   useEffect(() => {
@@ -98,6 +111,7 @@ const DatePicker: React.FC<DatePickerProps> = ({
     const date = new Date(viewYear, viewMonth, day);
     onChange?.(date);
     setIsOpen(false);
+    triggerRef.current?.focus();
   };
 
   const isDisabledDate = (day: number) => {
@@ -112,12 +126,13 @@ const DatePicker: React.FC<DatePickerProps> = ({
   const today = new Date();
 
   return (
-    <div ref={containerRef} className={cn('relative flex flex-col gap-1.5', className)}>
+    <div className={cn('relative flex flex-col gap-1.5', className)}>
       {label && (
         <label className="text-sm font-medium text-foreground">{label}</label>
       )}
 
       <button
+        ref={triggerRef}
         type="button"
         className={cn(
           'flex items-center justify-between w-full border border-border rounded-md bg-background text-foreground cursor-pointer transition-all outline-none text-left focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring',
@@ -138,12 +153,24 @@ const DatePicker: React.FC<DatePickerProps> = ({
         <CalendarBlank size={16} weight="regular" className="shrink-0 text-muted-foreground" />
       </button>
 
-      {isOpen && (
-        <div 
-          className="absolute top-[calc(100%+4px)] left-0 z-50 w-[min(280px,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] p-4 bg-popover border border-border rounded-md shadow-lg ds-datepicker-in"
-          role="dialog" 
-          aria-label="Date picker"
-        >
+      <Popover
+        open={isOpen}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setIsOpen(false);
+        }}
+        anchorRef={triggerRef}
+        viewportPosition={calendarPosition ?? undefined}
+        withinPortal
+        zIndex={CALENDAR_Z_INDEX}
+        initialFocus="none"
+        dismissExemptSelector={CALENDAR_DISMISS_EXEMPT_SELECTOR}
+        label="Date picker"
+        // The panel is portalled; the wrapper left in place must not take a gap in the column.
+        className="contents"
+        panelClassName="w-[min(280px,calc(100vw-2rem))] min-w-0 max-w-[calc(100vw-2rem)] p-4 bg-popover border-border rounded-md ds-datepicker-in"
+      >
+        {/* A press inside stays inside: the field may sit in a row or card that opens on a click. */}
+        <div ref={calendarRef} onClick={(event) => event.stopPropagation()}>
           <div className="flex items-center justify-between mb-2">
             <button 
               type="button" 
@@ -197,6 +224,8 @@ const DatePicker: React.FC<DatePickerProps> = ({
                   disabled={isDayDisabled}
                   aria-label={formatDate(date)}
                   aria-selected={isSelected || undefined}
+                  data-day=""
+                  data-today={isToday ? '' : undefined}
                 >
                   {day}
                 </button>
@@ -204,7 +233,7 @@ const DatePicker: React.FC<DatePickerProps> = ({
             })}
           </div>
         </div>
-      )}
+      </Popover>
 
       {displayHelper && (
         <span id={helperId} className={cn('text-xs text-muted-foreground', hasError && 'text-red-500')}>

@@ -1,7 +1,16 @@
 import { useEffect, useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { DatePicker, type DatePickerProps } from '@navanta-ai/design-system'
+import {
+  Button,
+  DatePicker,
+  Dialog,
+  DialogBody,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  type DatePickerProps,
+} from '@navanta-ai/design-system'
 
 /** DatePicker is controlled; keep the picked date in local state so a pick shows. */
 function StatefulDatePicker(props: DatePickerProps) {
@@ -60,3 +69,33 @@ export const WithMinAndMax: Story = {
   },
 }
 export const Disabled: Story = { args: { disabled: true, value: new Date(2026, 10, 18) } }
+
+/**
+ * In a window whose body scrolls: the calendar is portalled and fixed against the field, so the
+ * window doesn't clip it. Escape closes the calendar and leaves the window open.
+ */
+export const InsideDialog: Story = {
+  decorators: [(Story) => <Story />],
+  render: (args) => {
+    const [open, setOpen] = useState(false)
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open window</Button>
+        <Dialog open={open} onClose={() => setOpen(false)} withinPortal>
+          <DialogHeader>
+            <DialogTitle>Change the ship date</DialogTitle>
+          </DialogHeader>
+          <DialogBody>
+            <StatefulDatePicker {...args} />
+          </DialogBody>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={() => setOpen(false)}>Save</Button>
+          </DialogFooter>
+        </Dialog>
+      </>
+    )
+  },
+}
