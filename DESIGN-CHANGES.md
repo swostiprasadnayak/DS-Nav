@@ -20,6 +20,553 @@ the supply-chain bands). The components coming over next need one name for them.
   `--pill-ai-bg` / `--pill-ai-fg`. Use only for agent / AI content. (`packages/design-system/src/tokens.css`)
 - The contrast check now also covers the AI pairs. (`scripts/check-token-contrast.mjs`)
 
+### AI hex out of DS parts
+
+**Suggestion:** gap list row 8. The AI tokens are in, but DS parts still drew the AI lavender and iris from hand-copied
+hex (band fallbacks, the chat's iris variables, the response cards' token map, the menu's radio check), so they did not
+follow the tokens or lift in dark.
+
+- AiRecommendationBand hooks now fall back to tokens: fill `--ai-surface`, footer gradient `--ai-surface` to
+  `--ai-surface-strong`, caption `--ai-ink`, heading `--foreground` (was `#181a1b`, unreadable once the fill flips in
+  dark). The four `--ai-recommendation-band-*` hooks stay. (`packages/design-system/src/styles.css`)
+- The chat's portal variables `--color-iris-100` and `-800` now point at `--ai-surface` and `--ai-ink`, in light and
+  dark. The chart-linked ones (50, 300, 500, 600, 700) are unchanged; 200, 400 and 950 keep their portal hex: 200 and
+  950 are bright stops in the mascot's swirl that must stay bright in dark, 400 is the focus ring, and no token means
+  the same. (`components/ui/agent/agent-chat.css`)
+- Response cards' token map: `T.ai` → `--ai-ink`, `T.aiWash` → `--ai-surface`, `T.aiBorder` → `--ai-border`, `T.aiMark`
+  keeps the chart iris without a hex fallback; the header comment no longer lists hex.
+  (`components/ui/agent/responses/shared.tsx`)
+- MenuItemRadio's check: `var(--ai-ink)` (same colour in light, lifts in dark). (`components/MenuItem.tsx`)
+- Band doc comment names the tokens, not hex. (`components/AiRecommendationBand.tsx`)
+- Knock-on, untouched files: the lead tile's wash (`.ds-kpi-figure-tile--lead`, iris-100) and the chat panel's
+  `AI_TEXT` (iris-800) read the remapped variables, so they now follow the AI tokens (agent ink `#492a7e` → `#59349c`
+  in light).
+
+### AI band: "Why?" reasons, hold and quiet tones, Undo
+
+**Suggestion:** gap list row 11, catalogue row 79. The portals' agent bands show the reasons behind a toggle
+("Why? · N signals"), turn the action band red when it waits on someone else and grey when nothing is asked, and offer
+Undo once the move is made. The DS band had none of these.
+
+- AiRecommendationBand, all opt-in: `reasons` (a "Why? · N reasons" toggle after the title, a button with
+  `aria-expanded` / `aria-controls`; the list shows under the summary), `reasonsLabel`, `defaultReasonsOpen`;
+  `tone` = `ask` (default, unchanged) | `hold` (footer `--pill-danger-bg`, caption `--pill-danger-fg`, 7.2:1) |
+  `quiet` (`--muted`, `--muted-foreground`); `onUndo` / `undoLabel` (once `isDecided`, an outline Undo takes the
+  confirm's place). New type `AiRecommendationBandTone`.
+  (`packages/design-system/src/components/AiRecommendationBand.tsx`, `src/styles.css`, `src/index.ts`)
+- "value → next" facts already exist: `KpiBreakdownCard density="compact"` with `valueNext` and
+  `valueNextColor="var(--ai-ink)"`. Documented and shown in a story; no new part.
+- The caret on "Why?" turns in 150ms and stops under reduced motion.
+- Stories: WithReasons, ReasonsOpen, ReasonsWithoutSummary, NextFigures, HoldTone, QuietTone, DecidedWithUndo, LongText;
+  the facts' border now uses `--ai-border`. (`storybook/stories/AiRecommendationBand.stories.tsx`)
+- Docs: guide gains tone and parts options, three rules, a Do/Don't pair (reasons behind "Why?"), a11y lines for the
+  toggle, anatomy parts "Why?" and "Reasons"; registry props and theme-hook line updated (no hex).
+  (`docs/lib/guides/ai-recommendation-band.ts`, `docs/app/components/demos/ai-recommendation-band.tsx`,
+  `docs/lib/component-registry.ts`)
+  `tone ('ask' | 'hold' | 'quiet', default 'ask')` and `onUndo / undoLabel`, and replace the theme-hooks line with:
+  "Theme hooks over the AI tokens: `--ai-recommendation-band-background` (`--ai-surface`),
+  `--ai-recommendation-band-footer-background` (`--ai-surface` to `--ai-surface-strong`),
+  `--ai-recommendation-band-caption-color` (`--ai-ink`), `--ai-recommendation-band-heading-color` (`--foreground`)."
+
+### Pill AI tone
+
+**Suggestion:** gap list row 16. Baladna's StatusPill and the supply-chain tags have an AI tone the DS Pill lacked, and
+the agent cards' AgentStatusChip drew its own AI look.
+
+- Pill `variant="ai"`: `--pill-ai-bg` / `--pill-ai-fg` (7.6:1 light, 11:1 dark). For what the agent did or said, never
+  a status. (`packages/design-system/src/components/Pill.tsx`)
+- AgentStatusChip `tone="ai"` (and `TONE.ai`, so AgentFactCard's AI icon tile) uses the same pair: one AI chip look.
+  (`components/ui/agent/responses/shared.tsx`)
+- Stories: AI, and AI in AllVariants. (`storybook/stories/Pill.stories.tsx`)
+- Docs: variant row, Baladna replace line, "six colours", anatomy part and sixth pill; registry type, description and
+  the playground's variant knob; `ai` in the playground's variant groups. (`docs/lib/guides/pill.ts`,
+  `docs/app/components/demos/pill.tsx`, `docs/lib/component-registry.ts`,
+  `docs/app/(docs)/components/[slug]/demos/pill-demo.tsx`)
+  description "Semantic tone — blue / red / amber / grey / green; ai = lavender, for agent content, never a status."
+
+### Overline label style
+
+**Suggestion:** gap list row 21, review finding 5. The portals each define an upper-case section label (SectionLabel,
+`.type-overline`); the DS had none, and two agent cards drew their own at different sizes.
+
+- Tokens (theme-free, no colour): `--type-overline: 11px`, `--type-overline-line-height: 16px`,
+  `--type-overline-weight: 600`, `--type-overline-tracking: 0.05em`. (`packages/design-system/src/tokens.css`)
+- Class `.ds-overline`: the tokens, upper case, `--muted-foreground`. (`src/styles.css`)
+- Adopted in AgentArtifactCard's kicker (tracking 0.025em → 0.05em) and AgentCitationChips' "Sources" label
+  (10px/500 → 11px/600).
+  (`components/ui/agent/responses/AgentArtifactCard.tsx`, `AgentCitationChips.tsx`)
+- Story: Foundations/Overline. (`storybook/stories/Overline.stories.tsx`)
+- Docs: an Overline row in each Type Scale tab. (`docs/app/(docs)/typography/showcase.tsx`)
+
+
+### Agent mark and agent name tag
+
+**Suggestion:** gap list row 12 (re-scoped). The portals hand-copy an agent mark (supply-chain AgentMarble 22 uses,
+AgentOrb 9; baladna-ap AgentOrb; shaw-dealer-health AgentOrb) and an agent-name tag (totalenergies AgentTag 3), with
+the five tints copied between apps. The DS already drew the agent's own mark (logo, mascot face or AI-star orb) in place
+of the WebGL marble, but privately inside AgentChatPanel, with hex in the orb. So the mark is exported rather than adding
+a tinted disc, and the tag reads the tints already in `AGENT_PROFILES`.
+
+- New **`AgentMark`**: the panel's private `AgentMarble`, exported and keyed by `AgentKey` (`agent` draws
+  `<logoBase>/brand/agents/<key>.png`), with sizes `xs` 16 / `sm` 20 / `md` 24 (default) / `lg` 32 / `xl` 48 or px.
+  Order: `logoSrc`, `mascot` face, the agent's logo, the orb. A logo that fails to load shows the orb. Hidden from screen
+  readers unless `label` is set. The orb's hex gradient and shadow now read `--ai-surface-strong`, `--ai-surface`,
+  `--card` and `--ai-ink`, so it follows dark mode. (`components/ui/agent/AgentMark.tsx`)
+- AgentChatPanel and AgentRail draw `AgentMark` at the same three sizes (18, 26, 88); the dead `agent`, `state`,
+  `sustain`, `speed` and `symbol` arguments at those call sites are gone. (`components/ui/agent/AgentChatPanel.tsx`)
+- New **`AgentNameTag`**: the AI star (or the agent's logo, or nothing) and the name. With `agent`, its tint: text is
+  the tint's body mixed 55% toward `--foreground`, wash 12% toward `--card` (5.7:1 or more for all five tints, light and
+  dark). No agent, or Sawyer (no tint): `--ai-ink` on `--ai-surface`. `appearance="plain"` drops the wash.
+  (`components/ui/agent/AgentMark.tsx`)
+- The transcript cards' private `AgentNameLine` is now the plain tag with no agent (star and name in `--ai-ink`); it was
+  `--color-iris-800` (#492a7e light, #c8abff dark), so the name is a shade lighter in light mode.
+  (`components/ui/agent/responses/shared.tsx` re-exports it from `AgentMark.tsx`)
+- The panel's own text answers (`AgentBubble`) now name the agent through the same `AgentNameLine`, so a text answer and
+  a card in one transcript show the same purple. The panel header and rail names still use `AI_TEXT` (iris-800).
+  (`components/ui/agent/AgentChatPanel.tsx`)
+- "Don't use it for" lines pointing to the new pages in the chat panel, explain popover and mascot guides.
+  (`docs/lib/guides/agent-chat-panel.ts`, `agent-explain-popover.ts`, `agent-mascot.ts`)
+- Exports at the end of `components/ui/agent/index.ts`: `AgentMark`, `AgentNameTag`, `AGENT_MARK_SIZES` and types.
+- Storybook: `storybook/stories/AgentMark.stories.tsx`, `storybook/stories/AgentNameTag.stories.tsx`.
+- Docs: `docs/lib/guides/agent-mark.ts`, `docs/lib/guides/agent-name-tag.ts`, `docs/app/components/demos/agent-mark.tsx`,
+  `docs/app/components/demos/agent-name-tag.tsx`, overview `docs/app/(docs)/components/[slug]/demos/agent-mark-demo.tsx`;
+  registry entries `agent-mark`, `agent-name-tag`.
+
+Display). `AgentMark` is the agent's mark: its logo by `agent` (served from `logoBase`, default "/"), its mascot face
+(`mascot`), or the AI star in an orb; `size` `'xs' | 'sm' | 'md' | 'lg' | 'xl'` (16–48px, default `md`) or px; `label`
+names it, otherwise it is hidden from screen readers. A broken logo shows the orb. `AgentNameTag` is the agent's name
+with `mark` `'star' | 'logo' | 'none'` (default star) in the agent's colour (`agent`), or the AI ink without one;
+`appearance` `'pill'` (default) or `'plain'` (the line over an answer). The animated WebGL marble stays in the portals.
+
+### Ask-the-agent card
+
+**Suggestion:** gap list row 20. The agent portal's ContextualAskPanel (4 uses) and Allison's AskMercerPanel ask the
+agent about one record beside it: prompts, a question box, the answer and how far to trust it. The DS had the pieces
+(the chat panel's chips and composer, the transcript bubbles, source chips) but only as a docked or floating chat, an ask
+bar that hands off to the chat, or a canned Explain answer. Reuse first: a thin card built from those parts, not a second
+chat.
+
+- New **`AgentAskCard`**: a compact Card with the agent's mark and "Ask {agentName}", a context line and suggested
+  prompts (the panel's 38px chips), then the question, the answer (`AgentMessageBubble`, typing dots while
+  `isThinking`), a verification line (`verification`: verified or not, in words and a green or grey sign, plus source
+  chips via `AgentCitationChips`), `actions`, and "New question" (`onReset`). `error` + `onRetry` for a failed answer.
+  The caller owns the answer (`question`, `answer`, `isThinking`, `onAsk`), as with AgentChatPanel. Paperclip only with
+  `onAttach`. Picking a prompt moves focus to the question box; the answer area is a polite live region.
+  (`components/ui/agent/AgentAskCard.tsx`)
+- The panel's `SuggestionChip` and composer are lifted, unchanged, into a shared internal file, so the panel and the
+  card render the same composer. The chip's icon is now optional; the composer gained optional `isDisabled`,
+  `canAttach`, `placeholder` and `onFilesAdded` (the panel passes none, so it is unchanged).
+  (`components/ui/agent/ChatComposer.tsx`, `components/ui/agent/AgentChatPanel.tsx`)
+- Exports at the end of `components/ui/agent/index.ts`: `AgentAskCard`, `AgentAskCardProps`, `AgentAskVerification`.
+- Storybook: `storybook/stories/AgentAskCard.stories.tsx` (default, loading, answered, unverified, empty, error,
+  disabled, long text, long answer).
+- Docs: `docs/lib/guides/agent-ask-card.ts`, `docs/app/components/demos/agent-ask-card.tsx`, overview
+  `docs/app/(docs)/components/[slug]/demos/agent-ask-card-demo.tsx`; registry entry `agent-ask-card`.
+
+about one record, in the page: `agentName`, `agent` / `logoSrc` (header mark), `contextLine`, `suggestions`
+(`(string | ChatPrompt)[]`), `onAsk`, `question`, `answer` (text or rich content), `isThinking`, `error` / `onRetry`,
+`verification` (`{ isVerified, label?, sources? }`), `actions`, `onReset` ("New question"), `onAttach` (shows the
+paperclip), `isDisabled`, `placeholder`. Controlled: it never answers by itself. It is built from the chat panel's own
+chips and composer and the transcript bubbles, so use AgentChatPanel for a long conversation and this for a question
+about the record on screen.
+
+
+### PanelTimeline: activity log with who did it (gap row 3)
+
+**Suggestion:** Portals hand-build "who did what, when" logs (supply-chain ActivityHistory, dealer-health ActivityTimeline, Allison ChangeTimeline with CSS over the PanelTimeline icons) because PanelTimeline had no actor, showed a note only for warning/critical events, left a 4px gap at each connector end and hard-coded its hex. AgentRunCard already drew the right row privately (StageTimeline).
+
+- `PanelTimeline` gets opt-in `activity?: TimelineActivity[]` (with `newestFirst`, `limit`, `emptyText`): each row has an actor ring (person, AI star for an agent, gear for the system), "You" with `isYou`, time, the record (`ref`), a short grey `tag`, what happened and a `note`; rows with a `day` are grouped under day headings (labelled groups). Renders an `<ol>` named by the title.
+- `TimelineMilestone.note` (optional): a grey note on any milestone row. Issue notes from `events` are unchanged.
+- Milestone connectors now run into the circles (-2px margins instead of 4px gaps), the value the supply-chain demo already forces with `!important`. Milestone DOM is otherwise unchanged (portal CSS and docs anatomy selectors still match).
+- Hex swapped for new tokens `--timeline-line`, `--timeline-done`, `--timeline-done-end`, `--timeline-active`, `--timeline-warning`, `--timeline-critical`, `--timeline-critical-text` (light values = the old hex, so nothing moves in light; dark values added). Active dot centre uses `--card`.
+- The row is lifted from AgentRunCard's private StageTimeline into `TimelineActivityRow` / `TimelineActivityList` (exported); AgentRunCard now renders its stages through it (same DOM and colours). `AgentRunStage` extends `TimelineActivity` (adds `system`, `isYou`, `tag`, `day`; keeps `detail` as its note).
+- Files: `packages/design-system/src/components/ui/panel/TimelineActivity.tsx` (new), `ui/panel/PanelTimeline.tsx`, `ui/panel/index.ts`, `ui/agent/responses/AgentRunCard.tsx`, `src/tokens.css`, `storybook/stories/PanelTimeline.stories.tsx`, `docs/lib/guides/panel-timeline.ts`, `docs/app/components/demos/panel-timeline.tsx`, `docs/app/(docs)/components/[slug]/demos/panel-timeline-demo.tsx`, `docs/lib/component-registry.ts`.
+
+### MessageThread (new), AgentEmailThread as its wrapper (gap row 19)
+
+**Suggestion:** The supply-chain family (EmailThread, 6 uses) and Baladna (ConversationTimeline) need a thread of emails, calls and notes with a reply or note box. The DS port, AgentEmailThread, had no grouping, no notes and no composer, and the thread is not agent-only.
+
+- New `MessageThread`: emails, calls (outcome, length, folded transcript) and `kind: "note"` entries, newest first. Opt-in `groupBySubject` ("Re:"/"Fwd:" ignored, or an explicit `topic`), `compose` (reply box and add-note box at the top on DS Textarea + Button, each only when its handler is passed; controlled or self-managed `mode`; `isSending`, `error`, `isDisabled`; focus moves into the box, Escape cancels and returns focus), `isLoading` (three skeleton cards, announced), `emptyText`, `tone` (`neutral` default, `agent` for the AI tint). Entry icons are `role="img"` named Sent / Received / Call / Note.
+- Compose without `mode`: after a submit the box stays open while `isSending` is true or `error` is set, then closes; a box open on first render does not take focus.
+- `AgentEmailThread` is now a thin wrapper (`<MessageThread tone="agent" />`); with no new props it draws the same `<ol aria-label="Thread">` as before. `AgentThreadEntry` extends `MessageThreadEntry`.
+- Files: `packages/design-system/src/components/ui/MessageThread.tsx` (new), `ui/index.ts`, `ui/agent/responses/AgentEmailThread.tsx`, `storybook/stories/MessageThread.stories.tsx` (new), `docs/lib/guides/message-thread.ts` (new), `docs/app/components/demos/message-thread.tsx` (new), `docs/app/(docs)/components/[slug]/demos/message-thread-demo.tsx` (new), `docs/lib/guides/index.ts`, `docs/app/components/demos/index.ts`, `docs/app/(docs)/components/[slug]/page.tsx`, `docs/lib/component-registry.ts`.
+
+
+### PanelAlert: done bars and notes (gap row 5)
+
+**Suggestion:** Done bars with Undo (Allison CommittedBand), decided bars and calm notes are hand-built because PanelAlert required a description, had no action slot, no neutral tone and hard-coded hex (no dark mode).
+
+- `description` is optional (a one-line bar), new `action?: ReactNode` at the end of the bar (an outline sm Button: Undo, Reopen), new `type="neutral"` (grey fill, Info icon).
+- Hex swapped for existing tokens: fills `--pill-warning-bg`, `--pill-info-bg`, `--pill-neutral-bg`, `--surface-success-alt`, `--surface-danger-alt`; icons `--warning`, `--info`, `--success`, `--destructive`; text `--text-primary` / `--text-secondary`. Small hue shifts in light (info and success icons, danger fill); it now follows dark mode.
+- `PanelAlertProps` and `PanelAlertType` exported.
+- Files: `packages/design-system/src/components/ui/panel/PanelAlert.tsx`, `ui/panel/index.ts`, `storybook/stories/PanelAlert.stories.tsx`, `docs/lib/guides/panel-alert.ts`, `docs/app/components/demos/panel-alert.tsx`, `docs/app/(docs)/components/[slug]/demos/panel-alert-demo.tsx`, `docs/lib/component-registry.ts`.
+
+### EmptyState kinds (gap row 27)
+
+**Suggestion:** Dealer health's StateCard/EmptyCard shows empty, loading, error and offline in one layout so a screen is honest about a failed or unreachable source; EmptyState had only the empty case.
+
+- New optional `kind`: `empty` (tray), `loading` (spinner with `motion-safe:animate-spin`, `role="status"` + `aria-live="polite"` + `aria-busy`), `error` (red icon, `--destructive`), `offline` (amber icon, `--pill-warning-fg`). Loading stays grey (purple is AI only). An `icon` you pass wins. Without `kind` the output is unchanged.
+- `EmptyStateKind` exported.
+- Files: `packages/design-system/src/components/ui/EmptyState.tsx`, `ui/index.ts`, `storybook/stories/EmptyState.stories.tsx`, `docs/lib/guides/empty-state.ts`, `docs/app/components/demos/empty-state.tsx`, `docs/app/(docs)/components/[slug]/demos/empty-state-demo.tsx`, `docs/lib/component-registry.ts`.
+
+### StatusStepper: pending ring token
+
+**Suggestion:** The last hex shared with the timeline connector.
+
+- `pendingRing` `#cbd5e1` → `var(--timeline-line)` (same light value).
+- Files: `packages/design-system/src/components/StatusStepper.tsx`.
+
+
+### KPI cards: whole card opens, info beside the value, AI-attributed look
+
+**Suggestion:** Portals make the whole KPI card clickable by hand (Shaw mfg spreads `linkProps` on 5+ cards; Allison's
+DashboardKpis), put help beside the number, and mark agent figures with a lavender card (W&B KpiCard
+`irisAttributed`, 6 uses). The DS cards could only make the value a link, kept the info icon by the title, and the
+info icon's tooltip couldn't be opened by keyboard.
+
+- `KpiStatCard` and `KpiBreakdownCard` (both densities) take four new optional props, all off by default
+  (`KpiFigureOptions`):
+  - `onOpen` — the whole card opens. A full-card `<button>` sits under the content, named "title: value" and
+    described by the detail line; pointer, hover shadow, 2px `--foreground` focus ring round the card. Inner
+    controls (info icon, `onValueClick`, `headerAside`, `valueSlot`) stay on top with their own clicks. A loading
+    card doesn't open.
+  - `href` — the same, as a real `<a href>`; `onOpen` runs first so an app can `preventDefault()` and route itself.
+  - `infoPlacement: 'title' | 'value'` — the info icon beside the value.
+  - `isAiAttributed` — `AiStar` (named "AI") before the title, an `--ai-surface` → `--card` wash and an
+    `--ai-border` edge (inset ring on the default card, the border on the compact card). On a card that opens,
+    the star ("AI") is part of the card's description too.
+- Fix: the info icon with a tooltip string is now a `<button>` (24px target) named "About <title>" and described by
+  the tooltip text, so Tab reaches it, focus shows the tooltip and a screen reader reads it. Its clicks and
+  Enter/Space stop at the icon, so they never open a clickable card around it. Applies to `KpiProgressCard` too.
+- New type `KpiInfoPlacement` exported.
+- Files: `packages/design-system/src/components/KPI.tsx`, `packages/design-system/src/styles.css`
+  (`.ds-kpi-card__open`, `.ds-kpi-card--openable`), `packages/design-system/src/index.ts`,
+  `storybook/stories/KpiStatCard.stories.tsx`, `storybook/stories/KpiBreakdownCard.stories.tsx`,
+  `docs/lib/guides/kpi.ts` (options, rules, debt and gap removed, a11y), `docs/app/components/demos/kpi.tsx`,
+  `docs/app/(docs)/components/[slug]/demos/kpi-demo.tsx`, `docs/lib/component-registry.ts`.
+
+### Donut chart (`ChartDonut`), new in the chart set
+
+**Suggestion:** The agent portal hand-builds a part-to-whole ring (`DonutChart` with `LegendRow`; the supply-chain
+console carries the same file), and the chart set (`/charts`) had bars and lines but no donut.
+
+- New `ChartDonut` in `@navanta-ai/design-system/charts`, on recharts `PieChart` like the other charts:
+  slices clockwise from twelve o'clock, 2° apart with round ends; a centre figure (the whole by default,
+  `centerValue` / `centerLabel`); a legend that shows each part's value (`legendValue`: value, share or "18/40")
+  under the ring or beside it (`legendPosition`); `total` above the sum draws the rest as a `--chart-grid` track;
+  `arc` opens the ring (the agent portal's three-quarter look is `arc={0.75}`); `isLoading`, `isAnimated`
+  (reduced motion respected), `size`, `thickness`. Empty data draws a grey ring and 0; negative values count as 0.
+- Accessible: the ring is one `role="img"` named "<title>. <centre figure> <centre label>"; the legend is an HTML
+  list with the values; `showLegend={false}` keeps that list visually hidden. No tab stop, no tooltip.
+- `ChartLegend` (opt-in, backward compatible): `ChartLegendItem.value` (a figure after the label),
+  `direction: ChartLegendDirection.Column` (one per line, value at the end), and a `ChartLegendShape.Dot` swatch.
+- `chart-layers.tsx`: `VISUALLY_HIDDEN` is now exported for the chart files.
+- Files: `packages/design-system/src/charts/ChartDonut.tsx`, `charts/ChartLegend.tsx`, `charts/chart-layers.tsx`,
+  `charts/index.ts`, `storybook/stories/ChartDonut.stories.tsx`, `storybook/stories/ChartLegend.stories.tsx`,
+  `docs/lib/guides/donut-chart.ts`, `docs/lib/guides/index.ts`, `docs/app/components/demos/donut-chart.tsx`,
+  `docs/app/components/demos/index.ts`, `docs/app/(docs)/components/[slug]/demos/donut-chart-demo.tsx`,
+  `docs/app/(docs)/components/[slug]/page.tsx` (demoMap), `docs/lib/component-registry.ts`,
+  `docs/app/components/sidebar.tsx` (icon).
+- Docs: `ComponentMeta.importPath` (optional) so the AI files (`docs/lib/llms.ts`) print
+  `import { ChartDonut } from '@navanta-ai/design-system/charts'` instead of the main entry.
+
+A part-to-whole ring: `slices` (key, label, value, fill) clockwise from twelve o'clock, a centre figure (the whole,
+or `centerValue`, with an optional `centerLabel`) and a legend that gives each part's value (`legendValue`
+'value' | 'share' | 'of-total'; `legendPosition` 'bottom' | 'right' | 'left'; `showLegend`). `total` above the sum
+greys the rest of the ring; `arc` (0.25–1) opens it at the upper left; `size` / `thickness` default 168 / 18;
+`isLoading`, `isAnimated`. The ring is one image named by `title` and the centre figure; the legend is a list, kept
+for screen readers when hidden.
+
+
+### Dialog as a record window
+
+**Suggestion:** gap list row 1 / catalogue row 70. Six products hand-build a record window (supply-chain Modal 81,
+lps-pricing ~20, shaw-dealer-health Modal 20, allison ModalShell 10, baladna-ap RecordModal 9 + 3, shaw-mfg 6). Dialog
+already had `title` as a node, `headerActions`, `headerContent` and `maxWidth`; it lacked a pager, pills and facts by
+the title, a pinned band and a footer note. Copied from baladna-portal `src/v2/components/kit/RecordModal.tsx`.
+Row 70 swaps the 520/758/971/1171/1440 width presets for the footer note, so there are no width presets (`maxWidth`).
+
+- New opt-in convenience props: `pager` (`RecordPager`: index, count, onPrevious, onNext, previousLabel, nextLabel,
+  formatPosition) with "3 of 7" at the end of the header row, hidden below 2 records; the arrows stay focusable at the
+  ends (`aria-disabled`), the position is a polite live region, and with a pager the close moves into the header row
+  after a divider (the corner close would sit on the Next arrow). `pills` beside the title, `meta` (13px grey facts
+  row), `pinnedTop` (between header and the scrolling body), `footerNote` (left of the buttons; footer grows to fit),
+  `scrollKey` (body back to the top; paging does it too). Nothing changes when they are unset.
+  (`packages/design-system/src/components/Dialog.tsx`, new shared part `components/RecordPager.tsx`)
+- Footer hex `#f9f9f9` / `dark:bg-zinc-950` → new token `--dialog-footer-bg` (light `#f9f9f9`, dark `var(--background)`:
+  the same values, so nothing shifts). (`tokens.css`)
+- `RecordPager` type exported. (`src/index.ts`)
+- Docs: dialog guide (Record window options, rules, a11y, a second anatomy diagram, debt line and the hex spec row
+  removed), registry props, a "Record window" overview demo. Stories: RecordWindow, Loading, Empty, Error,
+  AtLastRecord, LongText. (`docs/lib/guides/dialog.ts`, `docs/app/components/demos/dialog.tsx`,
+  `docs/app/(docs)/components/[slug]/demos/dialog-window-demo.tsx`, `docs/lib/component-registry.ts`,
+  `storybook/stories/Dialog.stories.tsx`)
+
+under the title · `pager` (RecordPager) previous / next with "3 of 7", close joins the header row · `pinnedTop`
+(ReactNode) pinned between header and body · `footerNote` (ReactNode) one line left of the footer buttons ·
+`scrollKey` (string | number) body back to the top when it changes.
+
+### PageHeading: optional subtitle and actions
+
+**Suggestion:** gap list row 2. `subtitle` was required, so every page broke the no-sub-text rule, and portals wrap
+the heading to add buttons (baladna PageHead 8, lps-pricing PageTop 8, wb-services HeaderCard 4). Copied from
+baladna-portal `src/components/kit/PageHead.tsx`.
+
+- `subtitle` is optional; with none, no `<p>` renders and the lone title centres on the star. New `actions` slot at
+  the end of the row; a 280px basis for the heading wraps the buttons under it on phones. Without `actions` the markup
+  is exactly as before. `PageHeadingProps` exported. (`components/ui/PageHeading.tsx`, `components/ui/index.ts`)
+- AiStar is still forced on every heading: left as is, listed as known debt and as an open decision.
+- Docs: guide rewritten for the no-sub-text rule (subtitle only when people act on it), `actions` option and rule,
+  anatomy and demos; the overview demo no longer forces a subtitle and has an `actions` knob; registry props.
+  Stories: TitleOnly, WithActions, WithDisabledAction, ActionsOnAPhone, LongTextWithActions.
+  (`docs/lib/guides/page-heading.ts`, `docs/app/components/demos/page-heading.tsx`,
+  `docs/app/(docs)/components/[slug]/demos/page-heading-demo.tsx`, `docs/lib/component-registry.ts`,
+  `storybook/stories/PageHeading.stories.tsx`)
+
+`actions` (ReactNode) page buttons at the end of the row, wrapping under the title below 280px.
+
+### Record Page (new)
+
+**Suggestion:** gap list row 6, re-scoped by catalogue row 128 (the old ReviewPage source is dead code). Case and
+batch screens in the supply-chain family, shaw-dealer-health and baladna-ap each hand-build a full page for one record.
+Copied from baladna-portal `src/v2/components/kit/RecordPanel.tsx` (the page shell only; its document viewer, problem
+card, mail and activity lists are product content and stay local).
+
+- `RecordPage`: back link (`<a>` with `href`, else a button) and the shared pager on top; a header `Card` (record id,
+  title as the h1, facts line, pills at its end, optional small `progress` such as StepDots under a hairline); the main
+  column; side panels in a named `<aside>`, 8/4 (`narrow`) or 7/5 (`wide`) from 1024px, sticky at `stickyTop` and
+  scrolling inside when taller than the window. `fillHeightOffset` fills the window instead, each column scrolling on
+  its own. `isLoading` shows placeholders and marks the page busy. The portal's Escape-leaves-the-page is not ported.
+  (`components/ui/RecordPage.tsx`, `components/ui/index.ts`)
+- Docs: registry entry, guide (Guidelines, Accessibility, Anatomy), demos and overview demo; registered in
+  `guides/index.ts`, `demos/index.ts` and the `[slug]/page.tsx` demo map. Story with Default, Loading, Empty,
+  NeedsAction, AtLastRecord, WithoutPager, LongText, WideSide, FillsTheWindow.
+  (`docs/lib/guides/record-page.ts`, `docs/app/components/demos/record-page.tsx`,
+  `docs/app/(docs)/components/[slug]/demos/record-page-demo.tsx`, `storybook/stories/RecordPage.stories.tsx`)
+
+page for one record opened from a list: a back link and the pager ("3 of 7", 28px arrows, hidden below 2) on top; a
+flat header card (16px padding, 12px corners) with the record id (12px grey), the title (h1, 18px/26px semibold), a
+wrapping facts line (13px grey, tabular) and the pills at its end, and an optional small progress bar under a hairline;
+the main column under it (12px gaps; a StatusStepper goes first); side panels in an `<aside>` named by `asideLabel`
+(default "Details"), 8/4 or 7/5 from 1024px with 16px between, sticky 24px from the top and scrolling inside when
+taller than the window. `fillHeightOffset` fills the window less that many px, each column scrolling on its own.
+Under 1024px it is one column, side panels last. Props: `title`, `recordId`, `meta`, `pills`, `progress`, `back`
+({ label, href?, onClick? }), `pager` (RecordPager), `children`, `aside`, `asideLabel`, `asideWidth`
+('narrow' | 'wide'), `stickyTop` (24), `fillHeightOffset`, `isLoading`, `loadingLabel`.
+
+### Open a record panel from the URL
+
+**Suggestion:** gap list row 18 / catalogue row 72. DetailPanelShell is controlled `open` only, so agent-portal
+(useUrlPanel 12, useTabParam 10) and shaw-mfg (DrillLink 13) each keep panel state in the address by hand, with
+`next/navigation`. Copied from Navanta Agent Portal `src/components/shared/useUrlPanel.ts` and `useTabParam.ts`,
+rebuilt on URLSearchParams + history + popstate (no `next/*`).
+
+- `useUrlPanel({ param = 'panel', clearOnClose })` → `{ id, isOpen, open, close }` for `?panel=<id>`. Opening from
+  closed pushes a history entry (Back closes the panel); paging to another record replaces it; closing pops the entry
+  it pushed, or just removes the parameters for a panel opened from a link. `useUrlPanelByKind(kinds)` → `{ kind, id,
+  … }` for the reference's `?panel=<kind>&<kind>=<id>`. `useTabParam(defaultTab, param = 'tab')` → `[tab, setTab]`,
+  replacing the entry and leaving the default tab out. One shared store (popstate + an own event), so the hooks see
+  each other's writes; SSR reads as closed. A router push on the same page (a Next `<Link href="?panel=…">`) fires no
+  popstate: the hooks also listen to the Navigation API's `currententrychange` where the browser has it; elsewhere
+  open with `open` (noted as debt in the guide). (`components/ui/panel/useUrlPanel.ts`, `components/ui/panel/index.ts`)
+- Docs: an "Open from the address" options table, two rules and a forClaude line in the detail-panel guide; one line
+  in the registry description. Story: DetailPanelShell / OpenFromTheAddress (prints the query string).
+  (`docs/lib/guides/detail-panel.ts`, `docs/lib/component-registry.ts`, `storybook/stories/DetailPanelShell.stories.tsx`)
+
+(Back closes it), `useUrlPanelByKind(kinds)` uses `?panel=<kind>&<kind>=<id>`, `useTabParam(defaultTab)` keeps the
+tab in `?tab=`. Plain history API, no router import."
+
+
+
+### Copy button
+
+**Suggestion:** gap list row 7. Four portals hand-build a copy icon (W&B `CopyIcon` ×8, supply-chain `CopyValue`,
+dealer-health and Baladna record cards). The DS had one, private, inside the compound `Table` id cell, named only
+"Copy", with a 1.2 s tick, no focus ring, a timer left running on unmount, and clicks that reached the row.
+
+- New `CopyButton` (`value`, `label?`, `size?: 'sm' | 'md'`, `onCopy?`, plus button attributes). Named after what it
+  copies ("Copy order number", then "Order number copied"; the value itself when no `label`). Tick for 1.5 s, only
+  after the clipboard write succeeds. `stopPropagation`, timer cleared on unmount, 2px focus ring, polite
+  `role="status"` region for the "copied" read-out, colour fade off under reduced motion. Core tokens only
+  (`text-muted-foreground`, `text-foreground`, `--success`). 20px hit area with `-mx-1`, so the id cell keeps its width.
+  (`packages/design-system/src/components/CopyButton.tsx`, export in `src/index.ts`)
+- The compound `Table` id cell now uses it; its private copy is gone. (`packages/design-system/src/components/Table.tsx`)
+- Story `storybook/stories/CopyButton.stories.tsx`; docs guide `docs/lib/guides/copy-button.ts`, demos
+  `docs/app/components/demos/copy-button.tsx`, overview `docs/app/(docs)/components/[slug]/demos/copy-button-demo.tsx`,
+  registry entry, both index files and the page's demo map.
+
+button that copies `value` and shows a green tick for 1.5 s. Named "Copy <label>" (or "Copy <value>"), then
+"<Label> copied", read out by a polite status region. A click does not reach the row around it. Props: `value`
+(string), `label?` (what the value is, in a few words), `size?` (`'sm'` 12px icon, default; `'md'` 14px), `onCopy?`
+(after the write succeeds), and button attributes.
+
+### Record fact rows (PanelInfoGrid `layout="stacked"`)
+
+**Suggestion:** gap list row 4. The supply-chain family (RecordCard `Field`, 15 importers), dealer health and shaw-mfg
+(`DetailGrid`) and Baladna (RecordCard `Field`) all hand-build label-over-value fact grids with a copy button, a source
+line, a link and a danger tone. The DS `InfoRow` was only a type, value beside label, so "use InfoRow" had no drop-in.
+Built on `PanelInfoGrid` (reuse first: `InfoRow` already had icon, link and href; `SpecList`'s tuple rows can't take
+per-row options without a breaking type change).
+
+- `PanelInfoGrid` takes `layout?: 'inline' | 'stacked'` (default `inline`, unchanged DOM) and `columns?: 1 | 2 | 3 | 4`
+  (stacked only, default 2). Stacked is a `<dl>` grid on the same raised box: label 13px grey with its icon, value 14px
+  medium that wraps in its column, 24px across / 16px down, 16px padding.
+- `InfoRow` gains `copyValue?` (a `CopyButton` md after the value, named after the label: "Copy order number"),
+  `source?` (one 12px grey truncated line under the value), `tone?: 'default' | 'danger'` (`--pill-danger-fg`) and
+  `onSelect?` (the value becomes a `TextLinkButton`). They work in both layouts; a side-by-side row without them renders
+  exactly as before. Stacked links use `--text-link`; side-by-side keeps its existing accent colour.
+- New type exports: `PanelInfoGridProps`, `InfoGridLayout`, `InfoGridColumns`, `InfoRowTone`.
+  (`packages/design-system/src/components/ui/panel/PanelInfoGrid.tsx`, `ui/panel/index.ts`)
+- Stories `Stacked`, `StackedFourColumns`, `StackedLongText`, `InlineWithCopyAndSource`
+  (`storybook/stories/PanelInfoGrid.stories.tsx`). Guide: layout options, four rules, a second Do/Don't, a Stacked
+  anatomy diagram and table, a11y rows; the "not a list" debt line now names the side-by-side layout only; replaces
+  rows for the supply-chain demo, shaw-mfg and Baladna. Registry props, overview demo.
+  (`docs/lib/guides/panel-info-grid.ts`, `docs/app/components/demos/panel-info-grid.tsx`,
+  `docs/app/(docs)/components/[slug]/demos/panel-info-grid-demo.tsx`, `docs/lib/component-registry.ts`)
+
+`<dl>` grid of `columns` (1–4, default 2); rows may take `copyValue` (a copy button named after the label), `source` (a
+12px grey line under the value), `tone: 'danger'` and `onSelect` (the value opens where the fact is detailed)", and
+add prop rows: `layout` (`'inline' | 'stacked'`, `'inline'`), `columns` (`1 | 2 | 3 | 4`, `2`, stacked only).
+
+### Pagination range label
+
+**Suggestion:** gap list row 25. The supply-chain family hand-builds `PagerRange` (8 uses) because `Pagination` has no
+"1–10 of 15". `TableShell` already printed one in its footer, from its own inline maths.
+
+- `Pagination` takes `showRange?: boolean` (default false): "21–40 of 312" on the left (14px, 16px at `lg`, tabular
+  figures, `text-foreground`), pages on the right, in an `aria-live="polite"` span inside the nav. Like the pages, it
+  hides when everything fits on one page. (`packages/design-system/src/components/Pagination.tsx`)
+- New helpers `getPageRange(page, pageSize, total)` and `formatPageRange(...)`, exported from `src/index.ts`.
+  `TableShell`'s footer now calls `formatPageRange`; its text is unchanged.
+  (`packages/design-system/src/components/ui/TableShell.tsx`: 1 import, 2 lines removed, 1 line changed)
+- Stories `WithRange`, `WithRangeLastPage`, `WithRangeSmall`, `WithRangeLargeTotal`, `WithRangeOnePage`. Guide: the
+  "show the range" and "hide at one page" rules are now `code`, PagerRange replace row points at `showRange`, a
+  Range anatomy part and column, a11y read-out rows; the demos use the prop instead of a hand-built range. Registry
+  prop and knob; the overview demo takes the knob.
+  (`storybook/stories/Pagination.stories.tsx`, `docs/lib/guides/pagination.ts`, `docs/app/components/demos/pagination.tsx`,
+  `docs/app/(docs)/components/[slug]/demos/pagination-demo.tsx`, `docs/lib/component-registry.ts`)
+
+pages on the right, read out on page change; and a line: `formatPageRange(page, pageSize, total)` gives the same text
+(TableShell's footer uses it).
+
+### Avatar tone from a name
+
+**Suggestion:** gap list row 24. The supply-chain family's `PartyAvatar` (29 uses) hashes a company name into one of
+ten hand-typed hex pairs and forces them onto `Avatar` with a CSS override. `Avatar` already takes `tone`, but the DS had
+no tone set and no way to pick one from a name.
+
+- New tokens, light and dark: `--avatar-tone-{blue,sky,cyan,teal,green,amber,orange,slate}-bg` / `-fg` (100 fill /
+  800 ink; 900-950 fill / 200 ink in dark). No purple (brand = AI only) and no red (red = needs action).
+  (`packages/design-system/src/tokens.css`)
+- The contrast check now covers the eight pairs; all pass 4.5:1 in both modes. (`scripts/check-token-contrast.mjs`,
+  outside this branch's list: 8 lines added to `PAIRS`)
+- New `avatarToneFromName(name)`: trims and lowercases the name, hashes it (FNV-1a with a final mix, so the eight tones
+  spread evenly) and returns an `AvatarTone` of token `var()`s. Also `avatarTones` (the set) and `AVATAR_TONE_NAMES` /
+  `AvatarToneName`. No "·" split: callers pass the company part. (`packages/design-system/src/components/Avatar.tsx`,
+  exports in `src/index.ts`)
+- Stories `ToneFromName`, `ToneSet`, `ToneFromLongName` (`storybook/stories/Avatar.stories.tsx`). Avatar guide (inline in
+  `docs/lib/component-guides.ts`): a `tone={avatarToneFromName(name)}` option and rule, PartyAvatar replace row,
+  `forClaude` line, anatomy detail. Registry row; a "Tone from a name" section in the overview demo
+  (`docs/app/(docs)/components/[slug]/demos/avatar-demo.tsx`).
+
+eight token pairs (`--avatar-tone-<hue>-bg` / `-fg`, light and dark): blue, sky, cyan, teal, green, amber, orange,
+slate. `avatarTones` holds the set."
+
+### Money
+
+**Suggestion:** gap list row 26. Baladna AP hand-builds `Money` (6 + 2 uses): lists there mix currencies whose amounts
+differ by 25×, so the code needs its own shape to read as the currency, not part of the number.
+
+- New `Money` (`amount: number | string | null`, `currency?`, `fractionDigits?`, `locale?` default `'en-US'`,
+  `size?: 'sm' | 'md' | 'lg'` 12/14/16px, `weight?: 'regular' | 'medium' | 'semibold'`, `isLoading?`, `emptyLabel?`,
+  `loadingLabel?`). The figure in tabular numerals, then the ISO code in an outlined 11px/600 grey tag (18px tall, 16
+  at `sm`), 6px apart. A string amount may carry its code first or last ("EUR 4,980.50"). Empty shows a grey dash read
+  as "No amount"; loading a pulsing bar (`motion-safe`) read as "Loading amount". Colour is inherited; the tag stays
+  grey. Core tokens only (`border-border`, `text-muted-foreground`, `bg-muted`).
+  (`packages/design-system/src/components/Money.tsx`, export in `src/index.ts`)
+- Not shared with `KPI.tsx`: its split raises a leading symbol ($ € £ ₹) at 15px on a hero figure; Money splits an ISO
+  code into a tag. `KPI.tsx` is also another builder's file. `MoneyText` (an amount inside a sentence) stays in Baladna.
+- Story `storybook/stories/Money.stories.tsx`; guide `docs/lib/guides/money.ts`, demos `docs/app/components/demos/money.tsx`,
+  overview `docs/app/(docs)/components/[slug]/demos/money-demo.tsx`, registry entry, both index files, page demo map.
+
+records show it: the figure in tabular numerals, then the ISO currency code in a small outlined grey tag. Props: `amount`
+(number, or a formatted string that may carry its code: "EUR 4,980.50"; `null` / `''` shows a dash read as "No amount"),
+`currency?` (the code), `fractionDigits?` (default 0 for whole numbers, else 2; set it in a column), `locale?`
+(`'en-US'`), `size?` (`'sm'` 12px, `'md'` 14px default, `'lg'` 16px), `weight?` (`'regular'` default, `'medium'`,
+`'semibold'`), `isLoading?`, `emptyLabel?`, `loadingLabel?`. Colour comes from the parent; the tag stays grey.
+
+### Product cell
+
+**Suggestion:** gap list row 23. The supply-chain family's `ProductCell` (14 uses) is the agreed item column: thumbnail,
+the code as the link, the name under it. The DS had only `TwoLineCell` (title and subtitle, no picture or link).
+
+- New `ProductCell` (`code`, `name?`, `thumbnail?`, `imageSrc?`, `href?`, `onOpen?`, `isLoading?`, `loadingLabel?`), built
+  on `TwoLineCell` (truncated) and the `TextLinkButton` link style. 32px thumbnail with 8px corners and 10px gap: your
+  own mark (`thumbnail`, e.g. the portal's drawn swatch, which stays local), or a photo (`imageSrc`, `alt=""`) that falls
+  back to a package icon if it fails, also when it failed before hydration. `href` alone is a plain `<a>` (no
+  `next/link`); `onOpen` alone is a `TextLinkButton`; both: a click opens in place and a cmd/ctrl/shift/alt-click follows
+  the link. Clicks on the code stop propagation. Loading draws placeholder blocks (`motion-safe` pulse) with
+  `aria-busy` and "Loading item".
+  (`packages/design-system/src/components/ProductCell.tsx`, export in `src/index.ts`)
+- Story `storybook/stories/ProductCell.stories.tsx` (default, photo, photo fails, link only, not a link, code only,
+  loading, long text, inside a clickable row); guide `docs/lib/guides/product-cell.ts`, demos
+  `docs/app/components/demos/product-cell.tsx`, overview `docs/app/(docs)/components/[slug]/demos/product-cell-demo.tsx`,
+  registry entry, both index files, page demo map.
+
+table draws it: a 32px thumbnail, the code (14/500, tabular) as the link and the name under it (12px grey), both cut
+with "…". Props: `code`, `name?`, `thumbnail?` (your own 32px mark; wins), `imageSrc?` (a photo; a package icon if it
+fails), `href?` (plain `<a>`), `onOpen?` (opens in place; with `href`, modifier-clicks follow the link), `isLoading?`,
+`loadingLabel?`. Clicks on the code don't reach the row.
+
+
+
+### Column filter clicks stay in their menu
+**Suggestion:** In a sortable column, a press on the funnel, its label or anything in its menu also reached the header cell and sorted the table, because React bubbles clicks from a portal up the component tree. Every supply-chain branch wraps the menu to stop it.
+- `ColumnFilterMenu` stops click propagation on its own wrapper, so the label, the funnel and the portalled menu no longer reach a sortable `<th>`. Only the menu's Sort rows sort. Closing on a press outside is unchanged (it listens for native `mousedown`).
+- Note: a click on the label next to the funnel no longer sorts the column either, the same as the portals' wrapper.
+- Files: `packages/design-system/src/components/data-table/ColumnFilterMenu.tsx`, `storybook/stories/ColumnFilterMenu.stories.tsx` (new `InSortableHeader` story), `docs/lib/component-registry.ts` (data-table `ColumnFilterMenu` row).
+
+### StepDots: a red current step, and a token for its green
+**Suggestion:** Portals (StageDots, ProgressDots) colour the current dot red when the user must act, which StepDots couldn't do: every reached step was green. Its green was also a hard-coded `#008234`. The team rule for step bars is green done, red where the user must act, grey to come, never purple.
+- New optional `currentTone?: 'success' | 'danger'` (default `'success'`, today's look). `'danger'` fills the dot at `reached` with `--step-dots-danger-color` (default `--destructive`); earlier dots stay green. New type `StepDotsCurrentTone`, exported.
+- Reached dots now read `var(--step-dots-reached-color, var(--icon-success))` instead of the hex. Same colour in light mode; in dark mode it is now `#4ade80`.
+- New token `--icon-success` in `tokens.css`: light `#008234` (4.95 : 1 on white, 4.5 : 1 on the hover grey), dark `#4ade80`. Not `--success`: `#16a34a` is only 3.0 : 1 on the hover grey.
+- No named-step bar: `AgentStepper` already exists, so the step-dots guide now points to it under "don't use for".
+- Files: `packages/design-system/src/components/StepDots.tsx`, `packages/design-system/src/index.ts`, `packages/design-system/src/tokens.css`, `storybook/stories/StepDots.stories.tsx` (`CurrentNeedsAction`, `NeedsActionWithCaption`), `docs/lib/guides/step-dots.ts`, `docs/app/components/demos/step-dots.tsx`, `docs/app/(docs)/components/[slug]/demos/step-dots-demo.tsx`, `docs/lib/component-registry.ts`.
+
+### RadioCardGroup: pick one of a few cards
+**Suggestion:** Portals build their own pick-one cards (ChoiceSection in 12 files, the plant kit's OptionCards, shaw-mfg Choices). The DS had a `RadioCard` in `components/ui/` that was never exported, had no radio semantics, and hard-coded the christy purple (`#581c87`, `#faf9ff`, `#fff`).
+- `RadioCard` is now the card inside a new exported `RadioCardGroup`: `role="radiogroup"` named by a visible 12px label (`isLabelHidden` keeps it for screen readers only), each card a `button role="radio"` with `aria-checked` and a roving tabIndex (the picked card, else the first enabled). Arrow keys move and pick, wrap and skip disabled cards; Home / End go to the ends. `error` adds red edges and, as a string, a message linked by `aria-describedby`.
+- Props: `label`, `options` (`value`, `label`, `detail?`, `badge?`, `disabled?`), `value` (null = none), `onChange`, `columns` 1–3 (default 1), `tone` `'neutral' | 'ai'` (default neutral), `disabled`, `error`, `isLabelHidden`. Empty `options` renders nothing.
+- Tokens, no hex: neutral pick = `--primary` edge on `--accent` (as `Radio card`); `tone="ai"` = `--ai-ink` edge on `--ai-surface`, only for options from an agent. The circle's hole is `--background`. The old `variant: 'default' | 'christy'` (brand purple / hard-coded purple) is gone; it was never exported.
+- Look matches `Radio card`: 12px corners, 12 × 8px padding, 14px medium label, 12px muted detail; 16px circle with a 1.5px ring at 4.8 : 1; 2px focus outline in the text colour.
+- Radio guide: the `card` row and a new "don't use for" row point to Radio Card Group.
+- Files: `packages/design-system/src/components/ui/RadioCard.tsx`, `packages/design-system/src/components/ui/index.ts`, `storybook/stories/RadioCardGroup.stories.tsx`, `docs/lib/guides/radio-card-group.ts`, `docs/lib/guides/index.ts`, `docs/app/components/demos/radio-card-group.tsx`, `docs/app/components/demos/index.ts`, `docs/app/(docs)/components/[slug]/demos/radio-card-group-demo.tsx`, `docs/app/(docs)/components/[slug]/page.tsx`, `docs/lib/component-registry.ts`, `docs/lib/guides/radio.ts`.
+- Open decision: this overlaps the exported `Radio card` (a native-input card radio with no group). Keep both, or move `Radio card` users to the group later.
+
+
+### ReasonPicker: a reason from a short list, a note for "Other"
+**Suggestion:** Reject, park and override steps all ask why with the same field: a short list plus a note for "Other" (LPS ReasonPanel in 9 places, Allison RejectDialog and ParkDialog). The DS had it only inside EditableFigure.
+- New `ReasonPicker`: a 12px medium label, an md `Select` of `reasons`, and an md `Input` note once `otherReason` (default "Other") is picked. The field only; the host owns Cancel and Confirm. Controlled: `value` ("" = none), `onChange`, `note`, `onNoteChange`. Optional `label` ("Reason"), `placeholder` ("Choose a reason"), `notePlaceholder` ("Say why"), `noteLabel` ("Note"), `isRequired` (a red `*`, the FormField marker), `error` (red edge on the missing part, the note for "Other" with no note, else the list; a string shows 12px under and is linked by `aria-describedby`), `disabled`.
+- `note` can be left out: the field then keeps its own note, readable through `onNoteChange`.
+- New helper `getPickedReason(reason, note, otherReason?)`: the trimmed note for "Other", else the reason; "" until complete, so a host can hold its confirm.
+- `EditableFigure` now renders its reason with `ReasonPicker` (same element order, same Select and Input props, the label's CSS moved, not rewritten), so it looks and behaves the same; `onApply` still gets the note in place of "Other". The `.ds-editable-figure__reason` and `__reason-label` rules became `.ds-reason-picker` and `__label` (same declarations), plus `__error`. The `ds-editable-figure__reason` class stays on the wrapper as a hook.
+- Files: `packages/design-system/src/components/ReasonPicker.tsx`, `packages/design-system/src/components/EditableFigure.tsx`, `packages/design-system/src/styles.css`, `packages/design-system/src/index.ts`, `storybook/stories/ReasonPicker.stories.tsx`, `docs/lib/guides/reason-picker.ts`, `docs/lib/guides/index.ts`, `docs/lib/guides/editable-figure.ts`, `docs/app/components/demos/reason-picker.tsx`, `docs/app/components/demos/index.ts`, `docs/app/(docs)/components/[slug]/demos/reason-picker-demo.tsx`, `docs/app/(docs)/components/[slug]/page.tsx`, `docs/lib/component-registry.ts`.
+
+
+### Date pickers inside windows, and a week mode
+**Suggestion:** DatePicker drew its calendar `absolute` in place and DateRangePicker's Popover wasn't portalled, so in a Dialog (or any scrolling parent) the calendar was cut off; the LPS form lost its Done row, and portals copied their own portalled DateField and two WeekRangePickers to get round it. Weekly data also needs a span of whole weeks.
+- **Behaviour change, on by default:** both calendars are now portalled to `<body>` through the DS `Popover`, fixed against the field (DatePicker 4px under the field, DateRangePicker 8px under the whole two-segment field, `align` kept), flipped over the field when only that fits, held 8px inside the window, and following scroll, resize and their own size. Layer z 110, over a Dialog (as EditableFigure's card). No new prop.
+- Focus and keys: DatePicker now moves focus to the picked day (else today, else the first open day) on open, keeps Tab inside, and Escape closes it and returns focus to the field (before, Escape did nothing). A pick still closes it in one click and now returns focus to the field. DateRangePicker's Done and Cancel now return focus to the end segment. In both, Escape closes only the calendar, never a Dialog around it.
+- Outside presses: a press anywhere outside the calendar, a surrounding Dialog included, now closes it (`dismissExemptSelector` `[role="listbox"]`, so the range picker's year list still works). Before, the range panel stayed open on presses inside a Dialog.
+- Look: DatePicker's calendar now takes the Popover's `--shadow-menu` (was Tailwind `shadow-lg`); border, radius (8px), fill (`bg-popover`), width and padding are unchanged. Its entry animation now stops under reduced motion.
+- New optional `unit?: 'day' | 'week'` on DateRangePicker (default `'day'`, unchanged). `'week'`: rows start on Monday; a click on any day takes its week; the first click starts the span at that Monday, the second ends it at the other week's Sunday (a week before the first flips them); hover previews whole weeks as one band (`--info-subtle`, ends `--info-strong`, 6px corners at row ends); the footer says "Pick the last week" or "N weeks"; days read "…, week of June 22"; `onChange` gets the first Monday and the last Sunday. With `startLocked`, a click moves only the end, to that week's Sunday. A week cut by `minDate` or `maxDate` stops at that day.
+- Week mode snaps the draft to whole weeks on open (a locked start stays put), so Done with no click still gives a Monday and a Sunday.
+- A press inside either calendar no longer bubbles (through the portal) to React ancestors such as a clickable row, as EditableFigure's card and the portals' DateField do.
+- New internal helper `useAnchoredPanel` / `placeAgainstAnchor` (`src/utils/anchoredPanel.ts`, not exported) for the fixed placement.
+- Files: `packages/design-system/src/components/DatePicker.tsx`, `packages/design-system/src/components/DateRangePicker.tsx`, `packages/design-system/src/utils/anchoredPanel.ts` (new), `packages/design-system/src/styles.css` (reduced motion), `storybook/stories/DatePicker.stories.tsx` (`InsideDialog`), `storybook/stories/DateRangePicker.stories.tsx` (`WeekSpan`, `WeekSpanEmpty`, `WeekSpanStartLocked`, `WeekSpanCutByMinAndMax`, `InsideDialog`), `docs/lib/guides/datepicker.ts`, `docs/lib/guides/daterangepicker.ts`, `docs/app/components/demos/daterangepicker.tsx`, `docs/app/(docs)/components/[slug]/demos/daterangepicker-demo.tsx`, `docs/lib/component-registry.ts`.
+- Datepicker guide: removed the "Escape doesn't close the calendar" debt and gap lines.
+
 ### AI chat experience, ported from the supply-chain portal
 
 **Suggestion:** "don't rebuild from scratch. Port the actual portal code." The agent chat in the supply-chain portal

@@ -1953,3 +1953,26 @@ render in `AgentChatPanel` as `{ kind: 'card', node }`: `AgentMessageBubble` (+ 
 message window: the portal's SuggestionModal / ContactModal draft), plus `AgentStatusChip` and `AgentStepper`. The chat
 turn, typing dots, history list (`ChatHistoryList`), options menu, edge resizer and AI disclaimer are part of `AgentChatPanel`. Storybook: **Components / AI chat / AgentResponses**, one
 story per card and a real conversation per agent.
+
+## Unreleased: components and options brought over from the portals
+
+See DESIGN-CHANGES.md "Unreleased" for why and where.
+
+- in the AI Recommendation Band section, add the props `reasons / reasonsLabel / defaultReasonsOpen`,
+- in the Pill section, variant type `'info' | 'danger' | 'warning' | 'neutral' | 'success' | 'ai'`,
+- **Agent mark and name tag.** `import { AgentMark, AgentNameTag } from '@navanta-ai/design-system'` (Data
+- **Agent ask card.** `import { AgentAskCard } from '@navanta-ai/design-system'` (Feedback). Ask the agent
+- **MessageThread** — `import { MessageThread } from '@navanta-ai/design-system'`. The emails, calls and notes behind a record, newest first: each entry a card with a sent / received / call / note icon, who, when, subject and body; calls carry their outcome and a folded transcript. Opt-in: `groupBySubject` (one group per subject, "Re:" ignored, or an explicit `topic`), note entries, `compose` with a reply box (`onSend`, `replyTo`, `draft`) and an add-note box (`onAddNote`) at the top, `isSending` / `error` / `isDisabled`, `isLoading` placeholders and `emptyText`. Add the sent reply or note to `entries` yourself. `tone="agent"` marks the agent's own mail and calls in the AI tint; `AgentEmailThread` is exactly that.
+- **Donut Chart** — `import { ChartDonut } from '@navanta-ai/design-system/charts'` (needs recharts).
+- add Dialog prop rows: `pills` (ReactNode) status pills beside the title · `meta` (ReactNode) facts row
+- Page Heading props: `subtitle` becomes optional ("Leave it out unless people act on it"); add
+- ### Record Page — **Import:** `import { RecordPage } from '@navanta-ai/design-system'` (Layout). A full
+- under Detail Panel, add: "Open from the address: `useUrlPanel()` keeps the open record in `?panel=<id>`
+- ### Copy Button — `import { CopyButton } from '@navanta-ai/design-system'` (Data Display). A small icon
+- under ### Panel Info Grid, add to the description: "`layout="stacked"` puts each label over its value in a
+- under ### Pagination, add a prop row `showRange` (`boolean`, `false`): "21–40 of 312" on the left,
+- under ### Avatar, add: "`tone={avatarToneFromName(name)}` gives a name the same colour everywhere, from
+- ### Money — `import { Money } from '@navanta-ai/design-system'` (Data Display). An amount as tables and
+- ### Product Cell — `import { ProductCell } from '@navanta-ai/design-system'` (Data Display). An item as a
+- **RadioCardGroup** — Pick one of 2–5 options shown as cards, each with a line on what it does or costs. A `role="radiogroup"` named by its 12px label (`isLabelHidden` for screen readers only), of `button role="radio"` cards with a roving tabIndex: Tab lands on the picked card or the first; arrows move and pick, wrapping and skipping disabled cards; Home / End go to the ends. Cards: 12px corners, 12 × 8px padding, 8px apart, `columns` 1–3; a 16px circle (1.5px ring, a 6px hole when picked), 14px medium label with an optional `badge`, 12px muted `detail`. Picked: `--primary` edge on `--accent`, or with `tone="ai"` (agent options only) `--ai-ink` on `--ai-surface`. `error` gives red edges and, as a string, a message read with the group; `disabled` dims every card to 60%. Controlled (`value`, null for none; `onChange`); empty `options` renders nothing.
+- **ReasonPicker** — Why someone rejects, parks or overrides something: a reason from a short list, and a note when it is "Other". A flex column, 4px gaps: a 12px medium label (a red `*` with `isRequired`), an md (32px) `Select` of `reasons` (placeholder "Choose a reason", named by the label), an md `Input` note (placeholder "Say why", named "Note") only once `otherReason` (default "Other") is picked, and a 12px `--destructive` error line. `error` puts the red edge and `aria-invalid` on the missing part: the note for "Other" with no note, else the list. Controlled (`value` "" for none, `onChange`, `note`, `onNoteChange`); `disabled` locks both. The field only: the host owns Cancel and Confirm and gates Confirm on `getPickedReason(reason, note, otherReason?)`, which returns the trimmed note for "Other", else the reason, and "" until complete. EditableFigure renders its reason with it.
