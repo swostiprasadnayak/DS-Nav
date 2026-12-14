@@ -44,7 +44,7 @@ export const radioCardGroupDemos: ComponentDemos = {
     {
       height: 260,
       markers: [
-        { target: '[data-anatomy] .ds-form-field__label', side: 'top' },
+        { target: '[data-anatomy] .ds-form-field__label', side: 'left' },
         { target: '[data-anatomy] [role="radio"]', side: 'right' },
         { target: '[data-anatomy] [role="radio"] svg', side: 'left' },
         { target: '[data-anatomy] [role="radio"] .font-medium', side: 'top' },
